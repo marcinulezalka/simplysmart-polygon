@@ -110,7 +110,7 @@ rekordu. Wpisy łączą źródła `Contracts\EventLogSource` z tagu `AccountEven
 
 | Kanał | Źródło | Zapis |
 | --- | --- | --- |
-| `history` | `EventLog\Sources\HistoryEvents` — **wszystkie** tabele `*_history` w bazie (jedno zapytanie UNION ALL po indeksie `<tabela>_history_actor_index`) | triggery historii: zmiany, których aktorem było konto (`actor_zone`, `actor_id`), oraz utworzenie i zmiany rekordu konta `<strefa>_accounts` robione przez zalogowanego aktora |
+| `history` | `EventLog\Sources\HistoryEvents` — **wszystkie** tabele `*_history` bieżącej bazy połączenia (`getCurrentSchemaListing()` — bez innych baz widocznych dla użytkownika MySQL; jedno zapytanie UNION ALL po indeksie `<tabela>_history_actor_index`) | triggery historii: zmiany, których aktorem było konto (`actor_zone`, `actor_id`), oraz utworzenie i zmiany rekordu konta `<strefa>_accounts` robione przez zalogowanego aktora |
 | `notification` | `EventLog\Sources\StoredEvents` (`account_events`) | `Http\Middleware\RecordNotificationEvent` w grupie middleware każdej strefy: komunikat statusu (`Http\StatusMessage`) wstawiony w żądaniu — ten sam co toast i dzwonek paska |
 | `security` | `StoredEvents` | `EventLog\Listeners\RecordSecurityEvent`: zdarzenia `Auth\Events` (logowanie udane i odrzucone, wylogowanie, blokada, zakończenie sesji, PIN, zapasowy e-mail, zaufane urządzenia) z IP |
 | `api` | `StoredEvents` | na przyszłość: `EventLog\EventLog::record($zone, $accountId, EventChannel::Api, $typ, …)` |

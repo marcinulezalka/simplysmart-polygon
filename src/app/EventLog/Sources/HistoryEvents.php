@@ -102,14 +102,16 @@ final class HistoryEvents implements EventLogSource
     }
 
     /**
-     * Tabele historii w bazie (raz na instancję).
+     * Tabele historii bieżącej bazy połączenia, bez innych baz widocznych dla użytkownika MySQL (raz na instancję).
      *
      * @return list<string>
      */
     private function tables(): array
     {
+        $schema = $this->connections->connection()->getSchemaBuilder();
+
         return $this->tables ??= array_values(array_filter(
-            $this->connections->connection()->getSchemaBuilder()->getTableListing(schemaQualified: false),
+            $schema->getTableListing($schema->getCurrentSchemaListing(), schemaQualified: false),
             static fn(string $table): bool => str_ends_with($table, History::TABLE_SUFFIX),
         ));
     }
