@@ -20,7 +20,8 @@ use Simplysmart\Polygon\EventLog\EventLog;
 /**
  * Dziennik zdarzeń konta (docs/baza-danych.md → „Dziennik zdarzeń konta”): tabela techniczna `account_events`
  * (powiadomienia, bezpieczeństwo, API — bez historii i standardowych kolumn, tylko dopisywana) i indeks aktora
- * (`actor_zone`, `actor_id`) w każdej istniejącej tabeli historii — nowe dostają go z History::create().
+ * (`actor_zone`, `actor_id`) w każdej istniejącej tabeli historii bieżącej bazy (nie innych baz użytkownika MySQL) —
+ * nowe dostają go z History::create().
  */
 return new class extends Migration {
     public function up(): void
@@ -57,6 +58,6 @@ return new class extends Migration {
      */
     private function historyTables(): array
     {
-        return array_values(array_filter(Schema::getTableListing(schemaQualified: false), static fn(mixed $table): bool => is_string($table) && str_ends_with($table, History::TABLE_SUFFIX)));
+        return array_values(array_filter(Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false), static fn(mixed $table): bool => is_string($table) && str_ends_with($table, History::TABLE_SUFFIX)));
     }
 };

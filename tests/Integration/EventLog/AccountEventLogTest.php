@@ -30,7 +30,8 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 /**
  * Dziennik zdarzeń konta (Queries\EventLog\AccountEventLog) w każdej strefie bez konfiguracji: zdarzenia bezpieczeństwa
  * z Auth\Events, powiadomienia z komunikatu statusu żądania, zmiany z tabel historii po aktorze i rekordzie konta, filtr
- * kanału oraz źródło dołożone przez paczkę (tag SOURCES_TAG).
+ * kanału, źródło dołożone przez paczkę (tag SOURCES_TAG) i tylko tabele historii bieżącej bazy (nie innych schematów
+ * widocznych dla połączenia).
  */
 class AccountEventLogTest extends ZoneTestCase
 {
@@ -68,6 +69,17 @@ class AccountEventLogTest extends ZoneTestCase
             [text('event_log.history.update', ['subject' => text('event_log.tables.organizations')]), Organization::TABLE, $organization->id],
             [text('event_log.history.insert', ['subject' => text('event_log.tables.zone_accounts')]), 'alpha_accounts', $account->id],
         ], array_map(static fn(LoggedEvent $event): array => [$event->label, $event->subject, $event->subjectId], $history));
+    }
+
+    public function test_history_tables_of_another_schema_are_ignored(): void
+    {
+        $account = $this->account(AlphaAccount::class);
+        DB::statement('create temp table stray_history (id integer primary key, row_id integer, action varchar(16), actor_zone varchar(64), actor_id integer, created_at datetime)');
+        DB::table('temp.stray_history')->insert(['row_id' => 1, 'action' => 'update', 'actor_zone' => 'alpha', 'actor_id' => $account->id, 'created_at' => now()->addMinute()->toDateTimeString()]);
+
+        $subjects = array_map(static fn(LoggedEvent $event): ?string => $event->subject, $this->log($account, EventChannel::History));
+
+        $this->assertSame(['alpha_accounts'], $subjects);
     }
 
     public function test_a_package_adds_its_own_source_and_every_channel_is_merged_newest_first(): void

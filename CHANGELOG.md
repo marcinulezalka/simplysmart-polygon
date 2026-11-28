@@ -45,6 +45,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- Migracja `2026_11_19_000000_create_account_events_table` i kanał `history` dziennika zdarzeń konta
+  (`EventLog\Sources\HistoryEvents`) biorą tylko tabele `*_history` bieżącej bazy połączenia. Dotąd na MySQL widziały
+  też tabele innych baz tego samego użytkownika, więc migracja przerywała się na serwerze z kilkoma projektami („Table
+  '<baza>.<tabela>_history' doesn't exist”), zostawiając `account_events` bez wpisu w `migrations`, a dziennik
+  odpytywał obce tabele.
 - Komunikaty walidacji logowania i zmiany PIN-u po polsku z czytelną nazwą pola („Pole PIN…”, „potwierdzenie PIN-u”,
   „kod”) zamiast technicznej (`current pin`); plakietka bieżącego urządzenia na liście zaufanych urządzeń wielką literą.
 
