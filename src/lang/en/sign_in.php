@@ -46,7 +46,7 @@ return [
     'page_expired' => 'The page has expired. Sign in again.',
     'too_many_attempts' => 'Too many attempts. Try again in :seconds s.',
     'weak_pin' => 'This PIN is too simple — avoid repeated and consecutive digits.',
-    'remember_device' => 'Remember this device for :days days (no code next time, PIN still required)',
+    'remember_device' => 'Remember this device for :days days',
     'forgot_pin_link' => 'I forgot my PIN',
     'signed_out' => 'Signed out. See you soon!',
 
@@ -57,6 +57,7 @@ return [
         'recovery' => [
             'title' => 'Do you have a recovery e-mail?',
             'lead' => 'Enter your account address. If the account has a confirmed recovery address, we will send a code there to remove your PIN. You set a new PIN when you sign in with the code sent to your account address.',
+            'email' => 'Account e-mail address',
             'send' => 'Send code to the recovery address',
             'code_sent' => 'If the account has a recovery e-mail, we have sent a code to it.',
             'code_lead' => 'Enter the code from the message sent to your recovery address. The reset signs you out on all devices.',

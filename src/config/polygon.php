@@ -81,14 +81,38 @@ return [
 
     ],
 
+    'prelaunch' => [
+
+        /*
+         * Skrzynka, która dostaje powiadomienie o każdym zapisie na starcie Polygon (strona publiczna `polygon.home`,
+         * Prelaunch\PrelaunchSignUpMail).
+         */
+        'notify_email' => $envString('POLYGON_PRELAUNCH_NOTIFY_EMAIL', 'support@simplysmart.pl'),
+
+    ],
+
     /*
-     * Strefa `polygon` (konta w `polygon_accounts`, Providers\PolygonZoneServiceProvider): guard i provider kont,
-     * bez ekranów logowania (polygon nie ma widoków; ekrany dostarcza paczka strefy w `views`).
+     * Strefa `polygon` (konta w `polygon_accounts`, Providers\PolygonZoneServiceProvider): guard, provider kont i
+     * jedyne ekrany logowania, które polygon dostarcza sam sobie (`views`, layout `polygon::layouts.sign-in`) — strona
+     * startowa po zalogowaniu to Docs (`home`, Documentation\DocumentationZoneHome).
      */
     'zone' => [
         'name' => 'polygon',
         'slug' => $envString('POLYGON_SLUG', 'polygon'),
         'model' => Simplysmart\Polygon\Models\PolygonAccount::class,
+        'home' => Simplysmart\Polygon\Documentation\DocumentationZoneHome::class,
+        'views' => [
+            'login' => 'polygon::auth.login',
+            'code' => 'polygon::auth.code',
+            'pin' => 'polygon::auth.pin',
+            'pin_setup' => 'polygon::auth.pin-setup',
+            'forgot_pin' => 'polygon::auth.forgot-pin',
+            'unlock' => 'polygon::account.unlock',
+            'security' => 'polygon::account.security',
+        ],
+        'mail' => [
+            'views' => 'polygon::mail',
+        ],
     ],
 
     'auth' => [
@@ -160,6 +184,13 @@ return [
          * dotychczasowy adres pod nową treść we własnych trasach — bez zmiany dla pozostałych stref.
          */
         'security_path' => 'security',
+
+        /*
+         * Własne strony sekcji bezpieczeństwa: sekcja (`pin`, `recovery`, `devices`) => nazwa trasy strefy (bez jej
+         * prefiksu). Akcje sekcji wracają na jej stronę (Http\SecurityPage); sekcja bez wpisu jest kotwicą strony
+         * bezpieczeństwa.
+         */
+        'security_pages' => [],
 
     ],
 

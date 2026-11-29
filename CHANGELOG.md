@@ -6,13 +6,56 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- **BREAKING** Kod do zmiany PIN-u (`account.pin.code`) jest wysyłany dopiero po poprawnym obecnym PIN-ie (pole `current_pin`, błędy liczone do blokady); żądanie JSON dostaje odpowiedź JSON. Odrzucona zmiana PIN-u wraca do swojej sekcji bez zapisywania wpisanych PIN-ów i kodu w sesji. Zamiast `SecurityController::redirectTo()` — `Http\SecurityPage`.
 - **BREAKING** Paczka w układzie Laravela w `src/` (docs/strefy.md → „Układ paczki”): klasy w `src/app/`, a `config/`, `database/`, `lang/`, `public/` i `resources/` (z `resources/brand/` zamiast `src/Brand/`) w `src/`; w katalogu głównym zostają pliki deweloperskie, `bin/`, `docs/` i `tests/`. Nowe nazwy klas: `Providers\PolygonServiceProvider`, `Console\Commands\*` (wszystkie komendy, m.in. `Console\Commands\CreateZoneAccountCommand` dla stref), `Support\PolygonConfig`. Plik instalacji: `src/database/install/polygon.json`, wzór konfiguracji wdrożenia: `src/resources/deploy/deploy-vendor.env.example`.
 - Leniwe ładowanie relacji Eloquent jest zablokowane poza produkcją (`Model::preventLazyLoading()`): w testach przerywa żądanie wyjątkiem, na pozostałych środowiskach (lokalnie, przed-produkcja) trafia do logu jako ostrzeżenie — paczki ładują relacje z góry (`with()` / `load()`).
 - Orkiestrator assetów (`bin/assets.mjs`) uwzględnia `root` z `vite.config.js` paczki: wejścia i klucze manifestu liczą się od niego, a build trafia do `<root>/public/build/`; paczki bez `root` budują się jak dotąd.
 - Orkiestrator assetów rozumie `tailwind: true` w `vite.config.js` paczki: dokłada plugin `@tailwindcss/vite` z `node_modules` projektu (jak samo Vite), dla paczek chcących mieć niezależny od swojego zwykłego SCSS temat Tailwind na wybrane wejścia (docs/assety.md → „Tailwind w paczce”).
+- Nowa kolorystyka motywu Polygon we wszystkich trybach: ciepłe neutralne tła, turkusowy akcent, kolory stanów dobrane do
+  nich; nowe tokeny `--pg-bar` (górny pasek), `--pg-title` (nagłówki), `--pg-info` / `--pg-info-bg` (informacja, odznaka
+  `info` i alert NOTE zamiast koloru akcentu) i `--pg-focus` (obrys fokusu).
+- Preview to jeden motyw Polygon: podstawy, komponenty, cały motyw i na końcu zasady globalne, które dziedziczą strony
+  powyżej. „Kolory” zbierają warstwy, role i wartości tokenów, tryby i kontrast; rozmiar tekstu jest w „Typografii”.
 
 ### Added
 
+- Strefa `polygon` ma własne ekrany logowania i konta w motywie Polygon (`polygon::auth.*`, `polygon::account.*`) i
+  własne maile (`polygon::mail`); po zalogowaniu otwiera się Docs (`Documentation\DocumentationZoneHome`), a nagłówek
+  dokumentacji ma link do bezpieczeństwa konta i wylogowanie. Wiki, Docs i Preview są więc dostępne także pod
+  `/polygon/…` (po zalogowaniu).
+- Publiczna strona startowa Polygon przed premierą pod `/polygon` (`polygon.home`) z formularzem zapisu
+  (`polygon.prelaunch.sign-up`, limit 5 na minutę): adres i zaznaczone aplikacje trafiają mailem
+  (`Mail\PrelaunchSignUpMail`) na skrzynkę z `POLYGON_PRELAUNCH_NOTIFY_EMAIL` (domyślnie `support@simplysmart.pl`).
+- Dane do faktury kontrahenta osobno od danych firmy: kolumny `billing_*` w `contractors` (pełna nazwa nabywcy, NIP,
+  adres, kraj, osoba kontaktowa i e-mail do wysyłki faktur — migracja `add_billing_columns_to_contractors`), zapis
+  `Contractors\SaveBillingData` (`BillingData`; NIP sprawdzany, ale nie unikalny) i `Contractor::hasBillingData()`.
+- `Queries\Contractors\ContractorSearch::in()` przyjmuje opcjonalne domknięcie `$order` z własną kolejnością wyniku
+  zamiast nazwy (np. sortowanie listy po kolumnach w paczce strefy).
+
+- Po wygaśnięciu sesji konto wraca do kontekstu (organizacja i rola) ostatnio wybranego w przełączniku, a po wylogowaniu
+  zaczyna od domyślnego (`Organizations\LastContext`, `json_default_settings.last_context`).
+- Modele danych i konta mają `jsonAttribute()` i `putJsonAttributes()` — odczyt i zapis kluczy `json_attributes` bez zmiany
+  pozostałych; `Identifiers\Pesel::birthDateFrom()` daje datę urodzenia z pierwszych cyfr numeru także przy błędnej reszcie.
+- Logotyp „Polygon” z błyskawicą w `src/resources/brand/logo/` (`polygon.svg` w kolorze tekstu oraz wersje na jasne i ciemne tło).
+- Layout obszaru logowania w motywie Polygon (`polygon::layouts.sign-in`, docs/strefy.md → „Layout logowania”): tło gradientowe, hasło,
+  karta na środku okna, `<x-polygon::sign-in>` z `.hero`, `.field` i `.submit`, przycisk `.pg-button--soft`, nowe tokeny `--pg-backdrop`,
+  `--pg-on-backdrop`, `--pg-on-backdrop-fade`, `--pg-glass` i `--pg-glass-border`; podgląd w Preview.
+- Nawigacja z samych ikon w motywie Polygon: `<x-polygon::sidebar-nav-icon>` z `.group` i `.item`, domyślnie w połowie wysokości
+  ekranu (`:centered="false"` — w układzie strony), `action-slide` — zaznaczenie przesuwa się do klikniętej ikony (`initSidebarNavIcon()`), nowe tokeny `--pg-ring` (pierścień kafelka ikony) i `--pg-border-fade`, podgląd w Preview („Nawigacja z ikon”).
+- Avatar użytkownika `<x-polygon::avatar>` (zdjęcie albo inicjały, rozmiary `size-{wartość}`) o kształcie kafelka ikony nawigacji, z ramką grubości pierścienia ikony
+  w kolorze użytkownika (krycie — nowy token `--pg-ring-opacity`), i pozycja użytkownika w nawigacji z ikon
+  `<x-polygon::sidebar-nav-user>`; `.item` ma slot `tile` na własny kafelek.
+- Definiowanie PIN-u po zalogowaniu: strefa z `PinStep` bez `PinSetupStep` w `auth.steps` wpuszcza konto bez PIN-u samym kodem wyłącznie na stronę ustawienia PIN-u (`Auth\MissingPin`, `Auth\DefinePin`, `account.pin.define`; docs/strefy.md). Zaufane urządzenie nie zwalnia konta bez PIN-u z kodu z e-maila.
+- Klawiatura numeryczna PIN-u jako komponent bazowy: `<x-polygon::pinpad>`, układ `Pinpad\PinpadAssets`, zachowanie `initPinpad()` (docs/strefy.md → „Klawiatura numeryczna PIN-u”, podgląd w Preview).
+- Własne strony sekcji bezpieczeństwa strefy (`zone.auth.security_pages`: `pin`, `recovery`, `devices`; docs/strefy.md): wracają na nie akcje sekcji, dawne adresy i link z maila o nowym urządzeniu (`Http\SecurityPage`), więc strefa nie powtarza kontrolerów konta.
+- Motyw Polygon (docs/assety.md → „Motyw Polygon”): tokeny `--pg-*` w czterech trybach i komponenty `.pg-*` (przyciski, karty,
+  pola, odznaki, tabele, kolory toastów, dzwonka i panelu akcji) jako opcjonalne wejścia `Theme\ThemeAssets::ENTRIES`, z podglądem
+  w Preview i testem kontrastu trybów WCAG.
+- Wiki, Docs i Preview — trzy systemy dokumentacji w konwencji docs Laravela i układzie trzech kolumn (spis bazowy, treść,
+  spis treści strony; docs/dokumentacja.md): Wiki (`wiki/`, biznesowa), Docs (`docs/`, techniczna) i Preview (`preview/`,
+  design system z żywymi przykładami), po zalogowaniu w każdej strefie z ekranami (`Http\DocumentationRoutes`). Paczki
+  dopisują swoje katalogi przez `Documentation\DocumentationSources`, a adresy stron daje `Documentation\DocumentationUrls`.
+  Strony Wiki i część Preview to szkice. Nowa jawna zależność `league/commonmark`.
 - Rezerwacja od ręki w kalendarzu (`Calendar\BookSlot::bookInstant()`): na podaną godzinę, długość i zasób, bez
   sprawdzania siatki slotów grafiku — np. wykonawca zapisujący pacjenta, który jest u niego teraz. Rezerwację odróżnia
   `ResourceBooking::INSTANT` (`isInstant()`); zajmuje swój czas jak zwykła rezerwacja, więc pokrywane sloty nie są wolne.
@@ -45,6 +88,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- Po ponownym zalogowaniu (np. po wygaśnięciu sesji w roli innej niż domyślna) strona zapamiętana przed logowaniem, do której
+  konto nie ma uprawnień w bieżącym kontekście, jest pomijana i otwiera się strona startowa konta — zamiast 403.
+- Toast z paskiem odliczania zamyka się, gdy pasek dojdzie do końca — także po najechaniu, które wstrzymuje pasek, zamiast samego zegara.
 - Migracja `2026_11_19_000000_create_account_events_table` i kanał `history` dziennika zdarzeń konta
   (`EventLog\Sources\HistoryEvents`) biorą tylko tabele `*_history` bieżącej bazy połączenia. Dotąd na MySQL widziały
   też tabele innych baz tego samego użytkownika, więc migracja przerywała się na serwerze z kilkoma projektami („Table

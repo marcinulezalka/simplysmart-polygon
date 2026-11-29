@@ -148,7 +148,8 @@ Illuminate\Foundation\Auth\User
   `Database\Factories\UserFactory` (wymaga fakerphp/faker, czyli zależności deweloperskich).
 
 - `DataModel`: `SoftDeletes`, casty i wartości domyślne kolumn standardowych (`HasStandardColumns`), checksum
-  (`HasChecksum`), scope'y `active()`, `default()`, `usable()`, odczyt `defaultSetting('klucz.z.kropkami')`.
+  (`HasChecksum`), scope'y `active()`, `default()`, `usable()`, odczyt `defaultSetting('klucz.z.kropkami')`, atrybuty
+  `jsonAttribute('klucz')` i `putJsonAttributes([...])` (null usuwa klucz).
 - **Model jest czysty:** tabela, typy i relacje; bez logiki biznesowej, zapytań wieloetapowych i `Auth`.
 - **Typy:** każda kolumna ma cast; kolumna z wartością domyślną w migracji ma ją też w `$attributes`. Test projektu
   sprawdza casty każdego modelu paczki.
@@ -203,7 +204,7 @@ liczy go `DataModel` przy zapisie.
 
 | Kolumna | Przeznaczenie |
 | --- | --- |
-| `json_attributes` | dodatkowe atrybuty bez własnej kolumny |
+| `json_attributes` | dodatkowe atrybuty bez własnej kolumny; czyta je `jsonAttribute()`, zapisuje `putJsonAttributes()` |
 | `json_default_settings` | wartości domyślne dla procesów aplikacji (`defaultSetting()`), nie stałe w kodzie; w kontach stref — ustawienia osoby (np. `organization`, domyślny kontekst: docs/strefy.md) |
 | `json_tags` | lista tagów rekordu (wyszukiwanie `JSON_CONTAINS`) |
 | `json_i18n` | tłumaczenia krótkich słowników (§7) |
@@ -422,7 +423,7 @@ organizacji i jest dostępny także w jej jednostkach podrzędnych. Paczki stref
 
 | Tabela | Model | Kolumny domenowe |
 | --- | --- | --- |
-| `contractors` | `Models\Contractor` | `organization_id`, `short_name`, `nip` (10 cyfr, unikalny w organizacji), `regon`, `krs`, `street`, `postal_code`, `city`, `country_code`, `email`, `phone`, `notes` |
+| `contractors` | `Models\Contractor` | `organization_id`, `short_name`, `nip` (10 cyfr, unikalny w organizacji), `regon`, `krs`, `street`, `postal_code`, `city`, `country_code`, `email`, `phone`, `notes`; dane do faktury: `billing_name`, `billing_nip`, `billing_street`, `billing_postal_code`, `billing_city`, `billing_country_code`, `billing_contact_name`, `billing_email` |
 | `contractor_contacts` | `Models\ContractorContact` | `contractor_id`, `name` (imię i nazwisko), `role`, `phone`, `email`, `is_primary` |
 | `contractor_contracts` | `Models\ContractorContract` | `contractor_id`, `name` (numer), `signed_on`, `valid_from`, `valid_to`, `notes`; `status()` — `Enums\ContractStatus` (przyszła, obowiązuje, wygasła) |
 
@@ -430,8 +431,11 @@ organizacji i jest dostępny także w jej jednostkach podrzędnych. Paczki stref
   unikalny w organizacji (także wśród usuniętych); odmowa — `Contractors\ContractorRejected` z polem formularza
   (`Validation\FieldRejected`: `toValidationException()` daje błąd przy tym polu).
   `SaveContact` — jeden kontakt główny na kontrahenta; `SaveContract` — umowa nie kończy się przed początkiem.
+  `SaveBillingData` (`BillingData`) — dane do faktury (pełna nazwa nabywcy, NIP, adres, osoba kontaktowa, e-mail do
+  wysyłki faktur) osobno od danych firmy: NIP sprawdzany (pole `billing_nip`), ale nie unikalny; `hasBillingData()`.
 - **Odczyt** (`Queries\Contractors\ContractorSearch`): kontrahenci organizacji i jej przodków po nazwie, wyszukiwanie po
-  początku NIP-u (co najmniej 3 cyfry) albo fragmencie nazwy; `findByToken()`, `includes()` w tym samym zakresie.
+  początku NIP-u (co najmniej 3 cyfry) albo fragmencie nazwy; własna kolejność wyniku — domknięcie `$order` w `in()`
+  (np. sortowanie po kolumnach listy w paczce strefy); `findByToken()`, `includes()` w tym samym zakresie.
 - **Identyfikatory** (`Identifiers\Nip`, `Regon`, `Pesel` — z datą urodzenia i płcią) i reguły walidacji
   `Rules\Nip`, `Rules\Regon`, `Rules\Pesel` (komunikaty `identifiers.*`).
 
@@ -546,5 +550,4 @@ z `.env` (`config('mail.default')`).
   `config('mail.mailers')`); `Mail\OrganizationMailer::mailerFor()` — mailer organizacji dla innego kodu (`null` —
   wywołujący wraca do mailera domyślnego). Poczta systemowa konta strefy (reset PIN, zablokowane konto —
   `Mail\PinResetMail` i pokrewne) nie przechodzi przez ten resolver — nie jest związana z żadną organizacją.
-- **Uprawnienie i interfejs**: ekran ustawień żyje w ulmed (`Http\Controllers\NoreplyMailboxController`,
-  uprawnienie `communication.configure` — właściciel), jak integracja Fakturowni.
+- **Uprawnienie i interfejs**: ekran ustawień i jego uprawnienie daje paczka strefy, jak integracja Fakturowni.

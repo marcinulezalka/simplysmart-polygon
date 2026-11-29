@@ -2,8 +2,13 @@
 
 Strefa to wydzielona część aplikacji z własnym segmentem URL, prefiksem nazw tras, guardem, tabelami kont i sesją.
 Mechanizm stref polygon (bez kontekstu w adresie, wyglądu stref i dziennika audytu).
-**polygon nie ma widoków**: daje logikę, trasy, kontrolery, limity i maile, a ekrany logowania, konta i szablony maili
-dostarcza paczka strefy.
+**polygon nie ma widoków stref innych paczek**: daje logikę, trasy, kontrolery, limity i maile, a ekrany logowania, konta
+i szablony maili dostarcza paczka strefy (`views`, `mail.views`). Wyjątkiem jest własna strefa `polygon`: jej ekrany
+logowania i konta (`polygon::auth.*`, `polygon::account.*`, layout `polygon::layouts.sign-in`) i maile (`polygon::mail`)
+leżą w polygonie, po zalogowaniu strona startowa to Docs (`Documentation\DocumentationZoneHome`), a wejście `/polygon`
+to publiczna strona startowa przed premierą (`polygon.home`, `src/routes/public.php`) z formularzem zapisu
+(`polygon.prelaunch.sign-up`, powiadomienie `Mail\PrelaunchSignUpMail` na `POLYGON_PRELAUNCH_NOTIFY_EMAIL`, domyślnie
+`support@simplysmart.pl`). Widoki dokumentacji: [dokumentacja.md](dokumentacja.md).
 
 ## Układ paczki
 
@@ -22,7 +27,7 @@ src/routes/       trasy strefy
 ```
 
 W katalogu głównym: `composer.json`, `vite.config.js` (z `root: 'src'`), `phpstan.neon`, `pint.json`, `tests/`,
-`docs/`, `bin/`, `README.md`, `CHANGELOG.md`, `VERSION`, licencje. Provider leży w `src/app/Providers/` i buduje każdą
+`docs/`, `wiki/` i `preview/` (strony dokumentacji, [dokumentacja.md](dokumentacja.md)), `bin/`, `README.md`, `CHANGELOG.md`, `VERSION`, licencje. Provider leży w `src/app/Providers/` i buduje każdą
 ścieżkę od jednej stałej `ROOT` (`__DIR__ . '/../..'` — katalog `src/`).
 
 ## Strefa w paczce
@@ -71,7 +76,7 @@ Migracje paczki strefy (`src/database/migrations/`) tworzą tylko schemat; dane 
 | `model` | model kont, podklasa `Models\ZoneAccount`; bez niego strefa jest publiczna (tylko `public.php`) |
 | `url_key` | `true` — ekrany po zalogowaniu (konto, `account.php`, `zone.php`) pod hashem sesji: `/<slug>/<hash>/…` (`Zones\ZoneUrlKey`: 20 znaków `[a-z0-9]`, losowy dla sesji strefy, nowy po wylogowaniu). `route()` dokłada hash sam (`Http\Middleware\ApplyZoneUrlKey`); brak, zły albo cudzy hash to 404 dla zalogowanego (`RequireZoneUrlKey`) — linki z innej sesji, zakładki i adresy zebrane przez roboty nie działają. Niezalogowany z takim linkiem (np. po wylogowaniu albo wygaśnięciu sesji) trafia na logowanie, a po nim na tę stronę z hashem nowej sesji (`ZoneUrlKey::rewrite()` w `Auth\SignIn\CompleteSignIn`). Logowanie i `public.php` zostają pod `/<slug>/…`; maile linkują do logowania. Bez klucza albo `null` — domyślny `polygon.zones.url_key` (`ZONE_URL_KEY`, domyślnie `false`); strefa prywatnej paczki nadpisuje jawnym `true`/`false` tylko w swoim `.env`, bez wpisywania tego ustawienia do publicznego configu projektu. Tylko strefa z logowaniem |
 | `role_contexts` | `true` — kontekst konta to para organizacja + jedna rola (sekcja „Kontekst organizacji” → „Kontekst roli”): konto pracuje w jednej swojej roli naraz, a uprawnienia liczą się tylko z niej. Domyślnie `false` (suma ról w organizacji). Tylko strefa z logowaniem |
-| `home` | klasa `Contracts\ZoneHome` — strona startowa konta po zalogowaniu: `routeFor($account)` zwraca trasę strefy bez prefiksu (np. pulpit roli `registration.dashboard`), liczoną w zespole spatie bieżącej organizacji konta; `null` albo nieistniejąca trasa — `<strefa>.dashboard`. Pierwsze logowanie zawsze tu trafia, kolejne wracają na zamierzoną stronę, jeśli była (ogólny pulpit strefy jako zamierzona strona się nie liczy — `ZoneRedirects::isDashboard()`). Tu trafia też zalogowany na trasie tylko dla gości (np. zakładka z logowaniem) i na wejściu do strefy (`ZoneRedirects::entry()` — gość na logowanie). Domyślnie brak, tylko strefa z logowaniem |
+| `home` | klasa `Contracts\ZoneHome` — strona startowa konta po zalogowaniu: `routeFor($account)` zwraca trasę strefy bez prefiksu (np. pulpit roli `registration.dashboard`), liczoną w zespole spatie bieżącej organizacji konta; `null` albo nieistniejąca trasa — `<strefa>.dashboard`. Pierwsze logowanie zawsze tu trafia, kolejne wracają na zamierzoną stronę, jeśli była (nie liczy się ogólny pulpit strefy — `ZoneRedirects::isDashboard()` — i strona bez uprawnień w kontekście po zalogowaniu — `Permissions\RoutePermissions`). Tu trafia też zalogowany na trasie tylko dla gości (np. zakładka z logowaniem) i na wejściu do strefy (`ZoneRedirects::entry()` — gość na logowanie). Domyślnie brak, tylko strefa z logowaniem |
 | `session` | nadpisania sesji strefy (`lifetime`, `table`…); domyślny czas `polygon.zones.session_lifetime` |
 | `auth` | nadpisania `polygon.auth` (np. `['trusted_devices' => ['enabled' => false]]`) |
 | `texts` | namespace tekstów paczki (`<namespace>::sign_in.*`, `roles.<strefa>.*`) |
@@ -102,11 +107,23 @@ dla nieznanego adresu, limity prób (`polygon.auth.limits`), blokady po błędny
 urządzenia (bez kodu, PIN nadal wymagany), reset PIN-u kodem na zapasowy adres, wylogowanie (`auth.logout`), wygasły
 formularz (419) wraca do logowania. Kroki: `polygon.auth.steps` (`Contracts\SignInStep`).
 
-Konto (`<strefa>.account.*`, `/<slug>/account`): `security`, `lock`/`unlock` (blokada ekranu), zmiana PIN-u kodem,
+Konto (`<strefa>.account.*`, `/<slug>/account`): `security`, `lock`/`unlock` (blokada ekranu), zmiana PIN-u kodem (kod
+wysyłany dopiero po poprawnym polu `current_pin`; żądanie JSON dostaje odpowiedź JSON, błąd to 422),
 reset PIN-u (`account.pin.reset`, `DELETE account/pin`, pole `reset_pin` = obecny PIN, `Auth\ResetOwnPin`: PIN usunięty,
 wszystkie sesje i zaufane urządzenia unieważnione, bieżąca sesja wylogowana, potwierdzenie e-mailem (`pin-reset`), logowanie z komunikatem
-`account.pin_reset_done`; nowy PIN przy następnym logowaniu kodem — `pin_setup`; teksty opisu procesu dla widoku:
+`account.pin_reset_done`; nowy PIN przy następnym logowaniu kodem — `pin_setup` albo po zalogowaniu (niżej); teksty opisu procesu dla widoku:
 `account.pin_reset_*`), zapasowy e-mail, zaufane urządzenia, `security/sessions` (wyloguj wszędzie).
+
+Akcje sekcji wracają na stronę `security` z kotwicą sekcji. Strefa z własną stroną sekcji wpisuje jej trasę w `zone.auth`:
+`'security_pages' => ['pin' => 'account.security.pin.edit']` (sekcje `pin`, `recovery`, `devices`; nazwa trasy bez prefiksu
+strefy) — wracają tam akcje sekcji, dawne adresy `account/pin` i `account/devices` oraz link z maila o nowym urządzeniu
+(`Http\SecurityPage`), więc strefa nie powtarza kontrolerów.
+
+Strefa, której `auth.steps` ma `PinStep` bez `PinSetupStep`, definiuje PIN po zalogowaniu (`ZoneAuthSettings::definesPinInAccount()`,
+`Auth\MissingPin`): konto bez PIN-u (pierwsze logowanie albo po resecie) wchodzi samym kodem z e-maila i trafia na stronę
+sekcji `pin`. Dopóki nie zapisze PIN-u (`POST account.pin.define`, pola `pin` i `pin_confirmation`, `Auth\DefinePin`), każda inna
+strona dla zalogowanych na nią prowadzi (`EnsurePinDefined`; JSON — 403), poza wylogowaniem. Zapis unieważnia pozostałe sesje,
+a urządzenie wybrane do zapamiętania staje się zaufane dopiero wtedy. Taka strefa nie podaje ekranu `pin_setup`.
 
 ## Widoki strefy (`views`)
 
@@ -123,6 +140,22 @@ wszystkie sesje i zaufane urządzenia unieważnione, bieżąca sesja wylogowana,
 Komunikaty: `session(\Simplysmart\Polygon\Http\StatusMessage::KEY)` (kontrolery zapisują je pod tym kluczem)
 i błędy walidacji (`$errors`). Teksty domyślne: `src/lang/<locale>/sign_in.php`,
 `account.php`, `emails.php` (strefa nadpisuje we własnym namespace; `ZoneDefinition::signInText()`).
+
+## Layout logowania
+
+Opcjonalny layout ekranów logowania w motywie Polygon; strefa z własnym motywem go nie używa. Ekrany (formularze, teksty, trasy) dalej
+daje paczka strefy — `@extends('polygon::layouts.sign-in')`:
+
+| Sekcja | Treść |
+| --- | --- |
+| `title` | nazwa ekranu: zakładka i nagłówek h1; z `heading-hidden` nagłówek tylko dla czytnika ekranu |
+| `intro` | opis pod nazwą |
+| `hero` | hasło nad kartą, np. `<x-polygon::sign-in.hero lead link accent>` |
+| `brand` | znak w karcie; domyślnie nazwa aplikacji |
+| `panel` | formularze: `<x-polygon::sign-in.field>`, `<x-polygon::sign-in.submit>`, linki `.pg-sign-in__link` w `.pg-sign-in__links` |
+| `error-fields` | pola z błędem przy sobie (`email,code`); pozostałe błędy i `StatusMessage::KEY` stoją nad formularzem |
+
+Favicon i skrypty (np. `initPinpad()`) strefa dokłada przez `@push('head')`. Podgląd: Preview → „Layout logowania”.
 
 ## Maile (`mail.views`)
 
@@ -145,7 +178,7 @@ własny kontekst):
 
 | Metoda | Wynik |
 | --- | --- |
-| `get()`, `id()` | bieżąca organizacja; bez wyboru (albo gdy wybrana przestała być dostępna) domyślna, zapisana w sesji: domyślna organizacja konta (`json_default_settings.organization`), o ile nadal jest jego kontekstem, inaczej hero — organizacja hero, pozostali — najstarsze członkostwo; gość i konto bez organizacji — null |
+| `get()`, `id()` | bieżąca organizacja; bez wyboru (albo gdy wybrana przestała być dostępna) ostatnio wybrana (`Organizations\LastContext`), a bez niej domyślna, zapisana w sesji: domyślna organizacja konta (`json_default_settings.organization`), o ile nadal jest jego kontekstem, inaczej hero — organizacja hero, pozostali — najstarsze członkostwo; gość i konto bez organizacji — null |
 | `visible()` | bieżąca organizacja do pokazania we frontendzie (organizacja hero → null) |
 | `role()` | aktywna rola w bieżącej organizacji (tylko strefa z `role_contexts`; inaczej, dla hero i bez ról — null) |
 | `contexts()` | `list<Organizations\OrganizationContext>` (organizacja, `current`, `default`, `role`; `label($zone)` — „organizacja — rola”) do przełącznika, bez organizacji hero |
@@ -167,6 +200,9 @@ własny kontekst):
   `account.organization.default_saved`, bieżący kontekst się nie zmienia) — albo plik instalacji
   (`accounts[].defaults.organization`, docs/instalacja.md). Działa od następnej sesji; organizacja, która przestała być
   kontekstem konta, jest pomijana.
+- **Ostatni kontekst** (`Organizations\LastContext`): każde przełączenie (`choose()`) zapisuje organizację i rolę
+  w `json_default_settings.last_context` konta; po wygaśnięciu sesji nowa zaczyna od niego, więc strona otwarta przed
+  logowaniem jest dostępna w tej samej roli. Wylogowanie (`SignOut`) go usuwa — wtedy obowiązuje kontekst domyślny.
 - Kontekst wybiera też uprawnienia: role i uprawnienia konta liczą się w bieżącej organizacji (zespół spatie =
   organizacja, `Http\Middleware\UseOrganizationPermissions`; docs/baza-danych.md §15). Hero i konto bez organizacji
   mają role globalne.
@@ -178,7 +214,7 @@ w organizacji (np. lekarz i rejestracja w poradni) pracuje w jednej naraz — up
 `getRoleNames()` liczą tylko ją — i przełącza się między parami bez ponownego logowania.
 
 - **Aktywna rola** (`CurrentOrganization::role()`): wybrana w sesji strefy dla tej organizacji
-  (`polygon.role.<id organizacji>`), o ile konto nadal ją ma; inaczej rola zapisanego domyślnego kontekstu (gdy
+  (`polygon.role.<id organizacji>`), o ile konto nadal ją ma; inaczej rola ostatniego kontekstu, a po niej zapisanego domyślnego (gdy
   dotyczy tej organizacji); inaczej najszersza (`Permissions\OrganizationRoles::broadest()` — najwięcej uprawnień,
   przy remisie pierwsza po nazwie). Hero i organizacja bez ról konta — bez aktywnej roli.
 - **Zawężenie:** `UseOrganizationPermissions` ustawia `Permissions\ActiveRole` (stan żądania, `scoped`), a
@@ -212,6 +248,21 @@ znaczniki, kolory i treść.
   `notifications.scss`. Bez `[data-pg-toasts]` toasty stoją w prawym dolnym rogu jak dotąd.
 - **Stany:** w spoczynku sam przycisk panelu, lekko przezroczysty (najechanie i fokus — pełna widoczność); po
   kliknięciu treść panelu i fokus w pierwszym polu; menu przycisków (`<details>`) otwierają się od strony środka ekranu.
+
+## Klawiatura numeryczna PIN-u
+
+Klawisze 0–9, „C” (czyści pole) i „OK” (wysyła formularz) przy polu PIN-u. Polygon daje komponent, układ i zachowanie,
+strefa — pole, przycisk i kolory.
+
+| Część | Polygon | Strefa |
+| --- | --- | --- |
+| Klawisze | `<x-polygon::pinpad id="…">` (`resources/views/components/pinpad.blade.php`), teksty `polygon::pinpad.*` | miejsce pod polem, w korzeniu `[data-pg-pinpad]` |
+| Układ | `resources/scss/pinpad.scss` (`Pinpad\PinpadAssets::ENTRIES`, `@packageAssets`) | kolory klas `.pg-pinpad__key` i `.pg-pinpad__key--submit` |
+| Zachowanie | `resources/js/pinpad.js` (`initPinpad()`) | wywołanie z wejścia JS, pole z `maxlength`, przycisk `[data-pg-pinpad-toggle]` (`hidden`, `aria-controls`, `polygon::pinpad.toggle`) |
+| Przycisk formularza | ukryty przy otwartej klawiaturze | atrybut `data-pg-pinpad-submit` |
+
+Najechanie i wciśnięcie klawisza cyfry nie zmienia jego kolorów (najwyżej lekki cień), żeby z daleka nie było widać PIN-u.
+Bez JS zostaje zwykłe pole. Podgląd: Preview → „Klawiatura numeryczna PIN-u”.
 
 ## Konta i komendy
 

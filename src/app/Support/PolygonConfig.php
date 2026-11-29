@@ -62,4 +62,7 @@ final class PolygonConfig
 
     /** Pliki instalacji projektu (`POLYGON_INSTALL_FILES`). */
     public const string INSTALL_FILES = self::KEY . '.install.files';
+
+    /** Skrzynka powiadamiana o zapisach na starcie Polygon (`POLYGON_PRELAUNCH_NOTIFY_EMAIL`). */
+    public const string PRELAUNCH_NOTIFY_EMAIL = self::KEY . '.prelaunch.notify_email';
 }
