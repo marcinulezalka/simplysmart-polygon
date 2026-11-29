@@ -4,6 +4,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `vendor/bin/package-check [<projekt>]`: bramki paczek projektu, każda paczka osobno — jej `composer check` i jej testy
+  integracyjne. Z projektem tylko paczka `simplysmart/<projekt>` i paczki, z których korzysta (w kolejności zależności),
+  więc wdrożenie jednej paczki nie uruchamia testów innej; bez projektu — wszystkie paczki (docs/deploy.md → „Bramki
+  paczek w projekcie”).
+
 ## [1.0.0] - 2026-11-29
 
 ### Changed

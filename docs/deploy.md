@@ -46,9 +46,10 @@ Oba pliki dodaj do `.gitignore` projektu.
 
 ## Struktura
 
-- `bin/`: punkty wejścia (`deploy`, `version-release`) i wspólny `autoload.php`, który bierze autoloader Composera projektu.
+- `bin/`: punkty wejścia (`deploy`, `package-check`, `version-release`) i wspólny `autoload.php`, który bierze autoloader Composera projektu.
 - `src/app/Deploy/Console/`: wspólna warstwa poleceń (`Output`, `CommandLine`, `Confirmation`, `ExitCode`).
 - `src/app/Deploy/Release/`: wydania (`Changelog`, `ReleaseBump`, `SemanticVersion`, `ReleasePlanner`…).
+- `src/app/Deploy/Checks/`: bramki paczek projektu (`PackageCheckCommand`, `InstalledPackages`).
 - `src/app/Deploy/Deployment/`: wdrożenia (`DeployCommand`, `DeployOptions`, `ProjectConfig`, `RemoteScript`, `RepositoryCheck`…).
 - `src/app/Deploy/PrivatePackages/`: paczki prywatne i manifest wdrożeniowy (`PrivatePackages`, `DeployLock`, `DeployManifest`, `PathRepositories`, `GitRepositorySource`…).
 - `src/app/Deploy/Process/`: uruchamianie procesów (`ProcessRunner`, `SystemProcessRunner`).
@@ -228,8 +229,25 @@ composer install
 composer test      # PHPUnit
 composer analyse   # PHPStan, poziom max
 composer lint      # Pint
-composer check     # wszystkie trzy; projekt uruchamia go przy `composer deploy` (`check:packages`)
+composer check     # wszystkie trzy; projekt uruchamia go przez `vendor/bin/package-check` (niżej)
 ```
+
+## Bramki paczek w projekcie (`vendor/bin/package-check`)
+
+Każda paczka jest sprawdzana osobno: jej `composer check` (gdy go definiuje) i jej testy integracyjne
+(`vendor/simplysmart/<paczka>/tests/Integration`, `php artisan test` z katalogu projektu). Projekt nie zbiera testów
+paczek w jeden zestaw PHPUnit, więc błąd zawsze wskazuje paczkę, a pierwsza nieudana bramka zatrzymuje polecenie.
+
+```bash
+vendor/bin/package-check            # wszystkie paczki (composer check:packages projektu)
+vendor/bin/package-check <projekt>  # paczka simplysmart/<projekt> i paczki, z których korzysta
+```
+
+Z projektem sprawdza tylko paczkę `simplysmart/<projekt>` i jej zależności simplysmart z `require` (także pośrednie),
+w kolejności zależności — wdrożenie paczki bazowej nie uruchamia testów paczek, które z niej korzystają, a wdrożenie
+paczki aplikacji testuje też paczkę bazową. Projekt bez własnej paczki sprawdza wszystkie. `composer deploy -- <projekt>`
+uruchamia najpierw bramki samego projektu (`check:project`), potem `package-check <projekt>` (inne opcje deploy są
+pomijane), a dopiero potem `vendor/bin/deploy`.
 
 Przed commitem w paczce wystarczą testy obejmujące zmianę (`composer test -- <pliki>`), pełny `check` uruchamia deploy projektu.
 

@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Bramki paczek simplysmart projektu, każda paczka osobno: `composer check` paczki i jej testy integracyjne.
+ * Z projektem — paczka `simplysmart/<projekt>` i paczki, z których korzysta; bez projektu — wszystkie paczki.
+ * Uruchamiaj z katalogu repozytorium projektu (albo wskaż je przez --root=).
+ *
+ * Użycie: vendor/bin/package-check [<projekt>] [--root=<katalog>]
+ */
+
+use Simplysmart\Polygon\Deploy\Checks\PackageCheckCommand;
+use Simplysmart\Polygon\Deploy\Console\CommandLine;
+use Simplysmart\Polygon\Deploy\Console\Output;
+use Simplysmart\Polygon\Deploy\Process\SystemProcessRunner;
+
+require __DIR__ . '/autoload.php';
+
+$commandLine = CommandLine::current();
+
+exit((new PackageCheckCommand(new SystemProcessRunner()))->run($commandLine->arguments, $commandLine->workingDirectory, Output::standard()));

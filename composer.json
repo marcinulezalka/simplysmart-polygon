@@ -58,6 +58,7 @@
     "bin": [
         "bin/composer-private",
         "bin/deploy",
+        "bin/package-check",
         "bin/polygon-cron",
         "bin/version-release"
     ],
