@@ -8,6 +8,12 @@
 .pg-icon { width: 1em; height: 1em; flex: none; }
 .pg-prelaunch [hidden] { display: none !important; }
 
+// WCAG 2.2: widoczny fokus każdego elementu (2.4.7) w kolorze `--pg-focus` motywu; pasek zgody przy dolnej krawędzi nie
+// może zasłonić elementu z fokusem (2.4.11), więc przewijanie zostawia pod nim miejsce, dopóki pasek jest widoczny.
+.pg-prelaunch :focus-visible { outline: 0.1875rem solid var(--pg-focus); outline-offset: 0.125rem; }
+:root:has(.pg-prelaunch__consent:not([hidden])) { scroll-padding-bottom: 9rem; }
+.pg-prelaunch:has(.pg-prelaunch__consent:not([hidden])) .pg-prelaunch__footer { padding-bottom: 9rem; }
+
 // En-tête
 .pg-prelaunch__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; max-width: 77.5rem; margin: 0 auto; box-sizing: border-box; padding: 1.125rem 1.5rem; }
 .pg-prelaunch__identity { display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem; }
@@ -20,10 +26,12 @@
 // (auto, jasny, ciemny) w zaokrąglonym kontenerze, zaznaczenie pokazuje przesuwany wskaźnik — pozycja z `:has(:checked)`,
 // bez JS; strzałki przesuwają wybór natywnie jak w każdej grupie radiowej.
 .pg-prelaunch__theme { --pg-prelaunch-theme-option: 2.25rem; position: relative; display: inline-flex; margin: 0; padding: 0.1875rem; border: 1px solid var(--pg-border); border-radius: 999px; background: var(--pg-sunken); }
-.pg-prelaunch__theme-thumb { position: absolute; top: 0.1875rem; left: 0.1875rem; width: var(--pg-prelaunch-theme-option); height: var(--pg-prelaunch-theme-option); border-radius: 50%; background: var(--pg-surface); box-shadow: 0 1px 3px color-mix(in srgb, var(--pg-title) 25%, transparent); opacity: 0; transition: transform 0.2s ease, opacity 0.2s ease; }
+.pg-prelaunch__theme-thumb { position: absolute; top: 0.1875rem; left: 0.1875rem; width: var(--pg-prelaunch-theme-option); height: var(--pg-prelaunch-theme-option); border-radius: 50%; border: 1px solid var(--pg-control); box-sizing: border-box; background: var(--pg-surface); box-shadow: var(--pg-shadow-item); opacity: 0; transition: transform 0.2s ease, opacity 0.2s ease; }
 .pg-prelaunch__theme:has(input:checked) .pg-prelaunch__theme-thumb { opacity: 1; }
 .pg-prelaunch__theme:has(input[value="light"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(100%); }
 .pg-prelaunch__theme:has(input[value="dark"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(200%); }
+.pg-prelaunch__theme:has(input[value="wcag"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(300%); }
+.pg-prelaunch__theme:has(input[value="wcag-contrast"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(400%); }
 .pg-prelaunch__theme-option { position: relative; display: flex; align-items: center; justify-content: center; width: var(--pg-prelaunch-theme-option); height: var(--pg-prelaunch-theme-option); border-radius: 50%; color: var(--pg-muted); cursor: pointer; transition: color 0.2s ease; }
 .pg-prelaunch__theme-option .pg-icon { width: 1.125rem; height: 1.125rem; }
 .pg-prelaunch__theme-option:hover, .pg-prelaunch__theme-option:has(input:checked) { color: var(--pg-accent); }
@@ -242,6 +250,16 @@
 @keyframes pg-prelaunch-arrow-head {
     0%, 7.5% { stroke-dashoffset: 10; }
     12.5%, 100% { stroke-dashoffset: 0; }
+}
+
+// Tryby WCAG (Enums\ColorTheme::Wcag i WcagContrast, także `auto` przy `prefers-contrast: more`): bez ruchu, który startuje
+// sam (WCAG 2.2.2) — jak przy `prefers-reduced-motion`; resources/js/prelaunch.js pokazuje wtedy od razu formularz.
+:root[data-theme^='wcag'] :is(.pg-prelaunch__dot, .pg-prelaunch__bolt, .pg-prelaunch__wave, .pg-prelaunch__wave-back, .pg-prelaunch__bubble, .pg-prelaunch__arrow path) { animation: none !important; }
+:root[data-theme^='wcag'] .pg-prelaunch__arrow path { stroke-dashoffset: 0 !important; }
+
+@media (prefers-contrast: more) {
+    :root[data-theme='auto'] :is(.pg-prelaunch__dot, .pg-prelaunch__bolt, .pg-prelaunch__wave, .pg-prelaunch__wave-back, .pg-prelaunch__bubble, .pg-prelaunch__arrow path) { animation: none !important; }
+    :root[data-theme='auto'] .pg-prelaunch__arrow path { stroke-dashoffset: 0 !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

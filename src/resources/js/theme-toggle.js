@@ -10,11 +10,13 @@
 const YEAR_SECONDS = 31_536_000;
 
 /**
- * Przełącznik trybu kolorów auto / jasny / ciemny (views/prelaunch/partials/header.blade.php): grupa radiowa, której
- * zaznaczenie i przesuwany wskaźnik rysuje sam CSS. Skrypt pokazuje przełącznik (bez JS jest ukryty), a wybór ustawia
- * w `data-theme` na `<html>` i zapisuje w ciasteczku `data-pg-theme-cookie` (View\ColorThemePreference, wspólne ze
- * strefami), więc kolejne strony renderują się od razu w wybranym trybie; `auto` zostawia decyzję systemowi
- * (`prefers-color-scheme` w theme.scss).
+ * Przełącznik trybu kolorów auto / jasny / ciemny / WCAG / WCAG duży kontrast (views/prelaunch/partials/header.blade.php,
+ * Enums\ColorTheme): grupa radiowa, której zaznaczenie i przesuwany wskaźnik rysuje sam CSS. Skrypt pokazuje przełącznik
+ * (bez JS jest ukryty), a wybór ustawia w `data-theme` na `<html>` i zapisuje w ciasteczku `data-pg-theme-cookie`
+ * (View\ColorThemePreference, wspólne ze strefami), więc kolejne strony renderują się od razu w wybranym trybie; `auto`
+ * zostawia decyzję systemowi (`prefers-color-scheme` i `prefers-contrast` w motywach). Zmianę ogłasza zdarzeniem
+ * `polygon:theme` na `document` (`detail` — nowy tryb), na które strona startowa wyłącza albo przywraca animację
+ * (resources/js/prelaunch.js).
  *
  * @param {{ root?: string }} [options]
  */
@@ -38,6 +40,8 @@ export function initThemeToggle(options = {}) {
             if (cookie) {
                 document.cookie = `${cookie}=${encodeURIComponent(input.value)}; path=/; max-age=${YEAR_SECONDS}; samesite=lax${secure}`;
             }
+
+            document.dispatchEvent(new CustomEvent('polygon:theme', { detail: input.value }));
         });
     });
 }

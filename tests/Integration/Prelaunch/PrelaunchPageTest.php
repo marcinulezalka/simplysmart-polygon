@@ -45,12 +45,24 @@ class PrelaunchPageTest extends TestCase
         $response->assertSee('data-pg-theme-cookie="' . ColorThemePreference::COOKIE . '"', false);
     }
 
-    public function test_the_page_renders_in_the_theme_from_the_cookie(): void
+    /**
+     * @return array<string, array{ColorTheme}>
+     */
+    public static function colorThemes(): array
     {
-        $response = $this->withUnencryptedCookie(ColorThemePreference::COOKIE, ColorTheme::Dark->value)->get(route('polygon.home'));
+        return array_combine(
+            array_map(static fn(ColorTheme $theme): string => $theme->value, ColorTheme::cases()),
+            array_map(static fn(ColorTheme $theme): array => [$theme], ColorTheme::cases()),
+        );
+    }
 
-        $response->assertSee('data-theme="' . ColorTheme::Dark->value . '"', false);
-        $response->assertSee('value="' . ColorTheme::Dark->value . '" checked', false);
+    #[DataProvider('colorThemes')]
+    public function test_the_page_renders_in_the_theme_from_the_cookie_and_offers_every_theme(ColorTheme $theme): void
+    {
+        $response = $this->withUnencryptedCookie(ColorThemePreference::COOKIE, $theme->value)->get(route('polygon.home'));
+
+        $response->assertSee('data-theme="' . $theme->value . '"', false);
+        $response->assertSee('value="' . $theme->value . '" checked', false);
     }
 
     /**

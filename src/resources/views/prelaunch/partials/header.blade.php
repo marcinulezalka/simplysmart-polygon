@@ -1,7 +1,7 @@
 {{-- Nagłówek stron startowych Polygon (prelaunch/show, prelaunch/legal): znak z odnośnikiem do `polygon.home` ze znaczkiem
-etapu obok (po lewej) i przełącznik trybu kolorów auto / jasny / ciemny — grupa radiowa z przesuwanym wskaźnikiem (resources/js/theme-toggle.js,
-ciasteczko View\ColorThemePreference wspólne ze strefami; bez JS ukryty, strona zostaje w trybie z ciasteczka albo systemu;
-przy trybie WCAG ustawionym w strefie żadna opcja nie jest zaznaczona). Wymaga `$icon` i `$themePreference` z widoku. --}}
+etapu obok (po lewej) i przełącznik trybu kolorów auto / jasny / ciemny / WCAG / WCAG duży kontrast (Enums\ColorTheme) — grupa radiowa
+z przesuwanym wskaźnikiem (resources/js/theme-toggle.js, ciasteczko View\ColorThemePreference wspólne ze strefami; bez JS
+ukryty, strona zostaje w trybie z ciasteczka albo systemu). Wymaga `$icon` i `$themePreference` z widoku. --}}
 <header class="pg-prelaunch__header">
     <div class="pg-prelaunch__identity">
         <a href="{{ route('polygon.home') }}" class="pg-prelaunch__brand" aria-label="{{ text('prelaunch.footer.home_aria') }}"><x-polygon::brand-logo style="height:1.75rem;width:auto" /></a>
@@ -13,6 +13,8 @@ przy trybie WCAG ustawionym w strefie żadna opcja nie jest zaznaczona). Wymaga 
                 \Simplysmart\Polygon\Enums\ColorTheme::Auto->value => 'sun-moon',
                 \Simplysmart\Polygon\Enums\ColorTheme::Light->value => 'sun',
                 \Simplysmart\Polygon\Enums\ColorTheme::Dark->value => 'moon',
+                \Simplysmart\Polygon\Enums\ColorTheme::Wcag->value => 'accessibility',
+                \Simplysmart\Polygon\Enums\ColorTheme::WcagContrast->value => 'contrast',
             ];
             $currentTheme = $themePreference->current();
         @endphp

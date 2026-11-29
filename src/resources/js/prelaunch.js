@@ -13,9 +13,11 @@ import { initThemeToggle } from './theme-toggle.js';
 /**
  * Błyskawica publicznej strony startowej Polygon (views/prelaunch/show.blade.php): napełnia się do zadanego procentu
  * (`data-pg-progress`), pulsuje i pęka, ustępując miejsca formularzowi zapisu; bez interakcji po wygaśnięciu
- * formularza (`data-pg-wait-seconds`) wraca do napełniania. Z `prefers-reduced-motion` strona od razu pokazuje
- * formularz, bez teatru — klikniecie „Od początku” gra animację niezależnie od tego ustawienia (wyraźne życzenie
- * osoby, nie automatyczny ruch). Zapis idzie fetchem do akcji formularza, bez przeładowania strony.
+ * formularza (`data-pg-wait-seconds`) wraca do napełniania. Z `prefers-reduced-motion` i w trybach WCAG (także `auto`
+ * przy `prefers-contrast: more`) strona od razu pokazuje formularz, bez teatru i bez odliczania — nic nie rusza się
+ * samo (WCAG 2.2.2), a „Zapisz się teraz” przenosi fokus do pola e-maila; przełączenie trybu (`polygon:theme`,
+ * resources/js/theme-toggle.js) zatrzymuje albo wznawia cykl bez przeładowania. Zapis idzie fetchem do akcji
+ * formularza, bez przeładowania strony.
  *
  * @param {{ root?: string }} [options]
  */
@@ -63,6 +65,15 @@ export function initPrelaunch(options = {}) {
         const waitSeconds = Math.max(5, Math.min(60, Number(root.dataset.pgWaitSeconds) || 15));
         const MS = { fill: 4200, hold: 1400, crack: 1100, reset: 700 };
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        const moreContrast = window.matchMedia?.('(prefers-contrast: more)');
+
+        // Tryby WCAG (także `auto` przy `prefers-contrast: more`) to wybór dostępności: bez ruchu, który startuje sam (WCAG 2.2.2).
+        const isWcagTheme = () => {
+            const theme = document.documentElement.dataset.theme ?? '';
+
+            return theme.startsWith('wcag') || (theme === 'auto' && Boolean(moreContrast?.matches));
+        };
+        const isStill = () => reduceMotion || isWcagTheme();
 
         let raf = null;
         let timer = null;
@@ -259,7 +270,17 @@ export function initPrelaunch(options = {}) {
             timer = setTimeout(startFill, MS.reset);
         }
 
-        ctas.forEach((button) => button.addEventListener('click', () => enterWait(waitSeconds)));
+        let still = false;
+
+        ctas.forEach((button) => button.addEventListener('click', () => {
+            if (still) {
+                emailInput?.focus();
+
+                return;
+            }
+
+            enterWait(waitSeconds);
+        }));
         closers.forEach((button) => button.addEventListener('click', startReset));
 
         chips.forEach((chip) => chip.addEventListener('click', () => {
@@ -313,11 +334,41 @@ export function initPrelaunch(options = {}) {
             }
         });
 
-        if (reduceMotion) {
+        const showStill = () => {
+            clearTimers();
+            still = true;
+
+            if (rechargeEl) {
+                rechargeEl.hidden = true;
+            }
+
+            closers.forEach((button) => { button.hidden = true; });
+
+            if (!sent.hidden) {
+                return;
+            }
+
             showStage(false);
             form.hidden = false;
             waitLabelEl.textContent = labels.waitForm ?? '';
             waitFillEl.style.width = '100%';
+        };
+
+        const followTheme = () => {
+            if (isStill() && !still) {
+                showStill();
+            } else if (!isStill() && still && sent.hidden) {
+                still = false;
+                closers.forEach((button) => { button.hidden = false; });
+                startReset();
+            }
+        };
+
+        document.addEventListener('polygon:theme', followTheme);
+        moreContrast?.addEventListener?.('change', followTheme);
+
+        if (isStill()) {
+            showStill();
 
             return;
         }
