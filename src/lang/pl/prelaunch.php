@@ -53,7 +53,7 @@ return [
     'sent' => [
         'title' => 'Jesteś na liście!',
         'subtitle' => 'Damy znać, gdy Polygon wystartuje.',
-        'body' => 'Dzięki za wskazanie, czego Ci brakuje — Twoje odpowiedzi pomogą nam ustalić kolejność modułów.',
+        'body' => 'Dzięki za wskazanie, czego Ci brakuje — Twoje odpowiedzi pomogą mi ustalić kolejność modułów.',
     ],
 
     'error' => 'Nie udało się zapisać. Spróbuj ponownie za chwilę.',

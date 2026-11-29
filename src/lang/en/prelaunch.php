@@ -53,7 +53,7 @@ return [
     'sent' => [
         'title' => "You're on the list!",
         'subtitle' => "We'll let you know when Polygon launches.",
-        'body' => "Thanks for telling us what's missing — your answers help us decide which module comes first.",
+        'body' => "Thanks for telling me what's missing — your answers help me decide which module comes first.",
     ],
 
     'error' => "Couldn't sign you up. Please try again shortly.",

@@ -4,8 +4,11 @@ etapu obok (po lewej), przełącznik trybu kolorów auto / jasny / ciemny — gr
 jasna treść, szara stopka „Przywróć domyślne” / „Gotowe”): rozmiar tekstu A / AA / AAA (Enums\FontSize) i kontrast
 standardowy / WCAG / WCAG duży kontrast (Enums\ColorTheme; resources/js/accessibility-menu.js). Wybory trafiają do ciasteczek View\ColorThemePreference i View\FontSizePreference
 wspólnych ze strefami; bez JS oba elementy są ukryte, a strona zostaje w trybie z ciasteczek albo systemu.
+Ikona okna „Dostępność” to `famicons:accessibility` z lokalnego zestawu resources/icons/famicons.json.
 Wymaga `$icon`, `$themePreference` i `$fontSizePreference` z widoku. --}}
 @php
+    $accessibilityIcons = \Simplysmart\Polygon\Icons\IconifyCollection::load(\Simplysmart\Polygon\Providers\PolygonServiceProvider::ROOT . '/resources/icons/famicons.json');
+    $accessibilityIcon = static fn (string $class) => $accessibilityIcons->svg('accessibility', ['class' => $class, 'aria-hidden' => 'true', 'focusable' => 'false']);
     $currentTheme = $themePreference->current();
     $currentFontSize = $fontSizePreference->current();
     $themeOptions = [
@@ -40,14 +43,14 @@ Wymaga `$icon`, `$themePreference` i `$fontSizePreference` z widoku. --}}
 
         <div class="pg-prelaunch__a11y" data-pg-a11y-menu data-pg-theme-cookie="{{ \Simplysmart\Polygon\View\ColorThemePreference::COOKIE }}" data-pg-size-cookie="{{ \Simplysmart\Polygon\View\FontSizePreference::COOKIE }}" hidden>
             <button type="button" class="pg-prelaunch__a11y-button" data-pg-a11y-toggle aria-expanded="false" aria-controls="pg-a11y-panel" title="{{ text('prelaunch.accessibility.title') }}">
-                {!! $icon('accessibility', 'pg-icon pg-prelaunch__a11y-icon') !!}
+                {!! $accessibilityIcon('pg-icon pg-prelaunch__a11y-icon') !!}
                 <span class="pg-prelaunch__sr-only">{{ text('prelaunch.accessibility.title') }}</span>
                 {!! $icon('chevron-down', 'pg-icon pg-prelaunch__a11y-chevron') !!}
             </button>
 
             <div class="pg-prelaunch__form pg-prelaunch__a11y-panel" id="pg-a11y-panel" data-pg-a11y-panel role="group" aria-labelledby="pg-a11y-title" hidden>
                 <div class="pg-prelaunch__form-head">
-                    <span class="pg-prelaunch__form-icon">{!! $icon('accessibility', 'pg-icon') !!}</span>
+                    <span class="pg-prelaunch__form-icon">{!! $accessibilityIcon('pg-icon') !!}</span>
                     <div class="pg-prelaunch__form-titles">
                         <h2 id="pg-a11y-title">{{ text('prelaunch.accessibility.title') }}</h2>
                         <p>{{ text('prelaunch.accessibility.subtitle') }}</p>

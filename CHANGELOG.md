@@ -4,6 +4,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Okno „Dostępność” strony startowej ma wyraźniejszą, pełną ikonę postaci (`famicons:accessibility`, lokalny zestaw
+  `src/resources/icons/famicons.json`, licencja MIT) zamiast konturowej lucide; podziękowanie po zapisie mówi w pierwszej
+  osobie („pomogą mi ustalić kolejność modułów”).
+
 ### Added
 
 - `vendor/bin/package-check [<projekt>]`: bramki paczek projektu, każda paczka osobno — jej `composer check` i jej testy
