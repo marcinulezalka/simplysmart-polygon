@@ -40,12 +40,15 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Przełącznik trybu kolorów auto / jasny / ciemny w nagłówku strony startowej i stron polityk
   (`resources/js/theme-toggle.js`): trzy przyciski w kontenerze z przesuwanym wskaźnikiem, obsługa strzałkami jak grupa
   radiowa; wybór trafia do ciasteczka `polygon_theme` wspólnego ze strefami, a „auto” idzie za ustawieniem systemu.
-- Strona startowa i strony polityk w trybach WCAG 2.2: przełącznik ma też „WCAG” i „WCAG duży kontrast” (motywy
-  `wcag` i `wcag-contrast`; „auto” przy `prefers-contrast: more` daje duży kontrast). W tych trybach (i przy
-  `prefers-reduced-motion`) nic nie rusza się samo — zamiast animacji błyskawicy od razu formularz zapisu, bez
-  odliczania (2.2.2); zmiana trybu zatrzymuje albo wznawia animację bez przeładowania. Każdy element ma widoczny fokus
-  w kolorze `--pg-focus` (2.4.7), pasek zgody nie zasłania elementu z fokusem (2.4.11), a wskaźnik przełącznika ma
-  obramowanie w kontraście kontrolek (1.4.11).
+- Okno „Dostępność” obok przełącznika trybów na stronie startowej i stronach polityk
+  (`resources/js/accessibility-menu.js`): przycisk z symbolem dostępności rozwija kartę w wyglądzie formularza zapisu
+  (szary nagłówek i stopka z „Przywróć domyślne” / „Gotowe”, jasna treść) z rozmiarem tekstu A / AA / AAA (ciasteczko `polygon_font_size`) i kontrastem
+  standardowym / WCAG / WCAG duży kontrast (motywy `wcag` i `wcag-contrast`, ciasteczko `polygon_theme`; „auto” przy
+  `prefers-contrast: more` daje duży kontrast). Zmiany działają od razu, okno obsługuje klawiaturę (strzałki, Escape).
+- Strona startowa i strony polityk w trybach WCAG 2.2: w trybach WCAG (i przy `prefers-reduced-motion`) nic nie rusza
+  się samo — zamiast animacji błyskawicy od razu formularz zapisu, bez odliczania (2.2.2); zmiana trybu zatrzymuje albo
+  wznawia animację bez przeładowania. Każdy element ma widoczny fokus w kolorze `--pg-focus` (2.4.7), pasek zgody nie
+  zasłania elementu z fokusem (2.4.11), a wskaźnik przełącznika ma obramowanie w kontraście kontrolek (1.4.11).
 - Dane do faktury kontrahenta osobno od danych firmy: kolumny `billing_*` w `contractors` (pełna nazwa nabywcy, NIP,
   adres, kraj, osoba kontaktowa i e-mail do wysyłki faktur — migracja `add_billing_columns_to_contractors`), zapis
   `Contractors\SaveBillingData` (`BillingData`; NIP sprawdzany, ale nie unikalny) i `Contractor::hasBillingData()`.

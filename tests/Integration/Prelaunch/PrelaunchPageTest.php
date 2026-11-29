@@ -17,9 +17,11 @@ use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Simplysmart\Polygon\Consent\ConsentCookie;
 use Simplysmart\Polygon\Enums\ColorTheme;
+use Simplysmart\Polygon\Enums\FontSize;
 use Simplysmart\Polygon\Mail\PrelaunchSignUpMail;
 use Simplysmart\Polygon\Support\PolygonConfig;
 use Simplysmart\Polygon\View\ColorThemePreference;
+use Simplysmart\Polygon\View\FontSizePreference;
 use Tests\TestCase;
 
 /**
@@ -45,6 +47,14 @@ class PrelaunchPageTest extends TestCase
         $response->assertSee('data-pg-theme-cookie="' . ColorThemePreference::COOKIE . '"', false);
     }
 
+    public function test_the_page_renders_in_the_font_size_from_the_cookie(): void
+    {
+        $response = $this->withUnencryptedCookie(FontSizePreference::COOKIE, FontSize::Aaa->value)->get(route('polygon.home'));
+
+        $response->assertSee('data-font-size="' . FontSize::Aaa->value . '"', false);
+        $response->assertSee('name="pg-font-size" value="' . FontSize::Aaa->value . '" checked', false);
+    }
+
     /**
      * @return array<string, array{ColorTheme}>
      */
@@ -56,13 +66,22 @@ class PrelaunchPageTest extends TestCase
         );
     }
 
+    /**
+     * Tryb z ciasteczka zaznacza swoją opcję: auto / jasny / ciemny w przełączniku (kontrast „standardowy”), tryby WCAG
+     * w oknie „Dostępność” (przełącznik bez zaznaczenia).
+     */
     #[DataProvider('colorThemes')]
     public function test_the_page_renders_in_the_theme_from_the_cookie_and_offers_every_theme(ColorTheme $theme): void
     {
         $response = $this->withUnencryptedCookie(ColorThemePreference::COOKIE, $theme->value)->get(route('polygon.home'));
+        $isWcag = in_array($theme, [ColorTheme::Wcag, ColorTheme::WcagContrast], true);
 
         $response->assertSee('data-theme="' . $theme->value . '"', false);
-        $response->assertSee('value="' . $theme->value . '" checked', false);
+        $response->assertSee('name="' . ($isWcag ? 'pg-contrast' : 'pg-theme') . '" value="' . $theme->value . '" checked', false);
+
+        if (! $isWcag) {
+            $response->assertSee('name="pg-contrast" value="standard" checked', false);
+        }
     }
 
     /**

@@ -90,6 +90,21 @@ return [
         'legend' => 'Colour mode',
     ],
 
+    'accessibility' => [
+        'title' => 'Accessibility',
+        'subtitle' => 'Text size and contrast compliant with WCAG 2.2',
+        'close' => 'Close accessibility settings',
+        'strip' => 'Changes apply at once and are remembered in this browser',
+        'font_size' => 'Text size',
+        'contrast' => 'Contrast',
+        'contrast_standard' => 'Standard',
+        'contrast_standard_description' => 'Light or dark mode colours from the switch next to it',
+        'contrast_wcag_description' => 'Text contrast of at least 4.5:1 (AA), no shadows',
+        'contrast_wcag_contrast_description' => 'Contrast of at least 7:1 (AAA), light text on black',
+        'reset' => 'Restore defaults',
+        'done' => 'Done',
+    ],
+
     'consent' => [
         'aria' => 'Cookie consent',
         'text' => 'We use cookies necessary for the site to work. With your consent we will also add analytics and marketing cookies. Details are in our',

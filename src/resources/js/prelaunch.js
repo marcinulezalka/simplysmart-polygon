@@ -8,6 +8,7 @@
  */
 
 import { initCookieConsent } from './cookie-consent.js';
+import { initAccessibilityMenu } from './accessibility-menu.js';
 import { initThemeToggle } from './theme-toggle.js';
 
 /**
@@ -16,7 +17,7 @@ import { initThemeToggle } from './theme-toggle.js';
  * formularza (`data-pg-wait-seconds`) wraca do napełniania. Z `prefers-reduced-motion` i w trybach WCAG (także `auto`
  * przy `prefers-contrast: more`) strona od razu pokazuje formularz, bez teatru i bez odliczania — nic nie rusza się
  * samo (WCAG 2.2.2), a „Zapisz się teraz” przenosi fokus do pola e-maila; przełączenie trybu (`polygon:theme`,
- * resources/js/theme-toggle.js) zatrzymuje albo wznawia cykl bez przeładowania. Zapis idzie fetchem do akcji
+ * resources/js/preferences.js) zatrzymuje albo wznawia cykl bez przeładowania. Zapis idzie fetchem do akcji
  * formularza, bez przeładowania strony.
  *
  * @param {{ root?: string }} [options]
@@ -380,3 +381,4 @@ export function initPrelaunch(options = {}) {
 initPrelaunch();
 initCookieConsent();
 initThemeToggle();
+initAccessibilityMenu();

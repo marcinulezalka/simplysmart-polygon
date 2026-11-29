@@ -23,19 +23,42 @@
 .pg-prelaunch__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--pg-accent); animation: pg-prelaunch-pulse 1.6s ease-in-out infinite; }
 
 // Przełącznik trybu kolorów (views/prelaunch/partials/header.blade.php, resources/js/theme-toggle.js): trzy opcje radiowe
-// (auto, jasny, ciemny) w zaokrąglonym kontenerze, zaznaczenie pokazuje przesuwany wskaźnik — pozycja z `:has(:checked)`,
+// (auto, jasny, ciemny; tryby WCAG — w oknie „Dostępność”) w zaokrąglonym kontenerze, zaznaczenie pokazuje przesuwany wskaźnik — pozycja z `:has(:checked)`,
 // bez JS; strzałki przesuwają wybór natywnie jak w każdej grupie radiowej.
 .pg-prelaunch__theme { --pg-prelaunch-theme-option: 2.25rem; position: relative; display: inline-flex; margin: 0; padding: 0.1875rem; border: 1px solid var(--pg-border); border-radius: 999px; background: var(--pg-sunken); }
 .pg-prelaunch__theme-thumb { position: absolute; top: 0.1875rem; left: 0.1875rem; width: var(--pg-prelaunch-theme-option); height: var(--pg-prelaunch-theme-option); border-radius: 50%; border: 1px solid var(--pg-control); box-sizing: border-box; background: var(--pg-surface); box-shadow: var(--pg-shadow-item); opacity: 0; transition: transform 0.2s ease, opacity 0.2s ease; }
 .pg-prelaunch__theme:has(input:checked) .pg-prelaunch__theme-thumb { opacity: 1; }
 .pg-prelaunch__theme:has(input[value="light"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(100%); }
 .pg-prelaunch__theme:has(input[value="dark"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(200%); }
-.pg-prelaunch__theme:has(input[value="wcag"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(300%); }
-.pg-prelaunch__theme:has(input[value="wcag-contrast"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(400%); }
 .pg-prelaunch__theme-option { position: relative; display: flex; align-items: center; justify-content: center; width: var(--pg-prelaunch-theme-option); height: var(--pg-prelaunch-theme-option); border-radius: 50%; color: var(--pg-muted); cursor: pointer; transition: color 0.2s ease; }
 .pg-prelaunch__theme-option .pg-icon { width: 1.125rem; height: 1.125rem; }
 .pg-prelaunch__theme-option:hover, .pg-prelaunch__theme-option:has(input:checked) { color: var(--pg-accent); }
 .pg-prelaunch__theme-option:has(input:focus-visible) { outline: 0.1875rem solid var(--pg-focus); outline-offset: 0.125rem; }
+
+// Okno „Dostępność” (views/prelaunch/partials/header.blade.php, resources/js/accessibility-menu.js): przycisk w wysokości
+// przełącznika trybów z symbolem dostępności, pod nim karta formularza zapisu (.pg-prelaunch__form: szary nagłówek
+// i stopka na ramce, jasna karta treści) z kafelkami opcji (.pg-prelaunch__app) — rozmiar tekstu w trzech kolumnach, znak rośnie razem
+// z rozmiarem, który ustawia. Reguły karty przez `.pg-prelaunch__a11y …` — muszą wygrać z `.pg-prelaunch__form` niżej
+// w arkuszu (szerokość 100% kontenera przycisku).
+.pg-prelaunch__a11y { position: relative; }
+.pg-prelaunch__a11y-button { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; padding: 0 0.625rem 0 0.75rem; border: 1px solid var(--pg-border); border-radius: 999px; background: var(--pg-sunken); color: var(--pg-title); cursor: pointer; }
+.pg-prelaunch__a11y-button:hover, .pg-prelaunch__a11y-button[aria-expanded="true"] { color: var(--pg-accent); }
+.pg-prelaunch__a11y-button .pg-prelaunch__a11y-icon { width: 1.375rem; height: 1.375rem; }
+.pg-prelaunch__a11y-button .pg-prelaunch__a11y-chevron { width: 1rem; height: 1rem; color: var(--pg-muted); transition: transform 0.2s ease; }
+.pg-prelaunch__a11y-button[aria-expanded="true"] .pg-prelaunch__a11y-chevron { transform: rotate(180deg); }
+.pg-prelaunch__a11y .pg-prelaunch__a11y-panel { position: absolute; z-index: 20; top: calc(100% + 0.5rem); right: 0; width: min(24rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 6rem); overflow: auto; box-shadow: var(--pg-shadow); }
+.pg-prelaunch__a11y-panel .pg-prelaunch__form-body { gap: 1.125rem; }
+.pg-prelaunch__a11y .pg-prelaunch__a11y-panel { padding-bottom: 1.25rem; }
+.pg-prelaunch__a11y-panel .pg-prelaunch__form-foot { justify-content: space-between; padding-top: 1.25rem; }
+.pg-prelaunch__a11y-panel .pg-prelaunch__cancel { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; }
+.pg-prelaunch__a11y-sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.pg-prelaunch__app--stacked { flex-direction: column; justify-content: center; gap: 0.375rem; min-height: 5.5rem; padding: 0.625rem 0.375rem; text-align: center; }
+.pg-prelaunch__app--stacked .pg-prelaunch__app-desc { font-size: 0.75rem; }
+.pg-prelaunch__a11y-glyph { width: auto; min-width: 2.5rem; height: 2.5rem; padding-inline: 0.375rem; font-weight: 700; line-height: 1; }
+.pg-prelaunch__app:has(input:checked) .pg-prelaunch__a11y-glyph { background: var(--pg-accent); color: var(--pg-on-accent); }
+.pg-prelaunch__a11y-glyph--a { font-size: 0.875rem; }
+.pg-prelaunch__a11y-glyph--aa { font-size: 1.0625rem; }
+.pg-prelaunch__a11y-glyph--aaa { font-size: 1.3125rem; }
 
 // Układ główny
 .pg-prelaunch__main { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2.5rem; width: 100%; max-width: 77.5rem; margin: 0 auto; box-sizing: border-box; padding: 0.25rem 1.5rem 1.5rem; }
@@ -263,7 +286,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pg-prelaunch__theme-thumb { transition: none; }
+    .pg-prelaunch__theme-thumb, .pg-prelaunch__a11y-chevron { transition: none !important; }
     .pg-prelaunch__dot, .pg-prelaunch__bolt, .pg-prelaunch__wave, .pg-prelaunch__wave-back, .pg-prelaunch__bubble, .pg-prelaunch__arrow path { animation: none !important; }
     .pg-prelaunch__arrow path { stroke-dashoffset: 0 !important; }
 }

@@ -90,6 +90,21 @@ return [
         'legend' => 'Tryb kolorów',
     ],
 
+    'accessibility' => [
+        'title' => 'Dostępność',
+        'subtitle' => 'Rozmiar tekstu i kontrast zgodne z WCAG 2.2',
+        'close' => 'Zamknij ustawienia dostępności',
+        'strip' => 'Zmiany działają od razu i zostają zapamiętane w tej przeglądarce',
+        'font_size' => 'Rozmiar tekstu',
+        'contrast' => 'Kontrast',
+        'contrast_standard' => 'Standardowy',
+        'contrast_standard_description' => 'Kolory trybu jasnego albo ciemnego z przełącznika obok',
+        'contrast_wcag_description' => 'Tekst w kontraście co najmniej 4,5:1 (AA), bez cieni',
+        'contrast_wcag_contrast_description' => 'Kontrast co najmniej 7:1 (AAA), jasny tekst na czarnym tle',
+        'reset' => 'Przywróć domyślne',
+        'done' => 'Gotowe',
+    ],
+
     'consent' => [
         'aria' => 'Zgoda na pliki cookies',
         'text' => 'Używamy plików cookies niezbędnych do działania strony. Za Twoją zgodą dodamy też cookies analityczne i marketingowe. Szczegóły znajdziesz w',
