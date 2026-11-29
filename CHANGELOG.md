@@ -4,8 +4,18 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `vendor/bin/package-check [<projekt>]`: bramki paczek projektu, każda paczka osobno — jej `composer check` i jej testy
+  integracyjne. Z projektem tylko paczka `simplysmart/<projekt>` i paczki, z których korzysta (w kolejności zależności),
+  więc wdrożenie jednej paczki nie uruchamia testów innej; bez projektu — wszystkie paczki (docs/deploy.md → „Bramki
+  paczek w projekcie”).
+
+## [1.0.0] - 2026-11-29
+
 ### Changed
 
+- Przycisk drugorzędny (`.pg-button--secondary`) ma szare tło (`--pg-sunken`) zamiast białego, a po najechaniu ciemnieje o odcień; tak samo we wszystkich trybach kolorów.
 - **BREAKING** Kod do zmiany PIN-u (`account.pin.code`) jest wysyłany dopiero po poprawnym obecnym PIN-ie (pole `current_pin`, błędy liczone do blokady); żądanie JSON dostaje odpowiedź JSON. Odrzucona zmiana PIN-u wraca do swojej sekcji bez zapisywania wpisanych PIN-ów i kodu w sesji. Zamiast `SecurityController::redirectTo()` — `Http\SecurityPage`.
 - **BREAKING** Paczka w układzie Laravela w `src/` (docs/strefy.md → „Układ paczki”): klasy w `src/app/`, a `config/`, `database/`, `lang/`, `public/` i `resources/` (z `resources/brand/` zamiast `src/Brand/`) w `src/`; w katalogu głównym zostają pliki deweloperskie, `bin/`, `docs/` i `tests/`. Nowe nazwy klas: `Providers\PolygonServiceProvider`, `Console\Commands\*` (wszystkie komendy, m.in. `Console\Commands\CreateZoneAccountCommand` dla stref), `Support\PolygonConfig`. Plik instalacji: `src/database/install/polygon.json`, wzór konfiguracji wdrożenia: `src/resources/deploy/deploy-vendor.env.example`.
 - Leniwe ładowanie relacji Eloquent jest zablokowane poza produkcją (`Model::preventLazyLoading()`): w testach przerywa żądanie wyjątkiem, na pozostałych środowiskach (lokalnie, przed-produkcja) trafia do logu jako ostrzeżenie — paczki ładują relacje z góry (`with()` / `load()`).
@@ -26,6 +36,28 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Publiczna strona startowa Polygon przed premierą pod `/polygon` (`polygon.home`) z formularzem zapisu
   (`polygon.prelaunch.sign-up`, limit 5 na minutę): adres i zaznaczone aplikacje trafiają mailem
   (`Mail\PrelaunchSignUpMail`) na skrzynkę z `POLYGON_PRELAUNCH_NOTIFY_EMAIL` (domyślnie `support@simplysmart.pl`).
+- Ustawienia cookies na stronie startowej: pasek zgody ma przycisk „Ustawienia”, a okno „Ustawienia cookies” pozwala
+  włączyć osobno kategorie analityczne i marketingowe (`Consent\ConsentCategory`; niezbędne zawsze włączone); otwiera je
+  też przycisk w stopce każdej strony. Wybór trafia do ciasteczka `polygon_consent` (`Consent\ConsentCookie`, 180 dni,
+  zmiana wersji pyta ponownie), do Google Consent Mode v2 (`dataLayer`) i jako zdarzenie `polygon:consent`
+  (`resources/js/cookie-consent.js`). Okno odsyła do instrukcji zarządzania cookies w ustawieniach przeglądarki.
+- Polityka prywatności (`/polygon/polityka-prywatnosci`, `polygon.privacy`) i polityka cookies (`/polygon/polityka-cookies`,
+  `polygon.cookies`) strony startowej, linkowane ze stopki, paska zgody i formularza zapisu (`Prelaunch\LegalDocument`).
+  Polityka cookies wylicza kategorie zgód, ciasteczka polygonu (`Consent\KnownCookie`) i instrukcje przeglądarek
+  (`Consent\BrowserCookieHelp`). Administrator danych z `POLYGON_PRELAUNCH_CONTROLLER` (domyślnie `Marcin Ulężałka`) i
+  `POLYGON_PRELAUNCH_PRIVACY_EMAIL` (domyślnie `support@simplysmart.pl`).
+- Przełącznik trybu kolorów auto / jasny / ciemny w nagłówku strony startowej i stron polityk
+  (`resources/js/theme-toggle.js`): trzy przyciski w kontenerze z przesuwanym wskaźnikiem, obsługa strzałkami jak grupa
+  radiowa; wybór trafia do ciasteczka `polygon_theme` wspólnego ze strefami, a „auto” idzie za ustawieniem systemu.
+- Okno „Dostępność” obok przełącznika trybów na stronie startowej i stronach polityk
+  (`resources/js/accessibility-menu.js`): przycisk z symbolem dostępności rozwija kartę w wyglądzie formularza zapisu
+  (szary nagłówek i stopka z „Przywróć domyślne” / „Gotowe”, jasna treść) z rozmiarem tekstu A / AA / AAA (ciasteczko `polygon_font_size`) i kontrastem
+  standardowym / WCAG / WCAG duży kontrast (motywy `wcag` i `wcag-contrast`, ciasteczko `polygon_theme`; „auto” przy
+  `prefers-contrast: more` daje duży kontrast). Zmiany działają od razu, okno obsługuje klawiaturę (strzałki, Escape).
+- Strona startowa i strony polityk w trybach WCAG 2.2: w trybach WCAG (i przy `prefers-reduced-motion`) nic nie rusza
+  się samo — zamiast animacji błyskawicy od razu formularz zapisu, bez odliczania (2.2.2); zmiana trybu zatrzymuje albo
+  wznawia animację bez przeładowania. Każdy element ma widoczny fokus w kolorze `--pg-focus` (2.4.7), pasek zgody nie
+  zasłania elementu z fokusem (2.4.11), a wskaźnik przełącznika ma obramowanie w kontraście kontrolek (1.4.11).
 - Dane do faktury kontrahenta osobno od danych firmy: kolumny `billing_*` w `contractors` (pełna nazwa nabywcy, NIP,
   adres, kraj, osoba kontaktowa i e-mail do wysyłki faktur — migracja `add_billing_columns_to_contractors`), zapis
   `Contractors\SaveBillingData` (`BillingData`; NIP sprawdzany, ale nie unikalny) i `Contractor::hasBillingData()`.

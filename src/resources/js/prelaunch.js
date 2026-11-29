@@ -7,12 +7,18 @@
  * See the LICENSE file distributed with this source code.
  */
 
+import { initCookieConsent } from './cookie-consent.js';
+import { initAccessibilityMenu } from './accessibility-menu.js';
+import { initThemeToggle } from './theme-toggle.js';
+
 /**
  * Błyskawica publicznej strony startowej Polygon (views/prelaunch/show.blade.php): napełnia się do zadanego procentu
  * (`data-pg-progress`), pulsuje i pęka, ustępując miejsca formularzowi zapisu; bez interakcji po wygaśnięciu
- * formularza (`data-pg-wait-seconds`) wraca do napełniania. Z `prefers-reduced-motion` strona od razu pokazuje
- * formularz, bez teatru — klikniecie „Od początku” gra animację niezależnie od tego ustawienia (wyraźne życzenie
- * osoby, nie automatyczny ruch). Zapis idzie fetchem do akcji formularza, bez przeładowania strony.
+ * formularza (`data-pg-wait-seconds`) wraca do napełniania. Z `prefers-reduced-motion` i w trybach WCAG (także `auto`
+ * przy `prefers-contrast: more`) strona od razu pokazuje formularz, bez teatru i bez odliczania — nic nie rusza się
+ * samo (WCAG 2.2.2), a „Zapisz się teraz” przenosi fokus do pola e-maila; przełączenie trybu (`polygon:theme`,
+ * resources/js/preferences.js) zatrzymuje albo wznawia cykl bez przeładowania. Zapis idzie fetchem do akcji
+ * formularza, bez przeładowania strony.
  *
  * @param {{ root?: string }} [options]
  */
@@ -43,23 +49,6 @@ export function initPrelaunch(options = {}) {
         const rechargeLabelEl = root.querySelector('[data-pg-prelaunch-recharge-label]');
         const ctas = [...root.querySelectorAll('[data-pg-prelaunch-cta]')];
         const closers = [...root.querySelectorAll('[data-pg-prelaunch-close]')];
-        const consentEl = root.querySelector('[data-pg-prelaunch-consent]');
-        const consentAccept = root.querySelector('[data-pg-prelaunch-consent-accept]');
-        const consentReject = root.querySelector('[data-pg-prelaunch-consent-reject]');
-
-        if (consentEl) {
-            const consentCookie = 'pg_prelaunch_consent';
-            const hasConsentCookie = document.cookie.split('; ').some((row) => row.startsWith(`${consentCookie}=`));
-
-            const setConsent = (value) => {
-                document.cookie = `${consentCookie}=${value}; max-age=${60 * 60 * 24 * 180}; path=/; samesite=lax`;
-                consentEl.hidden = true;
-            };
-
-            consentEl.hidden = hasConsentCookie;
-            consentAccept?.addEventListener('click', () => setConsent('accepted'));
-            consentReject?.addEventListener('click', () => setConsent('rejected'));
-        }
 
         if (!stageEl || !boltWrap || levels.length === 0 || !form || !sent) {
             return;
@@ -77,6 +66,15 @@ export function initPrelaunch(options = {}) {
         const waitSeconds = Math.max(5, Math.min(60, Number(root.dataset.pgWaitSeconds) || 15));
         const MS = { fill: 4200, hold: 1400, crack: 1100, reset: 700 };
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        const moreContrast = window.matchMedia?.('(prefers-contrast: more)');
+
+        // Tryby WCAG (także `auto` przy `prefers-contrast: more`) to wybór dostępności: bez ruchu, który startuje sam (WCAG 2.2.2).
+        const isWcagTheme = () => {
+            const theme = document.documentElement.dataset.theme ?? '';
+
+            return theme.startsWith('wcag') || (theme === 'auto' && Boolean(moreContrast?.matches));
+        };
+        const isStill = () => reduceMotion || isWcagTheme();
 
         let raf = null;
         let timer = null;
@@ -273,7 +271,17 @@ export function initPrelaunch(options = {}) {
             timer = setTimeout(startFill, MS.reset);
         }
 
-        ctas.forEach((button) => button.addEventListener('click', () => enterWait(waitSeconds)));
+        let still = false;
+
+        ctas.forEach((button) => button.addEventListener('click', () => {
+            if (still) {
+                emailInput?.focus();
+
+                return;
+            }
+
+            enterWait(waitSeconds);
+        }));
         closers.forEach((button) => button.addEventListener('click', startReset));
 
         chips.forEach((chip) => chip.addEventListener('click', () => {
@@ -327,11 +335,41 @@ export function initPrelaunch(options = {}) {
             }
         });
 
-        if (reduceMotion) {
+        const showStill = () => {
+            clearTimers();
+            still = true;
+
+            if (rechargeEl) {
+                rechargeEl.hidden = true;
+            }
+
+            closers.forEach((button) => { button.hidden = true; });
+
+            if (!sent.hidden) {
+                return;
+            }
+
             showStage(false);
             form.hidden = false;
             waitLabelEl.textContent = labels.waitForm ?? '';
             waitFillEl.style.width = '100%';
+        };
+
+        const followTheme = () => {
+            if (isStill() && !still) {
+                showStill();
+            } else if (!isStill() && still && sent.hidden) {
+                still = false;
+                closers.forEach((button) => { button.hidden = false; });
+                startReset();
+            }
+        };
+
+        document.addEventListener('polygon:theme', followTheme);
+        moreContrast?.addEventListener?.('change', followTheme);
+
+        if (isStill()) {
+            showStill();
 
             return;
         }
@@ -341,3 +379,6 @@ export function initPrelaunch(options = {}) {
 }
 
 initPrelaunch();
+initCookieConsent();
+initThemeToggle();
+initAccessibilityMenu();

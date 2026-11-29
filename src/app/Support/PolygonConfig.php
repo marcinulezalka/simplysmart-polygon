@@ -65,4 +65,10 @@ final class PolygonConfig
 
     /** Skrzynka powiadamiana o zapisach na starcie Polygon (`POLYGON_PRELAUNCH_NOTIFY_EMAIL`). */
     public const string PRELAUNCH_NOTIFY_EMAIL = self::KEY . '.prelaunch.notify_email';
+
+    /** Administrator danych w politykach strony startowej (`POLYGON_PRELAUNCH_CONTROLLER`). */
+    public const string PRELAUNCH_CONTROLLER = self::KEY . '.prelaunch.controller';
+
+    /** Skrzynka do spraw danych osobowych w politykach strony startowej (`POLYGON_PRELAUNCH_PRIVACY_EMAIL`). */
+    public const string PRELAUNCH_PRIVACY_EMAIL = self::KEY . '.prelaunch.privacy_email';
 }

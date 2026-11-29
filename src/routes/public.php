@@ -12,8 +12,10 @@ declare(strict_types=1);
  */
 
 use Illuminate\Support\Facades\Route;
+use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowLegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowPrelaunchController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController;
+use Simplysmart\Polygon\Prelaunch\LegalDocument;
 
 /*
  * Wejście do strefy (`/polygon`): publiczna strona startowa Polygon przed premierą, nie logowanie — każdy
@@ -25,3 +27,10 @@ Route::get('/', ShowPrelaunchController::class)->name('home');
  * Zapis z formularza strony startowej (fetch JS, odpowiedź JSON); limit na spam z jednego adresu IP.
  */
 Route::post('zapisz-sie', SignUpForPrelaunchController::class)->middleware('throttle:5,1')->name('prelaunch.sign-up');
+
+/*
+ * Polityka prywatności i polityka cookies strony startowej (Prelaunch\LegalDocument), linkowane ze stopki, paska zgody
+ * i formularza zapisu.
+ */
+Route::get('polityka-prywatnosci', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Privacy->value)->name('privacy');
+Route::get('polityka-cookies', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Cookies->value)->name('cookies');

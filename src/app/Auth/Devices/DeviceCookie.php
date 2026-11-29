@@ -26,7 +26,7 @@ use Simplysmart\Polygon\Zones\ZoneDefinition;
  */
 final readonly class DeviceCookie
 {
-    private const string SUFFIX = '_device';
+    public const string SUFFIX = '_device';
 
     private const string SAME_SITE = 'strict';
 
