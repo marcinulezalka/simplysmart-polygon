@@ -2,8 +2,13 @@
 
 Strefa to wydzielona część aplikacji z własnym segmentem URL, prefiksem nazw tras, guardem, tabelami kont i sesją.
 Mechanizm stref polygon (bez kontekstu w adresie, wyglądu stref i dziennika audytu).
-**polygon nie ma widoków stref** (ma tylko layout dokumentacji, [dokumentacja.md](dokumentacja.md)): daje logikę, trasy, kontrolery, limity i maile, a ekrany logowania, konta i szablony maili
-dostarcza paczka strefy.
+**polygon nie ma widoków stref innych paczek**: daje logikę, trasy, kontrolery, limity i maile, a ekrany logowania, konta
+i szablony maili dostarcza paczka strefy (`views`, `mail.views`). Wyjątkiem jest własna strefa `polygon`: jej ekrany
+logowania i konta (`polygon::auth.*`, `polygon::account.*`, layout `polygon::layouts.sign-in`) i maile (`polygon::mail`)
+leżą w polygonie, po zalogowaniu strona startowa to Docs (`Documentation\DocumentationZoneHome`), a wejście `/polygon`
+to publiczna strona startowa przed premierą (`polygon.home`, `src/routes/public.php`) z formularzem zapisu
+(`polygon.prelaunch.sign-up`, powiadomienie `Mail\PrelaunchSignUpMail` na `POLYGON_PRELAUNCH_NOTIFY_EMAIL`, domyślnie
+`support@simplysmart.pl`). Widoki dokumentacji: [dokumentacja.md](dokumentacja.md).
 
 ## Układ paczki
 

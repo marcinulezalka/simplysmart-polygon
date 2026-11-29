@@ -28,6 +28,7 @@ return [
         'code_sent' => 'Wysłaliśmy kod na zapasowy adres. Wpisz go, żeby potwierdzić adres.',
         'code_hint' => 'Kod wysłany na :email.',
         'confirm' => 'Potwierdź adres',
+        'remove' => 'Usuń zapasowy adres',
         'saved' => 'Zapasowy adres e-mail zapisany.',
         'removed' => 'Zapasowy adres e-mail usunięty.',
     ],

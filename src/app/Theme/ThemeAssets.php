@@ -41,4 +41,14 @@ final class ThemeAssets
         'resources/scss/polygon/sign-in.scss',
         ...self::THEMES,
     ];
+
+    /** @var list<string> Publiczna strona startowa Polygon (views/prelaunch/show.blade.php): pole e-maila w stylu
+     * pola logowania (`.pg-sign-in__field`), stąd sign-in.scss obok components/prelaunch. */
+    public const array PRELAUNCH = [
+        'resources/scss/polygon/components.scss',
+        'resources/scss/polygon/sign-in.scss',
+        'resources/scss/polygon/prelaunch.scss',
+        ...self::THEMES,
+        'resources/js/prelaunch.js',
+    ];
 }

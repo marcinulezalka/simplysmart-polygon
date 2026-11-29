@@ -1,15 +1,37 @@
 {
+  "_pinpad-CBnlKVt5.js": {
+    "file": "assets/pinpad-CBnlKVt5.js",
+    "name": "pinpad"
+  },
   "resources/js/documentation-example.js": {
-    "file": "assets/documentation-example-YrXhTvGc.js",
+    "file": "assets/documentation-example-C-1n3Q04.js",
     "name": "documentation-example",
     "src": "resources/js/documentation-example.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_pinpad-CBnlKVt5.js"
+    ]
   },
   "resources/js/documentation.js": {
     "file": "assets/documentation-CDnNdLyK.js",
     "name": "documentation",
     "src": "resources/js/documentation.js",
     "isEntry": true
+  },
+  "resources/js/prelaunch.js": {
+    "file": "assets/prelaunch-CWq1EOgn.js",
+    "name": "prelaunch",
+    "src": "resources/js/prelaunch.js",
+    "isEntry": true
+  },
+  "resources/js/sign-in.js": {
+    "file": "assets/sign-in-BjOiJz25.js",
+    "name": "sign-in",
+    "src": "resources/js/sign-in.js",
+    "isEntry": true,
+    "imports": [
+      "_pinpad-CBnlKVt5.js"
+    ]
   },
   "resources/scss/documentation/app.scss": {
     "file": "assets/app-DrPNBHke.css",
@@ -65,8 +87,17 @@
     "src": "resources/scss/polygon/components.scss",
     "isEntry": true
   },
+  "resources/scss/polygon/prelaunch.scss": {
+    "file": "assets/prelaunch-C0PfvKv4.css",
+    "name": "prelaunch",
+    "names": [
+      "prelaunch.css"
+    ],
+    "src": "resources/scss/polygon/prelaunch.scss",
+    "isEntry": true
+  },
   "resources/scss/polygon/sign-in.scss": {
-    "file": "assets/sign-in-C-NhosSU.css",
+    "file": "assets/sign-in-DLUbAVa6.css",
     "name": "sign-in",
     "names": [
       "sign-in.css"

@@ -8,6 +8,11 @@
         @endforeach
     </nav>
     <div class="pg-doc__settings" data-pg-doc-settings hidden>
+        <a href="{{ route('polygon.account.security') }}">{{ text('account.security_title') }}</a>
+        <form method="POST" action="{{ route('polygon.auth.logout') }}">
+            @csrf
+            <button type="submit">{{ text('sign_in.sign_out') }}</button>
+        </form>
         <label>
             <span class="pg-doc__hidden">{{ text('polygon::documentation.theme') }}</span>
             <select data-pg-doc-preference="theme" data-pg-doc-cookie="{{ \Simplysmart\Polygon\View\ColorThemePreference::COOKIE }}">

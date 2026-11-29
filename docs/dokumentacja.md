@@ -1,7 +1,7 @@
 # Wiki, Docs i Preview
 
 Trzy systemy dokumentacji w konwencji docs Laravela i w jednym układzie trzech kolumn (spis bazowy, treść, spis treści
-strony). Kod: `src/app/Documentation/`, widoki: `src/resources/views/documentation/` — jedyne widoki polygonu.
+strony). Kod: `src/app/Documentation/`, widoki: `src/resources/views/documentation/` (poza nimi polygon ma tylko ekrany własnej strefy `polygon` i stronę startową przed premierą, [strefy.md](strefy.md)).
 
 | System | Odbiorca | Katalog | Adres | Dostęp |
 | --- | --- | --- | --- | --- |

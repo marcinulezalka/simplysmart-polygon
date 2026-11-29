@@ -77,4 +77,11 @@ return [
         'warning' => 'Next time you sign in, we will ask for an e-mail code. If you think someone has access to your browser, change your PIN.',
     ],
 
+    'prelaunch_signup' => [
+        'subject' => 'New Polygon prelaunch sign-up',
+        'body' => 'Signed up: :email.',
+        'apps_label' => 'Missing:',
+        'apps_none' => 'no app selected',
+    ],
+
 ];

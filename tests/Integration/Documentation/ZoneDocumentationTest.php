@@ -57,6 +57,7 @@ class ZoneDocumentationTest extends ZoneTestCase
     {
         $this->get("/alpha/{$system->value}/{$page}")->assertRedirect(route('alpha.auth.login'));
         $this->get("/gamma/{$system->value}/{$page}")->assertRedirect(route('gamma.auth.login'));
+        $this->get("/polygon/{$system->value}/{$page}")->assertRedirect(route('polygon.auth.login'));
     }
 
     #[DataProvider('pages')]
@@ -68,9 +69,7 @@ class ZoneDocumentationTest extends ZoneTestCase
     #[DataProvider('pages')]
     public function test_there_is_no_public_address(DocumentationSystem $system, string $page): void
     {
-        $this->get("/polygon/{$system->value}/{$page}")->assertNotFound();
         $this->get("/open/{$system->value}/{$page}")->assertNotFound();
-        $this->assertFalse(Route::has("polygon.{$system->value}.show"));
         $this->assertFalse(Route::has("open.{$system->value}.show"));
     }
 

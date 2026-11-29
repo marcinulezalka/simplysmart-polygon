@@ -27,6 +27,7 @@ return [
         'code_sent' => 'We have sent a code to the recovery address. Enter it to confirm the address.',
         'code_hint' => 'Code sent to :email.',
         'confirm' => 'Confirm address',
+        'remove' => 'Remove recovery e-mail',
         'saved' => 'Recovery e-mail saved.',
         'removed' => 'Recovery e-mail removed.',
     ],

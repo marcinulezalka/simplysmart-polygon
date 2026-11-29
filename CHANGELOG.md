@@ -19,6 +19,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Strefa `polygon` ma własne ekrany logowania i konta w motywie Polygon (`polygon::auth.*`, `polygon::account.*`) i
+  własne maile (`polygon::mail`); po zalogowaniu otwiera się Docs (`Documentation\DocumentationZoneHome`), a nagłówek
+  dokumentacji ma link do bezpieczeństwa konta i wylogowanie. Wiki, Docs i Preview są więc dostępne także pod
+  `/polygon/…` (po zalogowaniu).
+- Publiczna strona startowa Polygon przed premierą pod `/polygon` (`polygon.home`) z formularzem zapisu
+  (`polygon.prelaunch.sign-up`, limit 5 na minutę): adres i zaznaczone aplikacje trafiają mailem
+  (`Mail\PrelaunchSignUpMail`) na skrzynkę z `POLYGON_PRELAUNCH_NOTIFY_EMAIL` (domyślnie `support@simplysmart.pl`).
 - Dane do faktury kontrahenta osobno od danych firmy: kolumny `billing_*` w `contractors` (pełna nazwa nabywcy, NIP,
   adres, kraj, osoba kontaktowa i e-mail do wysyłki faktur — migracja `add_billing_columns_to_contractors`), zapis
   `Contractors\SaveBillingData` (`BillingData`; NIP sprawdzany, ale nie unikalny) i `Contractor::hasBillingData()`.

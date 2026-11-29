@@ -46,7 +46,7 @@ return [
     'page_expired' => 'Strona wygasła. Zaloguj się ponownie.',
     'too_many_attempts' => 'Zbyt wiele prób. Spróbuj ponownie za :seconds s.',
     'weak_pin' => 'Ten PIN jest zbyt prosty — unikaj powtórzeń i kolejnych cyfr.',
-    'remember_device' => 'Zapamiętaj to urządzenie na :days dni (następnym razem bez kodu, PIN nadal wymagany)',
+    'remember_device' => 'Zapamiętaj to urządzenie na :days dni',
     'forgot_pin_link' => 'Nie pamiętam PIN-u',
     'signed_out' => 'Wylogowano. Do zobaczenia!',
 
@@ -57,6 +57,7 @@ return [
         'recovery' => [
             'title' => 'Masz zapasowy adres e-mail?',
             'lead' => 'Podaj adres konta. Jeśli konto ma potwierdzony zapasowy adres, wyślemy na niego kod, którym usuniesz PIN. Nowy PIN ustawisz przy logowaniu kodem z adresu konta.',
+            'email' => 'Adres e-mail konta',
             'send' => 'Wyślij kod na zapasowy adres',
             'code_sent' => 'Jeśli konto ma zapasowy adres e-mail, wysłaliśmy na niego kod.',
             'code_lead' => 'Wpisz kod z wiadomości wysłanej na zapasowy adres. Reset wyloguje Cię ze wszystkich urządzeń.',

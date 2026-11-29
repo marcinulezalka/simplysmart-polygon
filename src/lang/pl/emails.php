@@ -77,4 +77,11 @@ return [
         'warning' => 'Przy następnym logowaniu poprosimy o kod z e-maila. Jeśli podejrzewasz, że ktoś ma dostęp do Twojej przeglądarki, zmień PIN.',
     ],
 
+    'prelaunch_signup' => [
+        'subject' => 'Nowy zapis na starcie Polygon',
+        'body' => 'Zapisał się: :email.',
+        'apps_label' => 'Czego brakuje:',
+        'apps_none' => 'nie zaznaczono żadnej aplikacji',
+    ],
+
 ];
