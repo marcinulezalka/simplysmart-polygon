@@ -4,6 +4,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
 ### Changed
 
 - Przycisk drugorzędny (`.pg-button--secondary`) ma szare tło (`--pg-sunken`) zamiast białego, a po najechaniu ciemnieje o odcień; tak samo we wszystkich trybach kolorów.
