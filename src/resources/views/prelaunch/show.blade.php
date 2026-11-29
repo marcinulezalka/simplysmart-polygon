@@ -54,12 +54,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
 </head>
 <body class="pg-prelaunch-page">
     <div class="pg-prelaunch" data-pg-prelaunch data-pg-progress="{{ $progress }}" data-pg-wait-seconds="{{ $waitSeconds }}" data-pg-labels="{{ json_encode($labels) }}">
-        <header class="pg-prelaunch__header">
-            <a href="{{ route('polygon.home') }}" class="pg-prelaunch__brand" aria-label="Polygon — strona główna"><x-polygon::brand-logo style="height:1.75rem;width:auto" /></a>
-            <nav class="pg-prelaunch__nav" aria-label="Główna">
-                <span class="pg-badge pg-prelaunch__live"><span class="pg-prelaunch__dot" aria-hidden="true"></span>{{ text('prelaunch.badge') }}</span>
-            </nav>
-        </header>
+        @include('polygon::prelaunch.partials.header')
 
         <main class="pg-prelaunch__main">
             <section class="pg-prelaunch__intro">
@@ -217,7 +212,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                                     @endforeach
                                 </div>
                             </fieldset>
-                            <p class="pg-prelaunch__privacy">{{ text('prelaunch.form.privacy_note') }}</p>
+                            <p class="pg-prelaunch__privacy">{{ text('prelaunch.form.privacy_note') }} <a href="{{ route(\Simplysmart\Polygon\Prelaunch\LegalDocument::Privacy->routeName()) }}">{{ text('prelaunch.form.privacy_link') }}</a>.</p>
                         </div>
                         <p class="pg-field__error" data-pg-prelaunch-error hidden role="alert">{{ text('prelaunch.error') }}</p>
                     </div>
@@ -242,22 +237,9 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
             </section>
         </main>
 
-        <footer class="pg-prelaunch__footer">
-            <span>{{ text('prelaunch.footer.copyright') }}</span>
-            <span class="pg-prelaunch__credit">
-                {{ text('prelaunch.footer.built_by') }}
-                <a href="{{ url('/') }}" aria-label="Simplysmart — strona główna"><x-polygon::simplysmart-logo /></a>
-            </span>
-        </footer>
+        @include('polygon::prelaunch.partials.footer')
 
-        <div class="pg-prelaunch__consent" data-pg-prelaunch-consent hidden role="region" aria-label="{{ text('prelaunch.consent.aria') }}">
-            <span class="pg-prelaunch__consent-icon">{!! $icon('cookie', 'pg-icon') !!}</span>
-            <p class="pg-prelaunch__consent-text">{{ text('prelaunch.consent.text') }}</p>
-            <div class="pg-prelaunch__consent-actions">
-                <button type="button" class="pg-prelaunch__cancel" data-pg-prelaunch-consent-reject>{{ text('prelaunch.consent.reject') }}</button>
-                <button type="button" class="pg-button pg-button--soft" data-pg-prelaunch-consent-accept>{{ text('prelaunch.consent.accept') }}</button>
-            </div>
-        </div>
+        @include('polygon::prelaunch.partials.consent')
     </div>
 </body>
 </html>

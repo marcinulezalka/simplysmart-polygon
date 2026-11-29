@@ -26,6 +26,16 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Publiczna strona startowa Polygon przed premierą pod `/polygon` (`polygon.home`) z formularzem zapisu
   (`polygon.prelaunch.sign-up`, limit 5 na minutę): adres i zaznaczone aplikacje trafiają mailem
   (`Mail\PrelaunchSignUpMail`) na skrzynkę z `POLYGON_PRELAUNCH_NOTIFY_EMAIL` (domyślnie `support@simplysmart.pl`).
+- Ustawienia cookies na stronie startowej: pasek zgody ma przycisk „Ustawienia”, a okno „Ustawienia cookies” pozwala
+  włączyć osobno kategorie analityczne i marketingowe (`Consent\ConsentCategory`; niezbędne zawsze włączone); otwiera je
+  też przycisk w stopce każdej strony. Wybór trafia do ciasteczka `polygon_consent` (`Consent\ConsentCookie`, 180 dni,
+  zmiana wersji pyta ponownie), do Google Consent Mode v2 (`dataLayer`) i jako zdarzenie `polygon:consent`
+  (`resources/js/cookie-consent.js`). Okno odsyła do instrukcji zarządzania cookies w ustawieniach przeglądarki.
+- Polityka prywatności (`/polygon/polityka-prywatnosci`, `polygon.privacy`) i polityka cookies (`/polygon/polityka-cookies`,
+  `polygon.cookies`) strony startowej, linkowane ze stopki, paska zgody i formularza zapisu (`Prelaunch\LegalDocument`).
+  Polityka cookies wylicza kategorie zgód, ciasteczka polygonu (`Consent\KnownCookie`) i instrukcje przeglądarek
+  (`Consent\BrowserCookieHelp`). Administrator danych z `POLYGON_PRELAUNCH_CONTROLLER` (domyślnie `Marcin Ulężałka`) i
+  `POLYGON_PRELAUNCH_PRIVACY_EMAIL` (domyślnie `support@simplysmart.pl`).
 - Dane do faktury kontrahenta osobno od danych firmy: kolumny `billing_*` w `contractors` (pełna nazwa nabywcy, NIP,
   adres, kraj, osoba kontaktowa i e-mail do wysyłki faktur — migracja `add_billing_columns_to_contractors`), zapis
   `Contractors\SaveBillingData` (`BillingData`; NIP sprawdzany, ale nie unikalny) i `Contractor::hasBillingData()`.

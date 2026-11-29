@@ -89,6 +89,13 @@ return [
          */
         'notify_email' => $envString('POLYGON_PRELAUNCH_NOTIFY_EMAIL', 'support@simplysmart.pl'),
 
+        /*
+         * Administrator danych podawany w polityce prywatności i polityce cookies strony startowej
+         * (`polygon.privacy`, `polygon.cookies`): pełna nazwa z adresem i skrzynka do spraw danych osobowych.
+         */
+        'controller' => $envString('POLYGON_PRELAUNCH_CONTROLLER', 'Marcin Ulężałka'),
+        'privacy_email' => $envString('POLYGON_PRELAUNCH_PRIVACY_EMAIL', 'support@simplysmart.pl'),
+
     ],
 
     /*

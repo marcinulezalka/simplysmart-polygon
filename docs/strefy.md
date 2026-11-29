@@ -8,7 +8,11 @@ logowania i konta (`polygon::auth.*`, `polygon::account.*`, layout `polygon::lay
 leżą w polygonie, po zalogowaniu strona startowa to Docs (`Documentation\DocumentationZoneHome`), a wejście `/polygon`
 to publiczna strona startowa przed premierą (`polygon.home`, `src/routes/public.php`) z formularzem zapisu
 (`polygon.prelaunch.sign-up`, powiadomienie `Mail\PrelaunchSignUpMail` na `POLYGON_PRELAUNCH_NOTIFY_EMAIL`, domyślnie
-`support@simplysmart.pl`). Widoki dokumentacji: [dokumentacja.md](dokumentacja.md).
+`support@simplysmart.pl`), zgodą na cookies (pasek i okno „Ustawienia cookies”, `Consent\ConsentCategory`, ciasteczko
+`Consent\ConsentCookie`, Google Consent Mode v2 i zdarzenie `polygon:consent` z `resources/js/cookie-consent.js`) oraz
+polityką prywatności i polityką cookies (`polygon.privacy`, `polygon.cookies`, `Prelaunch\LegalDocument`; administrator
+danych z `POLYGON_PRELAUNCH_CONTROLLER` i `POLYGON_PRELAUNCH_PRIVACY_EMAIL`). Nowe ciasteczko polygonu dopisuje się do
+`Consent\KnownCookie`, żeby polityka cookies zgadzała się z kodem. Widoki dokumentacji: [dokumentacja.md](dokumentacja.md).
 
 ## Układ paczki
 

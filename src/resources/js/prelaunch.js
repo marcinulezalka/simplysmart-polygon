@@ -7,6 +7,8 @@
  * See the LICENSE file distributed with this source code.
  */
 
+import { initCookieConsent } from './cookie-consent.js';
+
 /**
  * Błyskawica publicznej strony startowej Polygon (views/prelaunch/show.blade.php): napełnia się do zadanego procentu
  * (`data-pg-progress`), pulsuje i pęka, ustępując miejsca formularzowi zapisu; bez interakcji po wygaśnięciu
@@ -43,23 +45,6 @@ export function initPrelaunch(options = {}) {
         const rechargeLabelEl = root.querySelector('[data-pg-prelaunch-recharge-label]');
         const ctas = [...root.querySelectorAll('[data-pg-prelaunch-cta]')];
         const closers = [...root.querySelectorAll('[data-pg-prelaunch-close]')];
-        const consentEl = root.querySelector('[data-pg-prelaunch-consent]');
-        const consentAccept = root.querySelector('[data-pg-prelaunch-consent-accept]');
-        const consentReject = root.querySelector('[data-pg-prelaunch-consent-reject]');
-
-        if (consentEl) {
-            const consentCookie = 'pg_prelaunch_consent';
-            const hasConsentCookie = document.cookie.split('; ').some((row) => row.startsWith(`${consentCookie}=`));
-
-            const setConsent = (value) => {
-                document.cookie = `${consentCookie}=${value}; max-age=${60 * 60 * 24 * 180}; path=/; samesite=lax`;
-                consentEl.hidden = true;
-            };
-
-            consentEl.hidden = hasConsentCookie;
-            consentAccept?.addEventListener('click', () => setConsent('accepted'));
-            consentReject?.addEventListener('click', () => setConsent('rejected'));
-        }
 
         if (!stageEl || !boltWrap || levels.length === 0 || !form || !sent) {
             return;
@@ -341,3 +326,4 @@ export function initPrelaunch(options = {}) {
 }
 
 initPrelaunch();
+initCookieConsent();
