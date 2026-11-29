@@ -8,6 +8,7 @@
  */
 
 import { initCookieConsent } from './cookie-consent.js';
+import { initThemeToggle } from './theme-toggle.js';
 
 /**
  * Błyskawica publicznej strony startowej Polygon (views/prelaunch/show.blade.php): napełnia się do zadanego procentu
@@ -327,3 +328,4 @@ export function initPrelaunch(options = {}) {
 
 initPrelaunch();
 initCookieConsent();
+initThemeToggle();

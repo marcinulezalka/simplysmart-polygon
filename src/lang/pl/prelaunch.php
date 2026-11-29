@@ -86,6 +86,10 @@ return [
         'simplysmart_aria' => 'Simplysmart — strona główna',
     ],
 
+    'theme' => [
+        'legend' => 'Tryb kolorów',
+    ],
+
     'consent' => [
         'aria' => 'Zgoda na pliki cookies',
         'text' => 'Używamy plików cookies niezbędnych do działania strony. Za Twoją zgodą dodamy też cookies analityczne i marketingowe. Szczegóły znajdziesz w',

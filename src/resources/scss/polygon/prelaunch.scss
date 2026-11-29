@@ -10,10 +10,24 @@
 
 // En-tête
 .pg-prelaunch__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; max-width: 77.5rem; margin: 0 auto; box-sizing: border-box; padding: 1.125rem 1.5rem; }
+.pg-prelaunch__identity { display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem; }
 .pg-prelaunch__brand { display: flex; align-items: center; color: var(--pg-title); }
 .pg-prelaunch__nav { display: flex; align-items: center; gap: 0.75rem; }
 .pg-prelaunch__live { gap: 0.5rem; border-color: color-mix(in srgb, var(--pg-accent) 35%, transparent); background: var(--pg-accent-bg); color: var(--pg-accent); }
 .pg-prelaunch__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--pg-accent); animation: pg-prelaunch-pulse 1.6s ease-in-out infinite; }
+
+// Przełącznik trybu kolorów (views/prelaunch/partials/header.blade.php, resources/js/theme-toggle.js): trzy opcje radiowe
+// (auto, jasny, ciemny) w zaokrąglonym kontenerze, zaznaczenie pokazuje przesuwany wskaźnik — pozycja z `:has(:checked)`,
+// bez JS; strzałki przesuwają wybór natywnie jak w każdej grupie radiowej.
+.pg-prelaunch__theme { --pg-prelaunch-theme-option: 2.25rem; position: relative; display: inline-flex; margin: 0; padding: 0.1875rem; border: 1px solid var(--pg-border); border-radius: 999px; background: var(--pg-sunken); }
+.pg-prelaunch__theme-thumb { position: absolute; top: 0.1875rem; left: 0.1875rem; width: var(--pg-prelaunch-theme-option); height: var(--pg-prelaunch-theme-option); border-radius: 50%; background: var(--pg-surface); box-shadow: 0 1px 3px color-mix(in srgb, var(--pg-title) 25%, transparent); opacity: 0; transition: transform 0.2s ease, opacity 0.2s ease; }
+.pg-prelaunch__theme:has(input:checked) .pg-prelaunch__theme-thumb { opacity: 1; }
+.pg-prelaunch__theme:has(input[value="light"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(100%); }
+.pg-prelaunch__theme:has(input[value="dark"]:checked) .pg-prelaunch__theme-thumb { transform: translateX(200%); }
+.pg-prelaunch__theme-option { position: relative; display: flex; align-items: center; justify-content: center; width: var(--pg-prelaunch-theme-option); height: var(--pg-prelaunch-theme-option); border-radius: 50%; color: var(--pg-muted); cursor: pointer; transition: color 0.2s ease; }
+.pg-prelaunch__theme-option .pg-icon { width: 1.125rem; height: 1.125rem; }
+.pg-prelaunch__theme-option:hover, .pg-prelaunch__theme-option:has(input:checked) { color: var(--pg-accent); }
+.pg-prelaunch__theme-option:has(input:focus-visible) { outline: 0.1875rem solid var(--pg-focus); outline-offset: 0.125rem; }
 
 // Układ główny
 .pg-prelaunch__main { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2.5rem; width: 100%; max-width: 77.5rem; margin: 0 auto; box-sizing: border-box; padding: 0.25rem 1.5rem 1.5rem; }
@@ -110,10 +124,12 @@
 .pg-prelaunch__form-content, .pg-prelaunch__sent-content { display: flex; flex-direction: column; border-block: 0.13rem solid var(--pg-border); border-radius: var(--pg-prelaunch-frame-radius); background: var(--pg-surface); }
 .pg-prelaunch__form-head { display: flex; align-items: center; gap: 0.875rem; padding: 1.25rem 1.25rem 0; }
 .pg-prelaunch__form-icon { display: flex; flex: none; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; box-sizing: border-box; border-radius: 1rem; border: 1px solid var(--pg-border); background: var(--pg-surface); color: var(--pg-muted); }
+.pg-prelaunch__form-icon .pg-icon, .pg-prelaunch__sent-icon .pg-icon { width: 1.5rem; height: 1.5rem; }
 .pg-prelaunch__form-titles { flex: 1; min-width: 0; }
 .pg-prelaunch__form-titles h2 { margin: 0; color: var(--pg-title); font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
 .pg-prelaunch__form-titles p { margin: 0; color: var(--pg-muted); font-size: 0.875rem; }
 .pg-prelaunch__close { flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--pg-border); border-radius: 50%; background: var(--pg-surface); color: var(--pg-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pg-prelaunch__close .pg-icon { width: 1rem; height: 1rem; }
 .pg-prelaunch__close:hover { background: color-mix(in srgb, var(--pg-surface) 85%, var(--pg-text)); }
 .pg-prelaunch__form-wait { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.875rem 1.25rem; font-size: 0.75rem; font-weight: 500; color: var(--pg-muted); }
 .pg-prelaunch__form-wait-bar { display: block; height: 0.25rem; border-radius: var(--pg-prelaunch-frame-radius); background: color-mix(in srgb, var(--pg-text) 10%, transparent); overflow: hidden; }
@@ -229,6 +245,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .pg-prelaunch__theme-thumb { transition: none; }
     .pg-prelaunch__dot, .pg-prelaunch__bolt, .pg-prelaunch__wave, .pg-prelaunch__wave-back, .pg-prelaunch__bubble, .pg-prelaunch__arrow path { animation: none !important; }
     .pg-prelaunch__arrow path { stroke-dashoffset: 0 !important; }
 }

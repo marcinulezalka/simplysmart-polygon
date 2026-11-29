@@ -6,6 +6,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- Przycisk drugorzędny (`.pg-button--secondary`) ma szare tło (`--pg-sunken`) zamiast białego, a po najechaniu ciemnieje o odcień; tak samo we wszystkich trybach kolorów.
 - **BREAKING** Kod do zmiany PIN-u (`account.pin.code`) jest wysyłany dopiero po poprawnym obecnym PIN-ie (pole `current_pin`, błędy liczone do blokady); żądanie JSON dostaje odpowiedź JSON. Odrzucona zmiana PIN-u wraca do swojej sekcji bez zapisywania wpisanych PIN-ów i kodu w sesji. Zamiast `SecurityController::redirectTo()` — `Http\SecurityPage`.
 - **BREAKING** Paczka w układzie Laravela w `src/` (docs/strefy.md → „Układ paczki”): klasy w `src/app/`, a `config/`, `database/`, `lang/`, `public/` i `resources/` (z `resources/brand/` zamiast `src/Brand/`) w `src/`; w katalogu głównym zostają pliki deweloperskie, `bin/`, `docs/` i `tests/`. Nowe nazwy klas: `Providers\PolygonServiceProvider`, `Console\Commands\*` (wszystkie komendy, m.in. `Console\Commands\CreateZoneAccountCommand` dla stref), `Support\PolygonConfig`. Plik instalacji: `src/database/install/polygon.json`, wzór konfiguracji wdrożenia: `src/resources/deploy/deploy-vendor.env.example`.
 - Leniwe ładowanie relacji Eloquent jest zablokowane poza produkcją (`Model::preventLazyLoading()`): w testach przerywa żądanie wyjątkiem, na pozostałych środowiskach (lokalnie, przed-produkcja) trafia do logu jako ostrzeżenie — paczki ładują relacje z góry (`with()` / `load()`).
@@ -36,6 +37,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   Polityka cookies wylicza kategorie zgód, ciasteczka polygonu (`Consent\KnownCookie`) i instrukcje przeglądarek
   (`Consent\BrowserCookieHelp`). Administrator danych z `POLYGON_PRELAUNCH_CONTROLLER` (domyślnie `Marcin Ulężałka`) i
   `POLYGON_PRELAUNCH_PRIVACY_EMAIL` (domyślnie `support@simplysmart.pl`).
+- Przełącznik trybu kolorów auto / jasny / ciemny w nagłówku strony startowej i stron polityk
+  (`resources/js/theme-toggle.js`): trzy przyciski w kontenerze z przesuwanym wskaźnikiem, obsługa strzałkami jak grupa
+  radiowa; wybór trafia do ciasteczka `polygon_theme` wspólnego ze strefami, a „auto” idzie za ustawieniem systemu.
 - Dane do faktury kontrahenta osobno od danych firmy: kolumny `billing_*` w `contractors` (pełna nazwa nabywcy, NIP,
   adres, kraj, osoba kontaktowa i e-mail do wysyłki faktur — migracja `add_billing_columns_to_contractors`), zapis
   `Contractors\SaveBillingData` (`BillingData`; NIP sprawdzany, ale nie unikalny) i `Contractor::hasBillingData()`.

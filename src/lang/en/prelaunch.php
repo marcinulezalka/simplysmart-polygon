@@ -86,6 +86,10 @@ return [
         'simplysmart_aria' => 'Simplysmart — home page',
     ],
 
+    'theme' => [
+        'legend' => 'Colour mode',
+    ],
+
     'consent' => [
         'aria' => 'Cookie consent',
         'text' => 'We use cookies necessary for the site to work. With your consent we will also add analytics and marketing cookies. Details are in our',

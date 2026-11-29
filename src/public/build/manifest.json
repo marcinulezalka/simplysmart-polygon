@@ -19,7 +19,7 @@
     "isEntry": true
   },
   "resources/js/prelaunch.js": {
-    "file": "assets/prelaunch-Bbc4yhDQ.js",
+    "file": "assets/prelaunch-CzuG0Dil.js",
     "name": "prelaunch",
     "src": "resources/js/prelaunch.js",
     "isEntry": true
@@ -79,7 +79,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/components.scss": {
-    "file": "assets/components-DMAnnJRq.css",
+    "file": "assets/components-BQHW0QwD.css",
     "name": "components",
     "names": [
       "components.css"
@@ -88,7 +88,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/prelaunch.scss": {
-    "file": "assets/prelaunch-Bzzm0rxh.css",
+    "file": "assets/prelaunch-FEYuCR8o.css",
     "name": "prelaunch",
     "names": [
       "prelaunch.css"

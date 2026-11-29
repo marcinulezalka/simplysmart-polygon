@@ -16,8 +16,10 @@ namespace Simplysmart\Polygon\Tests\Integration\Prelaunch;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Simplysmart\Polygon\Consent\ConsentCookie;
+use Simplysmart\Polygon\Enums\ColorTheme;
 use Simplysmart\Polygon\Mail\PrelaunchSignUpMail;
 use Simplysmart\Polygon\Support\PolygonConfig;
+use Simplysmart\Polygon\View\ColorThemePreference;
 use Tests\TestCase;
 
 /**
@@ -40,6 +42,15 @@ class PrelaunchPageTest extends TestCase
         $response->assertSee('data-pg-consent-cookie="' . ConsentCookie::NAME . '"', false);
         $response->assertSee(route('polygon.privacy'), false);
         $response->assertSee(route('polygon.cookies'), false);
+        $response->assertSee('data-pg-theme-cookie="' . ColorThemePreference::COOKIE . '"', false);
+    }
+
+    public function test_the_page_renders_in_the_theme_from_the_cookie(): void
+    {
+        $response = $this->withUnencryptedCookie(ColorThemePreference::COOKIE, ColorTheme::Dark->value)->get(route('polygon.home'));
+
+        $response->assertSee('data-theme="' . ColorTheme::Dark->value . '"', false);
+        $response->assertSee('value="' . ColorTheme::Dark->value . '" checked', false);
     }
 
     /**
