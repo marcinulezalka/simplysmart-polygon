@@ -13,3 +13,4 @@ parameters:
     excludePaths:
         - tests/Integration
         - tests/Fixtures
+        - tests/Support
