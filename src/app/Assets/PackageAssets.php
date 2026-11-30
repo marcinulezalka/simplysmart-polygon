@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Assets;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
 
@@ -42,6 +43,10 @@ final class PackageAssets
      * @var array<string, array<string, array{file: string, css?: list<string>}>> Wczytane manifesty.
      */
     private array $manifests = [];
+
+    public function __construct(
+        private readonly Filesystem $files,
+    ) {}
 
     /**
      * Rejestruje katalog `public/` paczki (np. `__DIR__ . '/../public'`).
@@ -106,8 +111,7 @@ final class PackageAssets
 
         $public = $this->packages[$package] ?? throw new InvalidArgumentException("Paczka [{$package}] nie zarejestrowała assetów (PackageAssets::add()).");
         $path = $public . '/' . self::BUILD_DIRECTORY . '/' . self::MANIFEST;
-        $contents = is_file($path) ? file_get_contents($path) : false;
-        $manifest = $contents === false ? null : json_decode($contents, true);
+        $manifest = $this->files->isFile($path) ? json_decode($this->files->get($path), true) : null;
 
         if (! is_array($manifest)) {
             throw new InvalidArgumentException("Brak manifestu [{$path}] — uruchom npm run build.");

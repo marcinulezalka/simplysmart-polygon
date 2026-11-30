@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Assets;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Blade;
 use InvalidArgumentException;
 use Simplysmart\Polygon\Assets\PackageAssets;
@@ -32,7 +33,7 @@ class PackageAssetsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $assets = new PackageAssets();
+        $assets = new PackageAssets(new Filesystem());
         $assets->add(self::PACKAGE, self::FIXTURE);
         $this->app->instance(PackageAssets::class, $assets);
     }

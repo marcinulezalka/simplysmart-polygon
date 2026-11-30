@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Documentation;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Simplysmart\Polygon\Localization\PackageText;
@@ -34,13 +35,14 @@ final readonly class PageLoader
         private MarkdownRenderer $renderer,
         private Repository $cache,
         private Application $app,
+        private Filesystem $files,
     ) {}
 
     public function load(DocumentationPage $page): RenderedPage
     {
         $key = self::CACHE_PREFIX . hash('xxh128', implode('|', [$page->file, (string) filemtime($page->file), $this->app->getLocale(), (string) MarkdownRenderer::VERSION]));
 
-        $rendered = $this->cache->remember($key, self::CACHE_SECONDS, fn(): array => $this->renderer->render((string) file_get_contents($page->file), $this->alertLabels())->toArray());
+        $rendered = $this->cache->remember($key, self::CACHE_SECONDS, fn(): array => $this->renderer->render($this->files->get($page->file), $this->alertLabels())->toArray());
 
         return RenderedPage::fromArray($rendered);
     }
