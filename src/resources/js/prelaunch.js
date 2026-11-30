@@ -14,14 +14,18 @@ import { initThemeToggle } from './theme-toggle.js';
 /**
  * Błyskawica publicznej strony startowej Polygon (views/prelaunch/show.blade.php): napełnia się do zadanego procentu
  * (`data-pg-progress`), pulsuje i pęka, ustępując miejsca formularzowi zapisu; bez interakcji po wygaśnięciu
- * formularza (`data-pg-wait-seconds`) wraca do napełniania. Z `prefers-reduced-motion` i w trybach WCAG (także `auto`
- * przy `prefers-contrast: more`) strona od razu pokazuje formularz, bez teatru i bez odliczania — nic nie rusza się
- * samo (WCAG 2.2.2), a „Zapisz się teraz” przenosi fokus do pola e-maila; przełączenie trybu (`polygon:theme`,
- * resources/js/preferences.js) zatrzymuje albo wznawia cykl bez przeładowania. Zapis idzie fetchem do akcji
- * formularza, bez przeładowania strony.
+ * formularza (`data-pg-wait-seconds`) wraca do napełniania. Z `prefers-reduced-motion`, w trybach WCAG (także `auto`
+ * przy `prefers-contrast: more`) i na wąskim ekranie (`NARROW_QUERY`, ten sam próg co prelaunch.scss) strona od razu
+ * pokazuje formularz, bez teatru i bez odliczania — nic nie rusza się samo (WCAG 2.2.2), procent i kroki od razu stoją
+ * na docelowej wartości, podpowiedź o fiszkach (`data-pg-prelaunch-hint`) znika razem z błyskawicą, a „Zapisz się
+ * teraz” przenosi fokus do pola e-maila; przełączenie trybu (`polygon:theme`, resources/js/preferences.js) albo
+ * zmiana szerokości okna zatrzymuje lub wznawia cykl bez przeładowania. Zapis idzie fetchem do akcji formularza, bez
+ * przeładowania strony.
  *
  * @param {{ root?: string }} [options]
  */
+const NARROW_QUERY = '(max-width: 53.75rem)';
+
 export function initPrelaunch(options = {}) {
     const { root: rootSelector = '[data-pg-prelaunch]' } = options;
 
@@ -34,6 +38,7 @@ export function initPrelaunch(options = {}) {
         const glow = root.querySelector('[data-pg-prelaunch-glow]');
         const pctEl = root.querySelector('[data-pg-prelaunch-pct]');
         const steps = [...root.querySelectorAll('[data-pg-prelaunch-step]')];
+        const hintEl = root.querySelector('[data-pg-prelaunch-hint]');
         const chips = [...root.querySelectorAll('[data-pg-prelaunch-chip]')];
         const form = root.querySelector('[data-pg-prelaunch-form]');
         const sent = root.querySelector('[data-pg-prelaunch-sent]');
@@ -67,6 +72,7 @@ export function initPrelaunch(options = {}) {
         const MS = { fill: 4200, hold: 1400, crack: 1100, reset: 700 };
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         const moreContrast = window.matchMedia?.('(prefers-contrast: more)');
+        const narrow = window.matchMedia?.(NARROW_QUERY);
 
         // Tryby WCAG (także `auto` przy `prefers-contrast: more`) to wybór dostępności: bez ruchu, który startuje sam (WCAG 2.2.2).
         const isWcagTheme = () => {
@@ -74,7 +80,7 @@ export function initPrelaunch(options = {}) {
 
             return theme.startsWith('wcag') || (theme === 'auto' && Boolean(moreContrast?.matches));
         };
-        const isStill = () => reduceMotion || isWcagTheme();
+        const isStill = () => reduceMotion || isWcagTheme() || Boolean(narrow?.matches);
 
         let raf = null;
         let timer = null;
@@ -178,7 +184,9 @@ export function initPrelaunch(options = {}) {
             const ease = (k) => 1 - (1 - k) ** 3;
 
             const tick = (now) => {
-                const k = Math.min(1, (now - start) / MS.fill);
+                // Znacznik klatki z requestAnimationFrame bywa wcześniejszy niż `start` (performance.now()), więc
+                // k < 0 dawałoby ujemny procent („-1%”) — postęp ograniczony do przedziału 0–1.
+                const k = Math.min(1, Math.max(0, (now - start) / MS.fill));
                 const pct = ease(k) * target;
                 setLevel(pct);
                 markSteps(pct);
@@ -345,6 +353,13 @@ export function initPrelaunch(options = {}) {
 
             closers.forEach((button) => { button.hidden = true; });
 
+            if (hintEl) {
+                hintEl.hidden = true;
+            }
+
+            setLevel(target);
+            markSteps(target);
+
             if (!sent.hidden) {
                 return;
             }
@@ -355,18 +370,24 @@ export function initPrelaunch(options = {}) {
             waitFillEl.style.width = '100%';
         };
 
-        const followTheme = () => {
+        const followStillness = () => {
             if (isStill() && !still) {
                 showStill();
             } else if (!isStill() && still && sent.hidden) {
                 still = false;
                 closers.forEach((button) => { button.hidden = false; });
+
+                if (hintEl) {
+                    hintEl.hidden = false;
+                }
+
                 startReset();
             }
         };
 
-        document.addEventListener('polygon:theme', followTheme);
-        moreContrast?.addEventListener?.('change', followTheme);
+        document.addEventListener('polygon:theme', followStillness);
+        moreContrast?.addEventListener?.('change', followStillness);
+        narrow?.addEventListener?.('change', followStillness);
 
         if (isStill()) {
             showStill();

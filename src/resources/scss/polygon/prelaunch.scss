@@ -139,7 +139,15 @@
 .pg-prelaunch__chip-tick .pg-icon { width: 0.6875rem; height: 0.6875rem; }
 .pg-prelaunch__chip-desc { display: block; color: var(--pg-muted); font-size: 0.8125rem; font-weight: 400; line-height: 1.45; white-space: normal; }
 
+// Wąski ekran: fiszki pod błyskawicą zamiast wokół niej — scena w kolumnie (bez tego fiszki stawały obok błyskawicy
+// i ściskały ją do kilkudziesięciu pikseli) na całą szerokość, żeby fiszki układały się w wiersze. Błyskawica ma stałą
+// szerokość `--pg-prelaunch-bolt-narrow`, a poświata i cień liczą się od jej wysokości (viewBox 220 × 340), nie od
+// wysokości sceny z fiszkami; poświata nie wychodzi poza szerokość okna (bez poziomego przewijania).
 @media (max-width: 53.75rem) {
+    .pg-prelaunch__bolt-wrap { --pg-prelaunch-bolt-narrow: 12rem; --pg-prelaunch-bolt-narrow-height: calc(var(--pg-prelaunch-bolt-narrow) * 340 / 220); flex-direction: column; align-items: center; max-width: none; }
+    .pg-prelaunch__bolt { width: var(--pg-prelaunch-bolt-narrow); }
+    .pg-prelaunch__glow { top: calc(var(--pg-prelaunch-bolt-narrow-height) / 2); width: min(26.25rem, 100vw - 2rem); height: min(26.25rem, 100vw - 2rem); margin: 0; translate: -50% -50%; }
+    .pg-prelaunch__shadow { top: calc(var(--pg-prelaunch-bolt-narrow-height) - 1.25rem); bottom: auto; }
     .pg-prelaunch__chips { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; }
     .pg-prelaunch__chip { position: static !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
 }

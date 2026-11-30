@@ -18,6 +18,15 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Okno „Dostępność” strony startowej ma wyraźniejszą, pełną ikonę postaci (`famicons:accessibility`, lokalny zestaw
   `src/resources/icons/famicons.json`, licencja MIT) zamiast konturowej lucide; podziękowanie po zapisie mówi w pierwszej
   osobie („pomogą mi ustalić kolejność modułów”).
+- Strona startowa na telefonie i tablecie (do 860 px) od razu pokazuje formularz zapisu, bez animacji błyskawicy
+  i fiszek — jak przy ograniczonym ruchu i w trybach WCAG; zmiana szerokości okna przełącza widok bez przeładowania.
+  W widoku bez animacji procent i kroki postępu od razu stoją na docelowej wartości, a podpowiedź o fiszkach znika.
+
+### Fixed
+
+- Tytuł strony startowej nie pokazuje już chwilami „-1%” na początku napełniania błyskawicy.
+- Bez JavaScriptu na wąskim ekranie błyskawica nie kurczy się do kilkudziesięciu pikseli obok fiszek — fiszki stoją
+  pod nią w wierszach.
 
 ### Added
 

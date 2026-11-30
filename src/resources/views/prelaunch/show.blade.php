@@ -80,7 +80,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
 
                 <p class="pg-prelaunch__lead"><strong>{{ text('prelaunch.lead_strong') }}</strong> {{ text('prelaunch.lead') }}</p>
 
-                <p class="pg-prelaunch__hint">{{ text('prelaunch.hint') }}</p>
+                <p class="pg-prelaunch__hint" data-pg-prelaunch-hint>{{ text('prelaunch.hint') }}</p>
 
                 <div class="pg-prelaunch__actions">
                     <button type="button" class="pg-button pg-button--soft" data-pg-prelaunch-cta>{{ text('prelaunch.sign_up_now') }}{!! $arrowIcons->svg('arrow-small-right', ['class' => 'pg-prelaunch__arrow', 'aria-hidden' => 'true', 'focusable' => 'false']) !!}</button>
