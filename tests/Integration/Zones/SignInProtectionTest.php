@@ -19,12 +19,16 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Simplysmart\Polygon\Auth\SignIn\PinCheckResult;
+use Simplysmart\Polygon\Auth\SignIn\PinVerifier;
+use Simplysmart\Polygon\Contracts\CurrentZone;
+use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Mail\AccountLockedMail;
 use Simplysmart\Polygon\Zones\ZoneCacheKey;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
 
 /**
- * Zabezpieczenia logowania: stopniowe blokady bez zerowania licznika, limity niezależne od IP,
+ * Zabezpieczenia logowania: stopniowe blokady bez zerowania licznika (licznik ze stanu bazy), limity niezależne od IP,
  * aktualizacja hasha PIN-u, unieważnianie sesji epoką i dezaktywacją, czyszczenie kodów.
  */
 class SignInProtectionTest extends SignInTestCase
@@ -44,6 +48,22 @@ class SignInProtectionTest extends SignInTestCase
         $this->assertTrue($account->isLocked());
         $this->assertSame(1, $account->lockLevel());
         Mail::assertQueued(AccountLockedMail::class, fn(AccountLockedMail $mail): bool => $mail->hasTo(self::EMAIL));
+    }
+
+    public function test_wrong_pins_count_from_the_database_not_from_a_stale_copy_of_the_account(): void
+    {
+        $stale = $this->account(AlphaAccount::class, pin: self::PIN);
+        AlphaAccount::query()->whereKey($stale->getKey())->update(['pin_failed_attempts' => 4]);
+
+        $result = $this->app->make(CurrentZone::class)->within(
+            $this->app->make(ZoneRegistry::class)->get('alpha'),
+            fn(): PinCheckResult => $this->app->make(PinVerifier::class)->verify($stale, '000000', null),
+        );
+
+        $this->assertSame(PinCheckResult::Locked, $result);
+        $this->assertTrue($stale->refresh()->isLocked());
+        $this->assertSame(5, $stale->failedPinAttempts());
+        Mail::assertQueued(AccountLockedMail::class);
     }
 
     public function test_after_a_lock_each_wrong_pin_locks_for_longer(): void

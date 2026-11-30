@@ -129,6 +129,29 @@ sekcji `pin`. Dopóki nie zapisze PIN-u (`POST account.pin.define`, pola `pin` i
 strona dla zalogowanych na nią prowadzi (`EnsurePinDefined`; JSON — 403), poza wylogowaniem. Zapis unieważnia pozostałe sesje,
 a urządzenie wybrane do zapamiętania staje się zaufane dopiero wtedy. Taka strefa nie podaje ekranu `pin_setup`.
 
+## Bezpieczeństwo żądań
+
+- **Nagłówki** (`Http\Middleware\AddSecurityHeaders`, middleware globalne z `Providers\SecurityServiceProvider` — także
+  strony bez strefy): ramki tylko z tej samej witryny (`X-Frame-Options: SAMEORIGIN`, CSP `frame-ancestors 'self'`),
+  `nosniff`, `Referrer-Policy: same-origin`, bez kamery, mikrofonu i lokalizacji; po HTTPS poza `local` — HSTS (rok,
+  bez subdomen). Nagłówka ustawionego przez odpowiedź nie nadpisuje, więc strona, która musi być osadzana gdzie
+  indziej, ustawia własne `X-Frame-Options` / CSP.
+- **PIN i limity**: `Auth\SignIn\PinVerifier` sprawdza PIN w transakcji na zablokowanym wierszu konta
+  (`AccountStore::lockForUpdate()`), więc równoległe żądania nie zgadną więcej niż `pin.max_attempts` razy przed
+  blokadą; maile o odrzuceniu i blokadzie wychodzą po zatwierdzeniu. `Auth\SignIn\LoginAttemptLimiter` liczy próbę
+  przed porównaniem z limitem (atomowy inkrement w cache).
+- **Klucz HMAC** (`Security\HmacKey`): indeksy ślepe (e-mail konta, PESEL), kody logowania i tokeny zaufanych urządzeń.
+  `POLYGON_HMAC_KEY`, a gdy pusty — `APP_KEY`. Osobny klucz oddziela HMAC od szyfrowania (zmiana `APP_KEY` nie psuje
+  wtedy indeksów), ale ustawienie go albo zmiana na działającej bazie unieważnia indeksy (wyszukiwanie kont po e-mailu,
+  pacjentów po PESEL-u), kody w drodze i zaufane urządzenia — indeksy trzeba przeliczyć; komendy do tego jeszcze nie ma.
+- **Host podany przez użytkownika** (SSRF): gdy serwer łączy się z hostem z formularza (np. własna skrzynka IMAP/SMTP),
+  pole sprawdza `Rules\PublicHost`, a klient jeszcze raz `Security\PublicHost` tuż przed połączeniem (DNS mógł się
+  zmienić): tylko adresy globalne — bez loopback, sieci prywatnych, link-local (metadane chmury), CGNAT i zastrzeżonych;
+  nazwa, która się nie rozwiązuje, też odpada. Adresy nazw z `Contracts\HostResolver` (testy:
+  `Tests\Fixtures\Security\FakeHostResolver`, bez zapytań DNS).
+- **Zaufane proxy**: `POLYGON_TRUSTED_PROXIES` (adresy / CIDR po przecinku albo `*`) — za proxy albo CDN bez tego
+  `$request->ip()` to adres proxy, a limity logowania per IP stają się wspólne dla wszystkich.
+
 ## Widoki strefy (`views`)
 
 | `ZoneView` | Dane widoku (zawsze `$zone`) |

@@ -24,6 +24,12 @@ use Simplysmart\Polygon\Contracts\CodeAndPinAccount;
  */
 final class EloquentAccountStore implements AccountStore
 {
+    public function lockForUpdate(Model&CodeAndPinAccount $account): void
+    {
+        $account->newQuery()->whereKey($account->getKey())->lockForUpdate()->value($account->getKeyName());
+        $account->refresh();
+    }
+
     public function recordFailedPin(Model&CodeAndPinAccount $account): int
     {
         $attempts = $account->failedPinAttempts() + 1;

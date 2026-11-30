@@ -13,6 +13,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   (strefa, konto, typ, wartości opisu, adres IP) — zdarzenia logowania i konta polygonu go implementują, a paczka strefy
   zapisuje własne zdarzenia bezpieczeństwa bez zmian w polygonie.
 
+- Reguła `Rules\PublicHost` i `Security\PublicHost`: host podany przez użytkownika, z którym łączy się serwer (np.
+  własna skrzynka IMAP/SMTP), musi być publiczny — bez localhost, sieci prywatnych, link-local, CGNAT i nazw, które się
+  nie rozwiązują (ochrona przed SSRF; adresy z `Contracts\HostResolver`).
+- `POLYGON_HMAC_KEY` — osobny klucz HMAC indeksów ślepych, kodów logowania i zaufanych urządzeń (pusty — jak dotąd
+  `APP_KEY`), oraz `POLYGON_TRUSTED_PROXIES` — zaufane proxy/CDN, bez których za proxy limity logowania per IP są
+  wspólne dla wszystkich (docs/strefy.md → „Bezpieczeństwo żądań”).
+
 ### Changed
 
 - Okno „Dostępność” strony startowej ma wyraźniejszą, pełną ikonę postaci (`famicons:accessibility`, lokalny zestaw
@@ -34,6 +41,15 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   integracyjne. Z projektem tylko paczka `simplysmart/<projekt>` i paczki, z których korzysta (w kolejności zależności),
   więc wdrożenie jednej paczki nie uruchamia testów innej; bez projektu — wszystkie paczki (docs/deploy.md → „Bramki
   paczek w projekcie”).
+
+### Security
+
+- Każda odpowiedź aplikacji ma nagłówki bezpieczeństwa: strony tylko w ramkach tej samej witryny (`X-Frame-Options`,
+  CSP `frame-ancestors` — ochrona ekranów PIN-u przed clickjackingiem), `nosniff`, `Referrer-Policy: same-origin`,
+  `Permissions-Policy`, a po HTTPS poza środowiskiem `local` — HSTS.
+- Równoległe żądania nie zgadują już PIN-u ponad limit prób: sprawdzenie idzie w transakcji na zablokowanym wierszu
+  konta (licznik ze stanu bazy, nie z kopii wczytanej w żądaniu), a limity logowania liczą próbę przed porównaniem
+  z limitem. Maile o odrzuconym PIN-ie i blokadzie wychodzą po zatwierdzeniu transakcji.
 
 ## [1.0.0] - 2026-11-29
 

@@ -227,4 +227,23 @@ return [
 
     ],
 
+    'security' => [
+
+        /*
+         * Klucz HMAC indeksów ślepych (e-mail konta, PESEL), kodów logowania i tokenów zaufanych urządzeń
+         * (Security\HmacKey). Pusty — APP_KEY, więc dotychczasowe indeksy zostają ważne. Osobny klucz oddziela HMAC od
+         * szyfrowania (zmiana APP_KEY nie psuje wtedy indeksów), ale ustawiony na działającej bazie wymaga przeliczenia
+         * indeksów (docs/strefy.md → „Bezpieczeństwo żądań”).
+         */
+        'hmac_key' => $envString('POLYGON_HMAC_KEY', ''),
+
+        /*
+         * Zaufane proxy przed aplikacją (adresy albo zakresy CIDR rozdzielone przecinkami, `*` — każde, REMOTE_ADDR
+         * to zawsze proxy): bez nich za proxy albo CDN `$request->ip()` zwraca adres proxy i limity logowania per IP
+         * stają się wspólne dla wszystkich. Puste — żadne (bezpośrednie połączenia).
+         */
+        'trusted_proxies' => array_values(array_filter(array_map(trim(...), explode(',', $envString('POLYGON_TRUSTED_PROXIES', ''))))),
+
+    ],
+
 ];

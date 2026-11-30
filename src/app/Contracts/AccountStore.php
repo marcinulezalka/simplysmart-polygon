@@ -22,6 +22,12 @@ use Illuminate\Database\Eloquent\Model;
 interface AccountStore
 {
     /**
+     * Blokuje wiersz konta do końca bieżącej transakcji i odświeża z niego atrybuty modelu (licznik prób, blokada,
+     * hash PIN-u) — kolejne zapisy liczą od stanu bazy, nie od kopii wczytanej wcześniej w żądaniu.
+     */
+    public function lockForUpdate(Model&CodeAndPinAccount $account): void;
+
+    /**
      * Zapisuje błędny PIN; zwraca liczbę błędnych prób od ostatniego udanego logowania.
      */
     public function recordFailedPin(Model&CodeAndPinAccount $account): int;

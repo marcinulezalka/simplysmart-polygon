@@ -71,4 +71,8 @@ final class PolygonConfig
 
     /** Skrzynka do spraw danych osobowych w politykach strony startowej (`POLYGON_PRELAUNCH_PRIVACY_EMAIL`). */
     public const string PRELAUNCH_PRIVACY_EMAIL = self::KEY . '.prelaunch.privacy_email';
+
+    public const string HMAC_KEY = self::KEY . '.security.hmac_key';
+
+    public const string TRUSTED_PROXIES = self::KEY . '.security.trusted_proxies';
 }

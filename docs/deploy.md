@@ -125,6 +125,12 @@ wprowadza się najpierw w tym pliku, a potem przenosi go ręcznie na serwer jako
 najbliższym wdrożeniu, a zmiana tylko w pliku wzorcowym nie zadziała, dopóki nie trafi na serwer. `.env` przed-produkcji
 deploy zostawia bez zmian.
 
+Zasady bezpieczeństwa plików środowiska: każde środowisko (lokalne, przed-produkcja, produkcja) ma własny `APP_KEY` —
+klucz szyfruje dane osobowe i sesje, więc kopia produkcyjnego na komputerze deweloperskim odsłania produkcję;
+produkcja ma `APP_DEBUG=false`, `LOG_LEVEL=warning` (albo wyżej) i `SESSION_ENCRYPT=true` (po włączeniu na działającym
+serwerze dotychczasowe sesje wygasają raz). Klucz HMAC i zaufane proxy (`POLYGON_HMAC_KEY`, `POLYGON_TRUSTED_PROXIES`):
+[strefy.md → „Bezpieczeństwo żądań”](strefy.md#bezpieczeństwo-żądań).
+
 ### Kolejka i worker
 
 Maile logowania i bezpieczeństwa stref (kod logowania `Auth\SignIn\IssueSignInCode`, kod odzyskania PIN-u, zmiana

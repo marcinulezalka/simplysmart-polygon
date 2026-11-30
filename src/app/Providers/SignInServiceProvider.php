@@ -16,7 +16,6 @@ namespace Simplysmart\Polygon\Providers;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
@@ -25,7 +24,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\ServiceProvider;
-use RuntimeException;
 use Simplysmart\Polygon\Auth\Devices\DeviceTokenIssuer;
 use Simplysmart\Polygon\Auth\Devices\EloquentTrustedDeviceRepository;
 use Simplysmart\Polygon\Auth\EloquentAccountLocator;
@@ -48,13 +46,14 @@ use Simplysmart\Polygon\Contracts\AccountStore;
 use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Contracts\LoginChallengeRepository;
 use Simplysmart\Polygon\Contracts\TrustedDeviceRepository;
+use Simplysmart\Polygon\Security\HmacKey;
 use Simplysmart\Polygon\Http\SignInRoutes;
 use Simplysmart\Polygon\Zones\ZoneRedirects;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
  * Logowanie stref: konta, kody, zaufane urządzenia i stan logowania w tabelach strefy, kody
- * i tokeny urządzeń jako HMAC z kluczem aplikacji; maile i odwołania urządzeń na zdarzeniach, limit tras
+ * i tokeny urządzeń jako HMAC kluczem Security\HmacKey; maile i odwołania urządzeń na zdarzeniach, limit tras
  * logowania, powrót wygasłego formularza (419) do logowania strefy i czyszczenie co godzinę.
  */
 final class SignInServiceProvider extends ServiceProvider
@@ -67,8 +66,8 @@ final class SignInServiceProvider extends ServiceProvider
         $this->app->bind(AccountStore::class, EloquentAccountStore::class);
         $this->app->bind(LoginChallengeRepository::class, EloquentLoginChallengeRepository::class);
         $this->app->bind(TrustedDeviceRepository::class, EloquentTrustedDeviceRepository::class);
-        $this->app->singleton(LoginCodeGenerator::class, fn(Application $app): LoginCodeGenerator => new LoginCodeGenerator($this->appKey($app)));
-        $this->app->singleton(DeviceTokenIssuer::class, fn(Application $app): DeviceTokenIssuer => new DeviceTokenIssuer($this->appKey($app)));
+        $this->app->singleton(LoginCodeGenerator::class, fn(Application $app): LoginCodeGenerator => new LoginCodeGenerator($app->make(HmacKey::class)->value));
+        $this->app->singleton(DeviceTokenIssuer::class, fn(Application $app): DeviceTokenIssuer => new DeviceTokenIssuer($app->make(HmacKey::class)->value));
     }
 
     public function boot(Dispatcher $events, RateLimiter $limiter): void
@@ -90,12 +89,6 @@ final class SignInServiceProvider extends ServiceProvider
         }
     }
 
-    private function appKey(Application $app): string
-    {
-        $key = $app->make(Repository::class)->get('app.key');
-
-        return is_string($key) && $key !== '' ? $key : throw new RuntimeException('APP_KEY is required for sign-in codes and trusted devices.');
-    }
 
     /**
      * Limit tras logowania: na parę strefa + IP.

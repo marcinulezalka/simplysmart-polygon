@@ -21,7 +21,8 @@ use Simplysmart\Polygon\Zones\ZoneCacheKey;
 
 /**
  * Limity prób logowania per tożsamość (IP, adres, para adres + IP), z kluczami
- * `zone:<strefa>:auth:<limit>:sha256(tożsamość)`; przekroczenie to błąd formularza, nie 429.
+ * `zone:<strefa>:auth:<limit>:sha256(tożsamość)`; przekroczenie to błąd formularza, nie 429. Próba jest liczona
+ * przed porównaniem (atomowy inkrement w cache), więc równoległe żądania nie prześlizgną się ponad limit.
  */
 final readonly class LoginAttemptLimiter
 {
@@ -39,12 +40,10 @@ final readonly class LoginAttemptLimiter
         $settings = $zone->auth()->limit($limit);
         $key = ZoneCacheKey::make($zone, 'auth', $limit->value, hash('sha256', $identity));
 
-        if ($this->limiter->tooManyAttempts($key, $settings['max'])) {
+        if ($this->limiter->hit($key, $settings['decay_minutes'] * 60) > $settings['max']) {
             throw ValidationException::withMessages([
                 $field => text('sign_in.too_many_attempts', ['seconds' => $this->limiter->availableIn($key)]),
             ]);
         }
-
-        $this->limiter->hit($key, $settings['decay_minutes'] * 60);
     }
 }

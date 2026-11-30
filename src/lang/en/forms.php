@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 return [
     'date_invalid' => 'Enter the date as DD-MM-YYYY.',
+    'public_host' => 'Enter a public server address — local and internal network addresses are not allowed, and the name must exist in DNS.',
     'sort_asc' => 'Sort: :column A–Z',
     'sort_desc' => 'Sort: :column Z–A',
 ];

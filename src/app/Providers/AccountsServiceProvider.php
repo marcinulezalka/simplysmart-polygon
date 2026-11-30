@@ -16,13 +16,13 @@ namespace Simplysmart\Polygon\Providers;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
-use RuntimeException;
 use Simplysmart\Polygon\Contracts\BlindIndex;
 use Simplysmart\Polygon\Models\User;
 use Simplysmart\Polygon\Security\HmacBlindIndex;
+use Simplysmart\Polygon\Security\HmacKey;
 
 /**
- * Konta: model providera `users` (konta frontendu, Models\User, gdy projekt nie ma własnego) i indeks e-maili kont (BlindIndex, HMAC z APP_KEY).
+ * Konta: model providera `users` (konta frontendu, Models\User, gdy projekt nie ma własnego) i indeks e-maili kont (BlindIndex, HMAC kluczem Security\HmacKey).
  */
 final class AccountsServiceProvider extends ServiceProvider
 {
@@ -30,7 +30,7 @@ final class AccountsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(BlindIndex::class, static fn(Application $app): BlindIndex => new HmacBlindIndex(self::appKey($app->make(Repository::class))));
+        $this->app->singleton(BlindIndex::class, static fn(Application $app): BlindIndex => new HmacBlindIndex($app->make(HmacKey::class)->value));
         $this->app->booting(function (): void {
             $config = $this->app->make(Repository::class);
             $this->useUserModel($config);
@@ -48,12 +48,5 @@ final class AccountsServiceProvider extends ServiceProvider
         if (! is_string($configured) || ! class_exists($configured)) {
             $config->set(self::USERS_MODEL, User::class);
         }
-    }
-
-    private static function appKey(Repository $config): string
-    {
-        $key = $config->get('app.key');
-
-        return is_string($key) && $key !== '' ? $key : throw new RuntimeException('APP_KEY is required for the e-mail index of zone accounts.');
     }
 }

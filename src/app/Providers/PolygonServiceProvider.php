@@ -47,6 +47,7 @@ final class PolygonServiceProvider extends ServiceProvider
      */
     private const array AREAS = [
         DatabaseServiceProvider::class,
+        SecurityServiceProvider::class,
         TranslationServiceProvider::class,
         AccountsServiceProvider::class,
         PermissionsServiceProvider::class,
