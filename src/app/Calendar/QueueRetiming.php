@@ -68,26 +68,148 @@ final readonly class QueueRetiming
             }
 
             foreach ($blocks as $block) {
-                if ($minutes < ScheduleConflicts::MIN_SLOT_MINUTES || $block->minutes() < $minutes) {
-                    throw new ScheduleRejected([ScheduleConflict::InvalidRange]);
-                }
+                self::assertFits($block, $minutes);
             }
 
             $resourceIds = array_values(array_unique(array_map(static fn(ResourceSchedule $block): int => $block->resource_id, $blocks)));
             OrganizationResource::query()->whereKey($resourceIds)->lockForUpdate()->get();
             $performer->newQuery()->whereKey($performer->id)->lockForUpdate()->first();
-            $bookings = $this->bookings($unit, $performer, $resourceIds, $day);
+            $bookings = $this->bookings($unit->id, $performer->getMorphClass(), $performer->id, $resourceIds, $day, $day->addDay());
             $moved = [];
 
             foreach ($blocks as $block) {
-                $previous = max(1, (int) $block->slotMinutesOn($day));
-                $this->saveDay($block, $day, $minutes);
-                $held = array_values($bookings->filter(static fn(ResourceBooking $booking): bool => $booking->resource_id === $block->resource_id && ! $booking->isInstant() && $block->holds($booking))->all());
-                $moved = [...$moved, ...$this->place($block, $day, $held, $previous, $minutes, $keeps)];
+                $moved = [...$moved, ...$this->retimeOn($block, $day, $minutes, $keeps, $bookings)];
             }
 
             return $moved;
         });
+    }
+
+    /**
+     * Przeliczenie kolejki jednego bloku grafiku w dniu $day (inne bloki wykonawcy tego dnia bez zmian) — reguły jak
+     * retime().
+     *
+     * @param Closure(ResourceBooking): bool $keeps
+     *
+     * @return list<ResourceBooking>
+     *
+     * @throws SlotUnavailable Gdy dzień minął, blok w nim nie obowiązuje, nie ma slotów albo wykonawcy.
+     * @throws ScheduleRejected Gdy $minutes jest krótsze niż ScheduleConflicts::MIN_SLOT_MINUTES albo dłuższe niż blok.
+     */
+    public function retimeBlock(ResourceSchedule $block, CarbonImmutable $day, int $minutes, Closure $keeps): array
+    {
+        $day = $day->startOfDay();
+
+        if ($day->lessThan(CarbonImmutable::today()) || ! $block->appliesOn($day) || $block->fills_gaps || (int) $block->slot_minutes < 1 || $block->performer_type === null || $block->performer_id === null) {
+            throw new SlotUnavailable();
+        }
+
+        self::assertFits($block, $minutes);
+
+        return $this->db->transaction(function () use ($block, $day, $minutes, $keeps): array {
+            $this->lock($block);
+            $bookings = $this->bookings($block->organization_id, (string) $block->performer_type, (int) $block->performer_id, [$block->resource_id], $day, $day->addDay());
+
+            return $this->retimeOn($block, $day, $minutes, $keeps, $bookings);
+        });
+    }
+
+    /**
+     * Przeliczenie kolejek bloku grafiku na nową stałą długość slotu $minutes we wszystkich przyszłych dniach z
+     * rezerwacjami (od dziś) — przed zapisem nowej długości w grafiku (Calendar\SaveSchedule), bo miejsca w kolejce liczą
+     * się z dotychczasowej. Dni z własną długością (slotMinutesOn() inna niż grafik) zostają bez zmian. Każdy przeliczony
+     * dzień dostaje wpis `resource_schedule_days` z $minutes — po zapisie grafiku zbędny (forgetMatchingDays()).
+     *
+     * @param Closure(ResourceBooking): bool $keeps
+     *
+     * @return list<ResourceBooking>
+     *
+     * @throws ScheduleRejected Gdy $minutes jest krótsze niż ScheduleConflicts::MIN_SLOT_MINUTES albo dłuższe niż blok.
+     */
+    public function retimeFuture(ResourceSchedule $block, int $minutes, Closure $keeps): array
+    {
+        if ($block->fills_gaps || (int) $block->slot_minutes < 1 || $block->performer_type === null || $block->performer_id === null || $minutes === $block->slot_minutes) {
+            return [];
+        }
+
+        self::assertFits($block, $minutes);
+
+        return $this->db->transaction(function () use ($block, $minutes, $keeps): array {
+            $this->lock($block);
+            $today = CarbonImmutable::today();
+            $bookings = $this->bookings($block->organization_id, (string) $block->performer_type, (int) $block->performer_id, [$block->resource_id], $today, null);
+            $days = [];
+
+            foreach ($bookings as $booking) {
+                $day = $booking->starts_at->startOfDay();
+
+                if ($block->appliesOn($day) && $block->holds($booking)) {
+                    $days[$day->toDateString()] = $day;
+                }
+            }
+
+            $moved = [];
+
+            foreach ($days as $day) {
+                if (! $block->changedOn($day)) {
+                    $moved = [...$moved, ...$this->retimeOn($block, $day, $minutes, $keeps, $bookings)];
+                }
+            }
+
+            return $moved;
+        });
+    }
+
+    /**
+     * Usuwa wpisy `resource_schedule_days` bloku z długością równą tej z grafiku (po zmianie grafiku — retimeFuture()).
+     */
+    public function forgetMatchingDays(ResourceSchedule $block): void
+    {
+        ResourceScheduleDay::query()
+            ->where(ResourceSchedule::FOREIGN_KEY, $block->id)
+            ->where(ResourceScheduleDay::SLOT_MINUTES, (int) $block->slot_minutes)
+            ->get()
+            ->each(static fn(ResourceScheduleDay $day): ?bool => $day->delete());
+        $block->forgetDays();
+    }
+
+    /**
+     * Długość dnia i nowe godziny kolejki bloku w dniu $day spośród rezerwacji $bookings.
+     *
+     * @param Closure(ResourceBooking): bool $keeps
+     * @param Collection<int, ResourceBooking> $bookings
+     *
+     * @return list<ResourceBooking>
+     */
+    private function retimeOn(ResourceSchedule $block, CarbonImmutable $day, int $minutes, Closure $keeps, Collection $bookings): array
+    {
+        $previous = max(1, (int) $block->slotMinutesOn($day));
+        $this->saveDay($block, $day, $minutes);
+        $held = array_values($bookings->filter(static fn(ResourceBooking $booking): bool => $booking->resource_id === $block->resource_id
+            && $booking->starts_at->isSameDay($day)
+            && ! $booking->isInstant()
+            && $block->holds($booking))->all());
+
+        return $this->place($block, $day, $held, $previous, $minutes, $keeps);
+    }
+
+    /**
+     * @throws ScheduleRejected Gdy $minutes jest krótsze niż ScheduleConflicts::MIN_SLOT_MINUTES albo dłuższe niż blok.
+     */
+    private static function assertFits(ResourceSchedule $block, int $minutes): void
+    {
+        if ($minutes < ScheduleConflicts::MIN_SLOT_MINUTES || $block->minutes() < $minutes) {
+            throw new ScheduleRejected([ScheduleConflict::InvalidRange]);
+        }
+    }
+
+    /**
+     * Blokady jak przy BookSlot: wiersz zasobu bloku, potem wykonawcy.
+     */
+    private function lock(ResourceSchedule $block): void
+    {
+        OrganizationResource::query()->whereKey($block->resource_id)->lockForUpdate()->first();
+        $block->performerAccount()?->newQuery()->whereKey($block->performer_id)->lockForUpdate()->first();
     }
 
     /**
@@ -167,22 +289,27 @@ final readonly class QueueRetiming
     }
 
     /**
-     * Rezerwacje zajmujące termin wykonawcy w jednostce na zasobach $resourceIds w dniu, po godzinie (i id).
+     * Rezerwacje zajmujące termin wykonawcy w jednostce na zasobach $resourceIds od $from (do $until; null — bez końca),
+     * po godzinie (i id).
      *
      * @param list<int> $resourceIds
      *
      * @return Collection<int, ResourceBooking>
      */
-    private function bookings(Organization $unit, ZoneAccount $performer, array $resourceIds, CarbonImmutable $day): Collection
+    private function bookings(int $unitId, string $performerType, int $performerId, array $resourceIds, CarbonImmutable $from, ?CarbonImmutable $until): Collection
     {
         $query = ResourceBooking::query();
-        $query->where(Organization::FOREIGN_KEY, $unit->id);
+        $query->where(Organization::FOREIGN_KEY, $unitId);
         $query->whereIn(OrganizationResource::FOREIGN_KEY, $resourceIds);
-        $query->where(ResourceSchedule::PERFORMER_TYPE, $performer->getMorphClass());
-        $query->where(ResourceSchedule::PERFORMER_ID, $performer->id);
+        $query->where(ResourceSchedule::PERFORMER_TYPE, $performerType);
+        $query->where(ResourceSchedule::PERFORMER_ID, $performerId);
         $query->whereIn(ColumnNames::STATUS, BookingStatus::occupyingValues());
-        $query->where(ResourceBooking::STARTS_AT, '>=', $day);
-        $query->where(ResourceBooking::STARTS_AT, '<', $day->addDay());
+        $query->where(ResourceBooking::STARTS_AT, '>=', $from);
+
+        if ($until !== null) {
+            $query->where(ResourceBooking::STARTS_AT, '<', $until);
+        }
+
         $query->orderBy(ResourceBooking::STARTS_AT)->orderBy(ColumnNames::ID);
 
         return $query->get();

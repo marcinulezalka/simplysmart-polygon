@@ -281,6 +281,30 @@ class CalendarTest extends ZoneTestCase
         $this->assertSame('09:00', $bookings[3]->overflowAfter());
     }
 
+    public function test_a_permanent_slot_change_retimes_every_future_day_except_one_with_its_own_length(): void
+    {
+        $block = $this->save($this->input());
+        $nextMonday = '2026-11-16';
+        $ownDay = '2026-11-23';
+        $today = $this->book('08:15');
+        $next = $this->app->make(BookSlot::class)->book($this->clinic, $this->doctor, CalendarWeek::at('08:30', $nextMonday), self::KIND);
+        $own = $this->app->make(BookSlot::class)->book($this->clinic, $this->doctor, CalendarWeek::at('08:15', $ownDay), self::KIND);
+        $retiming = $this->app->make(QueueRetiming::class);
+        $retiming->retimeBlock($block, CalendarWeek::at('00:00', $ownDay), 10, static fn(ResourceBooking $booking): bool => false);
+
+        $moved = $retiming->retimeFuture($block, 20, static fn(ResourceBooking $booking): bool => false);
+        $block = $this->app->make(SaveSchedule::class)->save(new ScheduleInput($this->clinic->id, $this->room->id, $this->doctor, 1, '08:00', '09:00', 20, CarbonImmutable::parse(CalendarWeek::MONDAY)), $block);
+        $retiming->forgetMatchingDays($block);
+
+        $this->assertCount(2, $moved);
+        $this->assertSame(['08:20', '08:40', '08:10'], [$today->refresh()->starts_at->format('H:i'), $next->refresh()->starts_at->format('H:i'), $own->refresh()->starts_at->format('H:i')]);
+        $this->assertSame([$ownDay], ResourceScheduleDay::query()->get()->map(static fn(ResourceScheduleDay $day): string => $day->day->toDateString())->all(), 'Zostaje tylko dzień z własną długością.');
+        $this->assertSame([20, 10], [$block->slotMinutesOn(CalendarWeek::at('00:00', $nextMonday)), $block->slotMinutesOn(CalendarWeek::at('00:00', $ownDay))]);
+
+        $this->expectException(SlotUnavailable::class);
+        $retiming->retimeBlock($block, CalendarWeek::at('00:00', CalendarWeek::TUESDAY), 10, static fn(ResourceBooking $booking): bool => false);
+    }
+
     public function test_the_queue_of_a_past_day_or_with_a_slot_longer_than_the_block_is_not_retimed(): void
     {
         $this->save($this->input());

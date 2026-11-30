@@ -411,7 +411,9 @@ przed zapisem grafiku.
   nadliczbowe, nadliczbowe mieszczące się w bloku — zwykłymi (`ResourceBooking::placeInSlot()`); rezerwacje od ręki
   i wskazane przez paczkę strefy (np. rozpoczęta wizyta) zostają na swojej godzinie. Wolne terminy, kolejka nadliczbowych
   i dostępność zasobu po bloku liczą się z długością dnia. Odrzuca slot krótszy niż `ScheduleConflicts::MIN_SLOT_MINUTES`
-  albo dłuższy niż blok (`ScheduleRejected`).
+  albo dłuższy niż blok (`ScheduleRejected`). `retimeBlock()` — jeden blok w dniu; `retimeFuture()` — stała zmiana
+  długości w grafiku: przed zapisem grafiku przelicza kolejki bloku we wszystkich przyszłych dniach z rezerwacjami (dni
+  z własną długością bez zmian), a `forgetMatchingDays()` po zapisie usuwa zbędne wpisy dni.
   **Dostępność zasobu po bloku** (`FreeSlots::roomTakenAfter()`): pierwsza kolizja w oknie slotu kolejnej rezerwacji
   nadliczbowej (`nextOverflow()`)
   (`Calendar\RoomTaken` — od kiedy, powód `Enums\RoomTakenBy`, wykonawca i jednostka): inny grafik zasobu (bez
