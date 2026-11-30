@@ -9,6 +9,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Baza testów integracyjnych paczek stref `Tests\Support\ZonePackageTestCase`: zakładanie kont strefy (także z rolami
   w organizacjach) i logowanie przez ekrany strefy (kod, nadanie albo podanie PIN-u, nowa instalacja z zalogowanym
   kontem) — paczka strefy nie kopiuje już tych kroków do każdego testu (docs/strefy.md → „Testy paczki strefy”).
+- Kontrakt `EventLog\SecurityEvent`: zdarzenie samo opisuje swój wpis w kanale bezpieczeństwa dziennika zdarzeń
+  (strefa, konto, typ, wartości opisu, adres IP) — zdarzenia logowania i konta polygonu go implementują, a paczka strefy
+  zapisuje własne zdarzenia bezpieczeństwa bez zmian w polygonie.
 
 ### Changed
 

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Auth\Events;
 
+use Simplysmart\Polygon\EventLog\SecurityEntry;
+use Simplysmart\Polygon\EventLog\SecurityEvent;
 use Simplysmart\Polygon\Auth\AccessRevocationReason;
 use Simplysmart\Polygon\Auth\AccountActor;
 use Simplysmart\Polygon\Contracts\SignInAccount;
@@ -20,7 +22,7 @@ use Simplysmart\Polygon\Contracts\SignInAccount;
 /**
  * Wszystkie sesje konta zostały unieważnione (nowa epoka); polygon odwołuje też jego zaufane urządzenia.
  */
-final readonly class AccountAccessRevoked
+final readonly class AccountAccessRevoked implements SecurityEvent
 {
     public function __construct(
         public string $zone,
@@ -28,4 +30,9 @@ final readonly class AccountAccessRevoked
         public AccessRevocationReason $reason,
         public ?AccountActor $actor = null,
     ) {}
+
+    public function securityEntry(): ?SecurityEntry
+    {
+        return SecurityEntry::of($this->zone, $this->account->getAuthIdentifier(), 'access_revoked', ['reason' => $this->reason->value], null);
+    }
 }

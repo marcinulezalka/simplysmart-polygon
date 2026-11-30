@@ -13,13 +13,21 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Auth\Events;
 
+use Simplysmart\Polygon\EventLog\SecurityEntry;
+use Simplysmart\Polygon\EventLog\SecurityEvent;
+
 /**
  * Konto wylogowało się ze strefy (null = sesja bez konta).
  */
-final readonly class SignedOut
+final readonly class SignedOut implements SecurityEvent
 {
     public function __construct(
         public string $zone,
         public int|string|null $accountId,
     ) {}
+
+    public function securityEntry(): ?SecurityEntry
+    {
+        return SecurityEntry::of($this->zone, $this->accountId, 'signed_out', [], null);
+    }
 }

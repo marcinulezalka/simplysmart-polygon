@@ -13,12 +13,14 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Auth\Events;
 
+use Simplysmart\Polygon\EventLog\SecurityEntry;
+use Simplysmart\Polygon\EventLog\SecurityEvent;
 use Simplysmart\Polygon\Contracts\SignInAccount;
 
 /**
  * Właściciel konta potwierdził nowy zapasowy adres e-mail (`set`) albo go usunął (zdarzenie bez adresu).
  */
-final readonly class RecoveryEmailChanged
+final readonly class RecoveryEmailChanged implements SecurityEvent
 {
     public function __construct(
         public string $zone,
@@ -26,4 +28,9 @@ final readonly class RecoveryEmailChanged
         public bool $set,
         public ?string $ip,
     ) {}
+
+    public function securityEntry(): ?SecurityEntry
+    {
+        return SecurityEntry::of($this->zone, $this->account->getAuthIdentifier(), $this->set ? 'recovery_email_set' : 'recovery_email_removed', [], $this->ip);
+    }
 }
