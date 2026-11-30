@@ -89,10 +89,11 @@ wdrożeniu (także bez pliku projektu), więc nowe uprawnienia i role z plików 
 jest idempotentna — tworzy tylko brakujące uprawnienia, role i konta, a istniejącym kontom niczego nie odbiera. Słowników
 deploy nie seeduje (pierwsza instalacja: `php artisan db:seed --force`).
 
-Błąd przed-produkcji zatrzymuje wdrożenie. Na serwerze musi istnieć klon repozytorium z `.env.production`, który skrypt kopiuje jako `.env` (APP_KEY serwera zostaje, gdy plik go nie podaje). Konfiguracja projektu (ignorowana przez git, wzór `resources/deploy/deploy-vendor.env.example`) leży w repozytorium projektu w jednym z dwóch układów — katalog projektu ma pierwszeństwo, a plik instalacji `<projekt>.json` deploy bierze z tego samego katalogu co `.env`:
+Błąd przed-produkcji zatrzymuje wdrożenie. Na serwerze musi istnieć klon repozytorium z `.env.production`, który skrypt kopiuje jako `.env` (APP_KEY serwera zostaje, gdy plik go nie podaje). Konfiguracja projektu (ignorowana przez git, wzór `resources/deploy/deploy-vendor.env.example`) leży w repozytorium projektu w jednym z trzech układów, sprawdzanych w tej kolejności, a plik instalacji `<projekt>.json` deploy bierze z tego samego katalogu co `.env`:
 
 - katalog projektu: `infrastructure/deploy/vendors/<projekt>/<projekt>.env` (i `<projekt>.json`); w katalogu mogą leżeć inne pliki projektu, deploy ich nie wysyła;
-- układ płaski: `infrastructure/deploy/vendors/<projekt>.env` (i `<projekt>.json`).
+- układ płaski: `infrastructure/deploy/vendors/<projekt>.env` (i `<projekt>.json`);
+- inny podkatalog: `infrastructure/deploy/vendors/<katalog>/<projekt>.env` — np. projekt po zmianie nazwy zostaje w dotychczasowym katalogu. Taki plik może być tylko w jednym podkatalogu (dwa to błąd), a każdy `*.env` w podkatalogu jest na liście projektów, więc stare pliki odłóż głębiej (np. `<katalog>/archiwum/`).
 
 ### Baza od nowa (`--fresh`)
 

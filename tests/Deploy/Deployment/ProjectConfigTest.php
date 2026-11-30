@@ -20,8 +20,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Konfiguracja projektu z `infrastructure/deploy/vendors/<projekt>/<projekt>.env` albo `<projekt>.env`: wartości domyślne,
- * wymagane klucze, katalog projektu i lista projektów.
+ * Konfiguracja projektu z `infrastructure/deploy/vendors/<projekt>/<projekt>.env`, `<projekt>.env` albo
+ * `<katalog>/<projekt>.env`: wartości domyślne, wymagane klucze, katalog projektu i lista projektów.
  */
 final class ProjectConfigTest extends TestCase
 {
@@ -164,7 +164,7 @@ final class ProjectConfigTest extends TestCase
     public function a_missing_project_names_both_layouts(): void
     {
         $this->expectException(MissingConfigException::class);
-        $this->expectExceptionMessage("{$this->directory}/shop/shop.env ani {$this->directory}/shop.env");
+        $this->expectExceptionMessage("{$this->directory}/shop/shop.env, {$this->directory}/shop.env ani {$this->directory}/*/shop.env");
 
         ProjectConfig::load($this->directory, 'shop');
     }
@@ -180,6 +180,36 @@ final class ProjectConfigTest extends TestCase
         mkdir("{$this->directory}/empty");
 
         $this->assertSame(['blog', 'shop'], ProjectConfig::available($this->directory));
+    }
+
+    #[Test]
+    public function a_project_config_in_another_directory_is_found_with_its_install_file(): void
+    {
+        mkdir("{$this->directory}/legacy");
+        file_put_contents("{$this->directory}/legacy/shop.env", "PREPRODUCTION_PATH=/pp-legacy\nDEPLOY_SSH=s\nDEPLOY_PATH=/app\n");
+        file_put_contents("{$this->directory}/legacy/shop.json", '{}');
+        file_put_contents("{$this->directory}/legacy/legacy.env", '');
+
+        $config = ProjectConfig::load($this->directory, 'shop');
+
+        $this->assertSame('/pp-legacy', $config->preproductionPath);
+        $this->assertSame("{$this->directory}/legacy", $config->directory);
+        $this->assertSame("{$this->directory}/legacy/shop.json", $config->installSource());
+        $this->assertSame(['legacy', 'shop'], ProjectConfig::available($this->directory));
+    }
+
+    #[Test]
+    public function a_project_config_in_two_other_directories_is_rejected(): void
+    {
+        foreach (['old', 'older'] as $host) {
+            mkdir("{$this->directory}/{$host}");
+            file_put_contents("{$this->directory}/{$host}/shop.env", '');
+        }
+
+        $this->expectException(DeployConfigException::class);
+        $this->expectExceptionMessage('Projekt shop ma konfigurację w kilku katalogach');
+
+        ProjectConfig::load($this->directory, 'shop');
     }
 
     private function write(string $name, string $contents): void

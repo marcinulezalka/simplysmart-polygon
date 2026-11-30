@@ -20,6 +20,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   `APP_KEY`), oraz `POLYGON_TRUSTED_PROXIES` — zaufane proxy/CDN, bez których za proxy limity logowania per IP są
   wspólne dla wszystkich (docs/strefy.md → „Bezpieczeństwo żądań”).
 
+- `vendor/bin/deploy` znajduje konfigurację projektu także w dowolnym podkatalogu
+  `infrastructure/deploy/vendors/<katalog>/<projekt>.env` (np. projekt po zmianie nazwy w dotychczasowym katalogu) — po
+  katalogu projektu i układzie płaskim; ten sam plik w dwóch podkatalogach to błąd z obiema ścieżkami.
+
 ### Changed
 
 - Okno „Dostępność” strony startowej ma wyraźniejszą, pełną ikonę postaci (`famicons:accessibility`, lokalny zestaw

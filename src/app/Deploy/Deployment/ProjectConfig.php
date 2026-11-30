@@ -14,9 +14,11 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Deploy\Deployment;
 
 /**
- * Konfiguracja wdrożenia projektu z `infrastructure/deploy/vendors/<projekt>/<projekt>.env` (katalog projektu) albo
- * `infrastructure/deploy/vendors/<projekt>.env` (układ płaski) w repozytorium projektu (pliki ignorowane przez git, bo
- * zawierają sekrety). Katalog projektu ma pierwszeństwo; plik instalacji `<projekt>.json` leży obok znalezionego `.env`.
+ * Konfiguracja wdrożenia projektu z `infrastructure/deploy/vendors/<projekt>/<projekt>.env` (katalog projektu),
+ * `infrastructure/deploy/vendors/<projekt>.env` (układ płaski) albo `infrastructure/deploy/vendors/<katalog>/<projekt>.env`
+ * (dowolny podkatalog — np. projekt po zmianie nazwy w dotychczasowym katalogu; tylko jeden) w repozytorium projektu
+ * (pliki ignorowane przez git, bo zawierają sekrety). Kolejność: katalog projektu, układ płaski, inny podkatalog; plik
+ * instalacji `<projekt>.json` leży obok znalezionego `.env`.
  *
  * Przed-produkcja to katalog projektu na tym komputerze (`PREPRODUCTION_PATH`, PHP i Composer do skryptu serwerowego),
  * produkcja to serwer SSH (`DEPLOY_SSH`, `DEPLOY_PATH`, `DEPLOY_PHP`, `REMOTE_COMPOSER`, `GITHUB_TOKEN`). Opcjonalne
@@ -127,7 +129,7 @@ final readonly class ProjectConfig
         $file = "{$projectDirectory}/{$name}" . self::EXTENSION;
 
         if (! is_file($file)) {
-            throw MissingConfigException::project($name, "{$directory}/{$name}/{$name}" . self::EXTENSION . " ani {$directory}/{$name}" . self::EXTENSION, self::available($directory), $example);
+            throw MissingConfigException::project($name, "{$directory}/{$name}/{$name}" . self::EXTENSION . ", {$directory}/{$name}" . self::EXTENSION . " ani {$directory}/*/{$name}" . self::EXTENSION, self::available($directory), $example);
         }
 
         $values = EnvFile::read($file, $file);
@@ -158,7 +160,7 @@ final readonly class ProjectConfig
     }
 
     /**
-     * Projekty z konfiguracją w katalogu konfiguracji (`<projekt>/<projekt>.env` albo `<projekt>.env`), posortowane, bez powtórzeń.
+     * Projekty z konfiguracją w katalogu konfiguracji (`<projekt>.env` w nim albo w dowolnym podkatalogu), posortowane, bez powtórzeń.
      *
      * @return list<string>
      */
@@ -169,11 +171,8 @@ final readonly class ProjectConfig
             glob("{$directory}/*" . self::EXTENSION) ?: [],
         );
         $nested = array_map(
-            fn(string $projectDirectory): string => basename($projectDirectory),
-            array_filter(
-                glob("{$directory}/*", GLOB_ONLYDIR) ?: [],
-                fn(string $projectDirectory): bool => is_file("{$projectDirectory}/" . basename($projectDirectory) . self::EXTENSION),
-            ),
+            fn(string $file): string => basename($file, self::EXTENSION),
+            glob("{$directory}/*/*" . self::EXTENSION) ?: [],
         );
         $names = array_values(array_unique([...$flat, ...$nested]));
         sort($names);
@@ -231,11 +230,31 @@ final readonly class ProjectConfig
      * @param  string  $directory  Katalog konfiguracji projektów.
      * @param  string  $name  Poprawna nazwa projektu.
      */
+    /**
+     * Katalog z `<projekt>.env`: katalog projektu, układ płaski, a potem jedyny inny podkatalog z tym plikiem; bez
+     * trafienia — katalog konfiguracji (load() zgłasza brak pliku).
+     *
+     * @throws DeployConfigException Gdy `<projekt>.env` jest w kilku innych podkatalogach.
+     */
     private static function projectDirectory(string $directory, string $name): string
     {
         $nested = "{$directory}/{$name}";
 
-        return is_file("{$nested}/{$name}" . self::EXTENSION) ? $nested : $directory;
+        if (is_file("{$nested}/{$name}" . self::EXTENSION)) {
+            return $nested;
+        }
+
+        if (is_file("{$directory}/{$name}" . self::EXTENSION)) {
+            return $directory;
+        }
+
+        $hosts = array_map(dirname(...), glob("{$directory}/*/{$name}" . self::EXTENSION) ?: []);
+
+        if (count($hosts) > 1) {
+            throw new DeployConfigException("Projekt {$name} ma konfigurację w kilku katalogach: " . implode(', ', $hosts) . '.');
+        }
+
+        return $hosts[0] ?? $directory;
     }
 
     /**
