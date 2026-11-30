@@ -114,6 +114,12 @@ return [
         'valid_to' => 'Valid until',
         'name' => 'Range',
     ],
+    'resource_schedule_day' => [
+        'schedule_id' => 'Schedule block',
+        'day' => 'Day',
+        'slot_minutes' => 'Slot length (min)',
+        'name' => 'Day',
+    ],
     'resource_booking' => [
         'organization_id' => 'Unit',
         'resource_id' => 'Resource',

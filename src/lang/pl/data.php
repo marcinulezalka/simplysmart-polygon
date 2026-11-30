@@ -114,6 +114,12 @@ return [
         'valid_to' => 'Obowiązuje do',
         'name' => 'Przedział',
     ],
+    'resource_schedule_day' => [
+        'schedule_id' => 'Blok grafiku',
+        'day' => 'Dzień',
+        'slot_minutes' => 'Długość terminu (min)',
+        'name' => 'Dzień',
+    ],
     'resource_booking' => [
         'organization_id' => 'Jednostka',
         'resource_id' => 'Zasób',

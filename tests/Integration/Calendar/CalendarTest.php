@@ -22,6 +22,7 @@ use Simplysmart\Polygon\Calendar\BookSlot;
 use Simplysmart\Polygon\Calendar\RoomTaken;
 use Simplysmart\Polygon\Calendar\DayBookings;
 use Simplysmart\Polygon\Calendar\FreeSlots;
+use Simplysmart\Polygon\Calendar\QueueRetiming;
 use Simplysmart\Polygon\Calendar\SaveSchedule;
 use Simplysmart\Polygon\Calendar\ScheduleConflict;
 use Simplysmart\Polygon\Calendar\ScheduleInput;
@@ -39,6 +40,7 @@ use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Models\OrganizationResource;
 use Simplysmart\Polygon\Models\ResourceBooking;
 use Simplysmart\Polygon\Models\ResourceSchedule;
+use Simplysmart\Polygon\Models\ResourceScheduleDay;
 use Simplysmart\Polygon\Models\ZoneAccount;
 use Simplysmart\Polygon\Queries\Organizations\OrganizationUnits;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
@@ -216,6 +218,83 @@ class CalendarTest extends ZoneTestCase
         $this->assertSame([CalendarWeek::MONDAY . ' 08:20', '08:35', $this->room->id], [$instant->starts_at->format('Y-m-d H:i'), $instant->ends_at->format('H:i'), $instant->resource_id]);
         $this->assertSame(['08:00', '08:45'], $this->times(CalendarWeek::MONDAY), 'Od ręki zajmuje swój czas — sloty 08:15 i 08:30 nie są wolne.');
         $this->assertTrue($this->app->make(BookSlot::class)->bookInstant($this->clinic, $this->doctor, $this->room->id, CalendarWeek::at('18:00'), 15, self::KIND)->isInstant(), 'Także poza godzinami grafiku.');
+    }
+
+    public function test_time_left_after_the_last_full_slot_goes_to_the_first_overflow_booking(): void
+    {
+        $block = $this->save($this->input(startsAt: '08:00', endsAt: '10:00', slotMinutes: 25));
+        $book = $this->app->make(BookSlot::class);
+
+        $this->assertSame(['08:00', '08:25', '08:50', '09:15'], $this->times(CalendarWeek::MONDAY));
+        $this->assertSame([20, '09:40'], [$block->leftoverMinutes(CalendarWeek::at('00:00')), $block->overflowStartsAt(CalendarWeek::at('00:00'))->format('H:i')]);
+
+        $leftover = $book->bookOverflow($this->clinic, $this->doctor, CalendarWeek::at('10:00'), self::KIND, leftoverOnly: true);
+        $this->assertSame(['09:40', '10:05', '10:00'], [$leftover->starts_at->format('H:i'), $leftover->ends_at->format('H:i'), $leftover->overflowAfter()]);
+        $this->assertSame('10:05', $book->bookOverflow($this->clinic, $this->doctor, CalendarWeek::at('10:00'), self::KIND)->starts_at->format('H:i'), 'Kolejne nadliczbowe co slot po reszcie czasu.');
+
+        $this->expectException(SlotUnavailable::class);
+        $book->bookOverflow($this->clinic, $this->doctor, CalendarWeek::at('10:00'), self::KIND, leftoverOnly: true);
+    }
+
+    public function test_a_block_without_time_left_keeps_its_queue_at_the_block_end_and_has_no_leftover_place(): void
+    {
+        $block = $this->save($this->input());
+
+        $this->assertSame([0, '09:00'], [$block->leftoverMinutes(CalendarWeek::at('00:00')), $block->overflowStartsAt(CalendarWeek::at('00:00'))->format('H:i')]);
+
+        $this->expectException(SlotUnavailable::class);
+        $this->app->make(BookSlot::class)->bookOverflow($this->clinic, $this->doctor, CalendarWeek::at('09:00'), self::KIND, leftoverOnly: true);
+    }
+
+    public function test_a_shorter_slot_for_the_day_moves_the_queue_by_its_places_and_pulls_an_overflow_into_the_block(): void
+    {
+        $block = $this->save($this->input(slotMinutes: 20));
+        $first = $this->book('08:00');
+        $third = $this->book('08:40');
+        $overflow = $this->app->make(BookSlot::class)->bookOverflow($this->clinic, $this->doctor, CalendarWeek::at('09:00'), self::KIND);
+
+        $moved = $this->retime(15);
+
+        $this->assertSame(['08:00', '08:15'], [$first->refresh()->starts_at->format('H:i'), $first->ends_at->format('H:i')]);
+        $this->assertSame(['08:30', '08:45'], [$third->refresh()->starts_at->format('H:i'), $third->ends_at->format('H:i')], 'Miejsce 3 w kolejce — trzeci slot po 15 min.');
+        $this->assertSame(['08:45', false], [$overflow->refresh()->starts_at->format('H:i'), $overflow->isOverflow()], 'Nadliczbowa mieści się w czwartym slocie bloku.');
+        $this->assertCount(2, $moved, 'Pierwsza wizyta zmienia tylko koniec — nie liczy się jako przesunięta.');
+        $this->assertSame(['08:15'], $this->times(CalendarWeek::MONDAY));
+        $this->assertSame(15, ResourceScheduleDay::query()->sole()->slot_minutes);
+        $this->assertSame([15, 20], [ResourceSchedule::query()->sole()->slotMinutesOn(CalendarWeek::at('00:00')), $block->refresh()->slotMinutesOn(CalendarWeek::at('00:00', CalendarWeek::TUESDAY))], 'Zmiana tylko w tym dniu.');
+
+        $this->retime(20);
+        $this->assertSame(0, ResourceScheduleDay::query()->count(), 'Długość z grafiku — bez wpisu dnia.');
+    }
+
+    public function test_a_longer_slot_for_the_day_turns_places_beyond_the_block_into_overflow_and_keeps_chosen_bookings(): void
+    {
+        $this->save($this->input());
+        $bookings = array_map($this->book(...), ['08:00', '08:15', '08:30', '08:45']);
+
+        $this->retime(20, static fn(ResourceBooking $booking): bool => $booking->is($bookings[1]));
+
+        $this->assertSame(
+            [['08:00', '08:20', false], ['08:15', '08:30', false], ['08:40', '09:00', false], ['09:00', '09:20', true]],
+            array_map(static fn(ResourceBooking $booking): array => [$booking->refresh()->starts_at->format('H:i'), $booking->ends_at->format('H:i'), $booking->isOverflow()], $bookings),
+        );
+        $this->assertSame('09:00', $bookings[3]->overflowAfter());
+    }
+
+    public function test_the_queue_of_a_past_day_or_with_a_slot_longer_than_the_block_is_not_retimed(): void
+    {
+        $this->save($this->input());
+
+        try {
+            $this->retime(61);
+            $this->fail('Slot dłuższy niż blok powinien zostać odrzucony.');
+        } catch (ScheduleRejected $rejected) {
+            $this->assertSame([ScheduleConflict::InvalidRange], $rejected->conflicts);
+        }
+
+        CarbonImmutable::setTestNow(CalendarWeek::at('07:00', CalendarWeek::TUESDAY));
+        $this->expectException(SlotUnavailable::class);
+        $this->retime(10);
     }
 
     public function test_a_cancelled_overflow_frees_its_place_in_the_queue_and_the_room_check_follows_the_queue(): void
@@ -425,9 +504,21 @@ class CalendarTest extends ZoneTestCase
         }
     }
 
-    private function input(?ZoneAccount $performer = null, ?int $resourceId = null, int $weekday = 1, string $startsAt = '08:00', string $endsAt = '09:00', string $validFrom = CalendarWeek::MONDAY, ?string $validTo = null): ScheduleInput
+    private function input(?ZoneAccount $performer = null, ?int $resourceId = null, int $weekday = 1, string $startsAt = '08:00', string $endsAt = '09:00', string $validFrom = CalendarWeek::MONDAY, ?string $validTo = null, int $slotMinutes = 15): ScheduleInput
     {
-        return new ScheduleInput($this->clinic->id, $resourceId ?? $this->room->id, $performer ?? $this->doctor, $weekday, $startsAt, $endsAt, 15, CarbonImmutable::parse($validFrom), $validTo === null ? null : CarbonImmutable::parse($validTo));
+        return new ScheduleInput($this->clinic->id, $resourceId ?? $this->room->id, $performer ?? $this->doctor, $weekday, $startsAt, $endsAt, $slotMinutes, CarbonImmutable::parse($validFrom), $validTo === null ? null : CarbonImmutable::parse($validTo));
+    }
+
+    /**
+     * Przeliczenie kolejki lekarza w poniedziałek na $minutes minut.
+     *
+     * @param (\Closure(ResourceBooking): bool)|null $keeps
+     *
+     * @return list<ResourceBooking>
+     */
+    private function retime(int $minutes, ?\Closure $keeps = null): array
+    {
+        return $this->app->make(QueueRetiming::class)->retime($this->clinic, $this->doctor, CalendarWeek::at('00:00'), $minutes, $keeps ?? static fn(ResourceBooking $booking): bool => false);
     }
 
     private function save(ScheduleInput $input): ResourceSchedule

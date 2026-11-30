@@ -71,18 +71,21 @@ final readonly class BookSlot
     /**
      * Rezerwacja nadliczbowa: ponad wolne sloty, w kolejce po końcu bloku grafiku wykonawcy kończącego się o $endsAt
      * (FreeSlots::scheduleEndingAt()) — na jeden slot (`slot_minutes`) od pierwszego wolnego miejsca tej kolejki
-     * (FreeSlots::nextOverflow(): koniec bloku, potem co slot), więc każda ma własną godzinę. `json_attributes`
+     * (FreeSlots::nextOverflow(): koniec ostatniego pełnego slotu — ResourceSchedule::overflowStartsAt(), potem co slot), więc
+     * każda ma własną godzinę. `json_attributes`
      * odróżnia ją (ResourceBooking::OVERFLOW) i wiąże z blokiem (ResourceBooking::OVERFLOW_AFTER); slotów nie zajmuje
      * (FreeSlots), więc nie blokuje następnego bloku. Blokady jak przy book() — miejsce w kolejce liczone dopiero pod nimi,
      * więc równoległe zapisy nie dostaną tej samej godziny. Czy wykonawca przyjmuje nadliczbowo — decyduje paczka strefy
-     * przed wywołaniem.
+     * przed wywołaniem; z $leftoverOnly tylko pierwsze miejsce kolejki w reszcie czasu bloku
+     * (ResourceSchedule::startsInLeftover()), sprawdzane pod blokadami.
      *
-     * @throws SlotUnavailable Gdy żaden blok grafiku nie kończy się o $endsAt albo to blok dnia minionego (dzisiejszy —
-     *                         także po końcu bloku, jak wolne sloty FreeSlots).
+     * @throws SlotUnavailable Gdy żaden blok grafiku nie kończy się o $endsAt, to blok dnia minionego (dzisiejszy —
+     *                         także po końcu bloku, jak wolne sloty FreeSlots) albo z $leftoverOnly miejsce w reszcie
+     *                         czasu bloku jest zajęte lub bloku bez reszty.
      */
-    public function bookOverflow(Organization $unit, ZoneAccount $performer, CarbonImmutable $endsAt, string $kind, ?ZoneAccount $bookedBy = null): ResourceBooking
+    public function bookOverflow(Organization $unit, ZoneAccount $performer, CarbonImmutable $endsAt, string $kind, ?ZoneAccount $bookedBy = null, bool $leftoverOnly = false): ResourceBooking
     {
-        return $this->db->transaction(function () use ($unit, $performer, $endsAt, $kind, $bookedBy): ResourceBooking {
+        return $this->db->transaction(function () use ($unit, $performer, $endsAt, $kind, $bookedBy, $leftoverOnly): ResourceBooking {
             $schedule = $this->slots->scheduleEndingAt($unit, $performer, $endsAt);
 
             if ($schedule === null || $endsAt->lessThan(CarbonImmutable::today())) {
@@ -91,8 +94,14 @@ final readonly class BookSlot
 
             OrganizationResource::query()->whereKey($schedule->resource_id)->lockForUpdate()->first();
             $performer->newQuery()->whereKey($performer->id)->lockForUpdate()->first();
+            $startsAt = $this->slots->nextOverflow($schedule, $endsAt);
+
+            if ($leftoverOnly && ! $schedule->startsInLeftover($startsAt)) {
+                throw new SlotUnavailable();
+            }
+
             $booking = new ResourceBooking();
-            $booking->placeOverflow($schedule, $this->slots->nextOverflow($schedule, $endsAt));
+            $booking->placeOverflow($schedule, $startsAt);
             $booking->forceFill([
                 ColumnNames::STATUS => BookingStatus::Booked,
                 Organization::FOREIGN_KEY => $unit->id,

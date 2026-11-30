@@ -6,6 +6,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Długość slotu w jednym dniu i przeliczenie kolejki (`Calendar\QueueRetiming`, tabela `resource_schedule_days`,
+  `Models\ResourceScheduleDay`): wykonawca w jednostce dostaje na dany dzień inną długość slotu niż w grafiku, a jego
+  rezerwacje tego dnia — nowe godziny według miejsca w kolejce; co nie mieści się w bloku, staje się nadliczbowe.
+  Wolne terminy i kolejka nadliczbowych liczą się z długością dnia (`ResourceSchedule::slotMinutesOn()`;
+  docs/baza-danych.md → §18 „Długość slotu w dniu”). Wymaga migracji.
 - Baza testów integracyjnych paczek stref `Tests\Support\ZonePackageTestCase`: zakładanie kont strefy (także z rolami
   w organizacjach) i logowanie przez ekrany strefy (kod, nadanie albo podanie PIN-u, nowa instalacja z zalogowanym
   kontem) — paczka strefy nie kopiuje już tych kroków do każdego testu (docs/strefy.md → „Testy paczki strefy”).
@@ -32,6 +37,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Strona startowa na telefonie i tablecie (do 860 px) od razu pokazuje formularz zapisu, bez animacji błyskawicy
   i fiszek — jak przy ograniczonym ruchu i w trybach WCAG; zmiana szerokości okna przełącza widok bez przeładowania.
   W widoku bez animacji procent i kroki postępu od razu stoją na docelowej wartości, a podpowiedź o fiszkach znika.
+- Kolejka rezerwacji nadliczbowych bloku grafiku zaczyna się po ostatnim pełnym slocie, a nie na końcu bloku: gdy
+  długość bloku nie dzieli się przez długość slotu (8:00–10:00 po 25 min — sloty do 9:40), reszta czasu przypada
+  pierwszej nadliczbowej (9:40), kolejne co slot (`ResourceSchedule::overflowStartsAt()`, `leftoverMinutes()`,
+  `startsInLeftover()`). Bloki bez reszty — bez zmian. `BookSlot::bookOverflow(..., leftoverOnly: true)` zapisuje tylko
+  to pierwsze miejsce, sprawdzane pod blokadami (docs/baza-danych.md → „Rezerwacja nadliczbowa”).
+- Najkrótszy slot grafiku to 1 minuta (`ScheduleConflicts::MIN_SLOT_MINUTES`, wcześniej 5) — długość wizyty dowolna.
 
 ### Fixed
 

@@ -109,6 +109,8 @@ final readonly class FreeSlots
             return [];
         }
 
+        ResourceSchedule::preloadDays($schedules, $from, $to);
+
         $resourceIds = array_values(array_unique(array_map(static fn(ResourceSchedule $schedule): int => $schedule->resource_id, $schedules->all())));
         $gapResourceIds = array_values(array_unique(array_map(static fn(ResourceSchedule $schedule): int => $schedule->resource_id, $schedules->filter(static fn(ResourceSchedule $schedule): bool => $schedule->fills_gaps)->all())));
         $daysOff = $this->holidays->applicationDaysOff($from, $to);
@@ -217,7 +219,7 @@ final readonly class FreeSlots
 
     /**
      * Czy zasób bloku grafiku jest dostępny przez slot kolejnej rezerwacji nadliczbowej (nextOverflow() — co
-     * `slot_minutes` po końcu bloku, BookSlot::bookOverflow()). Null — dostępny; RoomTaken — pierwsza kolizja w oknie
+     * `slot_minutes` od końca ostatniego pełnego slotu bloku, BookSlot::bookOverflow()). Null — dostępny; RoomTaken — pierwsza kolizja w oknie
      * [kolejna nadliczbowa, + slot): inny grafik zasobu (bez wypełniających), okno najmu na wyłączność innej jednostki
      * albo rezerwacja zajmująca termin innego wykonawcy na zasobie. Koniec własnego najmu jednostki (kooperacji) po bloku
      * kolizją nie jest.
@@ -226,7 +228,7 @@ final readonly class FreeSlots
     {
         $day = $day->startOfDay();
         $start = $this->nextOverflow($schedule, $day);
-        $end = $start->addMinutes(max(1, (int) $schedule->slot_minutes));
+        $end = $start->addMinutes(max(1, (int) $schedule->slotMinutesOn($day)));
         $taken = [];
         $query = ResourceSchedule::query();
         $query->where(ColumnNames::IS_ACTIVE, true);
@@ -267,13 +269,14 @@ final readonly class FreeSlots
     }
 
     /**
-     * Początki i końce slotów grafiku w dniu (grafik bez slotów — brak).
+     * Początki i końce slotów grafiku w dniu — co długość slotu tego dnia (ResourceSchedule::slotMinutesOn()); grafik
+     * bez slotów — brak.
      *
      * @return list<array{0: CarbonImmutable, 1: CarbonImmutable}>
      */
     public function grid(ResourceSchedule $schedule, CarbonImmutable $day): array
     {
-        $minutes = $schedule->slot_minutes;
+        $minutes = $schedule->slotMinutesOn($day);
 
         if ($minutes === null || $minutes < 1) {
             return [];
@@ -287,6 +290,23 @@ final readonly class FreeSlots
         }
 
         return $grid;
+    }
+
+    /**
+     * Bloki grafiku ze slotami wykonawcy w jednostce w dniu $day (bez grafiku na żądanie — `fills_gaps`), od
+     * najwcześniejszego — kolejki, które przelicza Calendar\QueueRetiming.
+     *
+     * @return list<ResourceSchedule>
+     */
+    public function blocksOn(Organization $unit, ZoneAccount $performer, CarbonImmutable $day): array
+    {
+        $blocks = $this->schedules($unit, $performer, $day)
+            ->filter(static fn(ResourceSchedule $schedule): bool => ! $schedule->fills_gaps && $schedule->slot_minutes !== null && $schedule->slot_minutes > 0)
+            ->sortBy(ResourceSchedule::STARTS_AT)
+            ->values()
+            ->all();
+
+        return array_values($blocks);
     }
 
     /**

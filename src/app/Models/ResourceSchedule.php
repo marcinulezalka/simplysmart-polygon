@@ -55,6 +55,8 @@ final class ResourceSchedule extends DataModel
 
     public const string TABLE = 'resource_schedules';
 
+    public const string FOREIGN_KEY = 'schedule_id';
+
     /** Nazwa relacji morph wykonawcy (kolumny `performer_type`, `performer_id`). */
     public const string PERFORMER = 'performer';
 
@@ -85,6 +87,14 @@ final class ResourceSchedule extends DataModel
      * @var array<string, mixed>
      */
     protected $attributes = ['is_active' => true, self::WEEK_INTERVAL => 1, self::FILLS_GAPS => false];
+
+    /**
+     * Długości slotu w dniach wczytane z `resource_schedule_days` (slotMinutesOn(), preloadDays()): dzień „RRRR-MM-DD”
+     * => minuty albo null (dzień bez zmiany).
+     *
+     * @var array<string, int|null>
+     */
+    private array $dayMinutes = [];
 
     /**
      * @return BelongsTo<OrganizationResource, $this>
@@ -173,15 +183,127 @@ final class ResourceSchedule extends DataModel
     }
 
     /**
-     * Godzina kolejnej rezerwacji nadliczbowej bloku w dniu $day: co `slot_minutes` od końca bloku, pierwsze miejsce
-     * niezajęte przez rezerwacje nadliczbowe tego bloku spośród $bookings (zajmujące termin, ta sama jednostka, zasób,
-     * wykonawca i dzień) — miejsce odwołanej wraca do kolejki jak wolny slot.
+     * Długość slotu w dniu $day: z `resource_schedule_days`, gdy na ten dzień ją zmieniono (Calendar\QueueRetiming),
+     * inaczej `slot_minutes` grafiku. Grafik bez slotów — null. Odczyt zapamiętany na tym obiekcie (wiele dni naraz —
+     * preloadDays()).
+     */
+    public function slotMinutesOn(CarbonImmutable $day): ?int
+    {
+        if ($this->slot_minutes === null || $this->slot_minutes < 1 || ! $this->exists) {
+            return $this->slot_minutes;
+        }
+
+        $date = $day->toDateString();
+
+        if (! array_key_exists($date, $this->dayMinutes)) {
+            $minutes = ResourceScheduleDay::query()->where(self::FOREIGN_KEY, $this->id)->whereDate(ResourceScheduleDay::DAY, $date)->value(ResourceScheduleDay::SLOT_MINUTES);
+            $this->dayMinutes[$date] = is_numeric($minutes) ? (int) $minutes : null;
+        }
+
+        return $this->dayMinutes[$date] ?? $this->slot_minutes;
+    }
+
+    /**
+     * Czy długość slotu w dniu $day jest zmieniona względem grafiku (slotMinutesOn()).
+     */
+    public function changedOn(CarbonImmutable $day): bool
+    {
+        return $this->slotMinutesOn($day) !== $this->slot_minutes;
+    }
+
+    /**
+     * Wczytuje jednym zapytaniem długości slotu bloków $schedules w dniach od $from do $to (slotMinutesOn() bez zapytania
+     * na każdy blok i dzień).
+     *
+     * @param iterable<ResourceSchedule> $schedules
+     */
+    public static function preloadDays(iterable $schedules, CarbonImmutable $from, CarbonImmutable $to): void
+    {
+        $byId = [];
+
+        foreach ($schedules as $schedule) {
+            $byId[$schedule->id] = $schedule;
+        }
+
+        if ($byId === []) {
+            return;
+        }
+
+        $changed = [];
+
+        $query = ResourceScheduleDay::query();
+        $query->whereIn(self::FOREIGN_KEY, array_keys($byId));
+        $query->whereDate(ResourceScheduleDay::DAY, '>=', $from->toDateString());
+        $query->whereDate(ResourceScheduleDay::DAY, '<=', $to->toDateString());
+
+        foreach ($query->get() as $entry) {
+            $changed[$entry->schedule_id][$entry->day->toDateString()] = $entry->slot_minutes;
+        }
+
+        foreach ($byId as $id => $schedule) {
+            for ($date = $from->startOfDay(); $date->lessThanOrEqualTo($to); $date = $date->addDay()) {
+                $schedule->dayMinutes[$date->toDateString()] = $changed[$id][$date->toDateString()] ?? null;
+            }
+        }
+    }
+
+    /**
+     * Zapomina wczytane długości slotu (po zmianie dnia przez Calendar\QueueRetiming).
+     */
+    public function forgetDays(): void
+    {
+        $this->dayMinutes = [];
+    }
+
+    /**
+     * Minuty bloku po ostatnim pełnym slocie w dniu $day: długość bloku, która nie dzieli się przez długość slotu tego
+     * dnia (slotMinutesOn(); np. 8:00–10:00 po 25 minut — 20 minut po slocie 9:15–9:40). Bez reszty i w grafiku bez
+     * slotów — 0.
+     */
+    public function leftoverMinutes(CarbonImmutable $day): int
+    {
+        $slot = (int) $this->slotMinutesOn($day);
+
+        return $slot < 1 ? 0 : $this->minutes() % $slot;
+    }
+
+    /**
+     * Długość bloku w minutach.
+     */
+    public function minutes(): int
+    {
+        return max(0, self::minutesOf($this->ends_at) - self::minutesOf($this->starts_at));
+    }
+
+    /**
+     * Początek kolejki rezerwacji nadliczbowych bloku w dniu $day: koniec ostatniego pełnego slotu. Reszta czasu bloku
+     * (leftoverMinutes()) przypada pierwszej nadliczbowej; bez reszty — koniec bloku.
+     */
+    public function overflowStartsAt(CarbonImmutable $day): CarbonImmutable
+    {
+        return $day->startOfDay()->setTimeFromTimeString($this->ends_at)->subMinutes($this->leftoverMinutes($day));
+    }
+
+    /**
+     * Czy rezerwacja nadliczbowa o godzinie $at zaczyna się w reszcie czasu bloku (overflowStartsAt() przed końcem
+     * bloku) — pierwsze miejsce kolejki, mieszczące się jeszcze w czasie pracy wykonawcy.
+     */
+    public function startsInLeftover(CarbonImmutable $at): bool
+    {
+        return $this->leftoverMinutes($at) > 0 && $at->equalTo($this->overflowStartsAt($at));
+    }
+
+    /**
+     * Godzina kolejnej rezerwacji nadliczbowej bloku w dniu $day: co długość slotu dnia (slotMinutesOn()) od początku kolejki (overflowStartsAt()
+     * — koniec ostatniego pełnego slotu), pierwsze miejsce niezajęte przez rezerwacje nadliczbowe tego bloku spośród
+     * $bookings (zajmujące termin, ta sama jednostka, zasób, wykonawca i dzień) — miejsce odwołanej wraca do kolejki jak
+     * wolny slot.
      *
      * @param iterable<ResourceBooking> $bookings
      */
     public function nextOverflowAt(CarbonImmutable $day, iterable $bookings): CarbonImmutable
     {
-        $at = $day->startOfDay()->setTimeFromTimeString($this->ends_at);
+        $at = $this->overflowStartsAt($day);
         $taken = [];
 
         foreach ($bookings as $booking) {
@@ -191,7 +313,7 @@ final class ResourceSchedule extends DataModel
         }
 
         while (isset($taken[$at->format(DateFormat::TIME)])) {
-            $at = $at->addMinutes(max(1, (int) $this->slot_minutes));
+            $at = $at->addMinutes(max(1, (int) $this->slotMinutesOn($at)));
         }
 
         return $at;
@@ -208,6 +330,16 @@ final class ResourceSchedule extends DataModel
             && $booking->resource_id === $this->resource_id
             && $booking->sharesPerformer($this)
             && $this->holds($booking);
+    }
+
+    /**
+     * Minuty od północy godziny „HH:MM[:SS]”.
+     */
+    private static function minutesOf(string $time): int
+    {
+        [$hours, $minutes] = array_map(intval(...), array_pad(explode(':', $time), 2, '0'));
+
+        return $hours * 60 + $minutes;
     }
 
     /**

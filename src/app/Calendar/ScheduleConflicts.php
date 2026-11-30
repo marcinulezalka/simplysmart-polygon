@@ -34,8 +34,8 @@ use Simplysmart\Polygon\Queries\Organizations\OrganizationResources;
  */
 final readonly class ScheduleConflicts
 {
-    /** Najkrótszy slot w minutach. */
-    public const int MIN_SLOT_MINUTES = 5;
+    /** Najkrótszy slot w minutach — dowolna długość wizyty od minuty. */
+    public const int MIN_SLOT_MINUTES = 1;
 
     public function __construct(
         private OrganizationResources $resources,
@@ -53,7 +53,7 @@ final readonly class ScheduleConflicts
         $unit = Organization::query()->find($schedule->unitId);
         $length = $schedule->slotMinutes ?? 1;
 
-        if ($length < ($schedule->slotMinutes === null ? 1 : self::MIN_SLOT_MINUTES) || $schedule->minutes() < $length || ($schedule->validTo !== null && $schedule->validTo->lessThan($schedule->validFrom)) || $schedule->weekInterval < 1 || $schedule->weekInterval > WeekCycle::MAX_INTERVAL) {
+        if ($length < self::MIN_SLOT_MINUTES || $schedule->minutes() < $length || ($schedule->validTo !== null && $schedule->validTo->lessThan($schedule->validFrom)) || $schedule->weekInterval < 1 || $schedule->weekInterval > WeekCycle::MAX_INTERVAL) {
             $conflicts[] = ScheduleConflict::InvalidRange;
         }
 

@@ -373,6 +373,7 @@ przed zapisem grafiku.
 | Tabela | Model | Kolumny domenowe |
 | --- | --- | --- |
 | `resource_schedules` | `Models\ResourceSchedule` | `organization_id` (jednostka), `resource_id`, `performer_type`/`performer_id` (morph, opcjonalny), `weekday` (ISO 1–7), `starts_at`, `ends_at` (time), `slot_minutes` (null — bez slotów), `week_interval` (co ile tygodni od tygodnia `valid_from`, 1 — co tydzień), `fills_gaps` (wypełnia wolny czas zasobu, bez wyłączności), `valid_from`, `valid_to` (null — bez końca) |
+| `resource_schedule_days` | `Models\ResourceScheduleDay` | `schedule_id` (blok grafiku, usuwany z nim), `day`, `slot_minutes` — długość slotu bloku tylko w tym dniu (jeden wpis na blok i dzień) |
 | `resource_bookings` | `Models\ResourceBooking` | `organization_id`, `resource_id`, wykonawca (morph), `kind` (rodzaj z paczki strefy, np. `<strefa>.visit`), `starts_at`, `ends_at`, `status` (`Enums\BookingStatus`: booked, confirmed, completed, cancelled, no_show — stan dziedzinowy zamiast RecordStatus), `booked_by` i `confirmed_by` (morph konta), `confirmed_at` (czas potwierdzenia) |
 
 - **Grafik** (`Calendar\SaveSchedule`, `ScheduleInput`, `ScheduleConflicts`): w transakcji z blokadą wiersza zasobu
@@ -391,14 +392,26 @@ przed zapisem grafiku.
 - **Rezerwacja nadliczbowa** (`BookSlot::bookOverflow()`): ponad wolne sloty, na końcu bloku grafiku ze slotami
   kończącego się o podanej godzinie (`FreeSlots::scheduleEndingAt()` — dzień, ważność, cykl i najem jak przy wolnych
   terminach; blok nie może być z dnia minionego). Każda dostaje własną godzinę w kolejce bloku: pierwsze wolne miejsce
-  co `slot_minutes` od końca bloku (`FreeSlots::nextOverflow()` / `ResourceSchedule::nextOverflowAt()` — miejsce odwołanej
-  wraca do kolejki), na jeden slot (`ResourceBooking::placeOverflow()`); miejsce liczone pod blokadami, więc równoległe
-  zapisy nie dostaną tej samej godziny. `json_attributes.overflow` (`ResourceBooking::OVERFLOW`, `isOverflow()`) ją
+  co `slot_minutes` od końca ostatniego pełnego slotu (`ResourceSchedule::overflowStartsAt()`; `FreeSlots::nextOverflow()` /
+  `ResourceSchedule::nextOverflowAt()` — miejsce odwołanej wraca do kolejki), na jeden slot
+  (`ResourceBooking::placeOverflow()`); miejsce liczone pod blokadami, więc równoległe zapisy nie dostaną tej samej
+  godziny. Gdy długość bloku nie dzieli się przez `slot_minutes` (8:00–10:00 po 25 min — sloty do 9:40), reszta czasu
+  (`leftoverMinutes()`) przypada pierwszej nadliczbowej (9:40, `startsInLeftover()`), kolejne co slot (10:05…);
+  `bookOverflow(..., leftoverOnly: true)` zapisuje tylko to miejsce (sprawdzane pod blokadami). `json_attributes.overflow` (`ResourceBooking::OVERFLOW`, `isOverflow()`) ją
   odróżnia, a `json_attributes.overflow_after` (`OVERFLOW_AFTER` — koniec bloku „HH:MM”) wiąże z blokiem
   (`ResourceSchedule::holds()`, także przy usuwaniu grafiku z przyszłymi rezerwacjami). Slotów nie zajmuje (`FreeSlots` ją
   pomija), więc nie blokuje następnego bloku. Rezerwacje sprzed kolejki (bez `overflow_after`, wszystkie o końcu bloku)
   dostają kolejne godziny jednorazowo: `php artisan polygon:calendar:overflow-repair` (`Calendar\OverflowQueueRepair`, od
   dziś; ponownie niczego nie zmienia). Czy wykonawca przyjmuje nadliczbowo — decyduje paczka strefy. Blokady jak przy `book()`.
+  **Długość slotu w dniu** (`Calendar\QueueRetiming`, `resource_schedule_days`): przeliczenie kolejki wykonawcy
+  w jednostce w jednym dniu (nie minionym) — każdy jego blok ze slotami (`FreeSlots::blocksOn()`) dostaje inną długość
+  slotu tylko w tym dniu (`ResourceSchedule::slotMinutesOn()`, wiele bloków i dni jednym zapytaniem — `preloadDays()`;
+  wartość równa grafikowi usuwa wpis), a jego rezerwacje — nowe godziny według miejsca w kolejce (numer slotu po
+  dotychczasowej długości): miejsce n → początek bloku + n × nowa długość. Miejsca poza pełnymi slotami stają się
+  nadliczbowe, nadliczbowe mieszczące się w bloku — zwykłymi (`ResourceBooking::placeInSlot()`); rezerwacje od ręki
+  i wskazane przez paczkę strefy (np. rozpoczęta wizyta) zostają na swojej godzinie. Wolne terminy, kolejka nadliczbowych
+  i dostępność zasobu po bloku liczą się z długością dnia. Odrzuca slot krótszy niż `ScheduleConflicts::MIN_SLOT_MINUTES`
+  albo dłuższy niż blok (`ScheduleRejected`).
   **Dostępność zasobu po bloku** (`FreeSlots::roomTakenAfter()`): pierwsza kolizja w oknie slotu kolejnej rezerwacji
   nadliczbowej (`nextOverflow()`)
   (`Calendar\RoomTaken` — od kiedy, powód `Enums\RoomTakenBy`, wykonawca i jednostka): inny grafik zasobu (bez

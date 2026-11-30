@@ -29,8 +29,8 @@ use Simplysmart\Polygon\Models\Relations\BelongsToOrganization;
  * (`performer`) oraz kontem, które zapisało (`booked_by`) i potwierdziło (`confirmed_by`). Dane osoby i inne dane
  * dziedzinowe trzyma paczka strefy w swojej tabeli. `name` to termin, bez danych osobowych. Rezerwacja nadliczbowa
  * (isOverflow()) ma własną godzinę w kolejce po końcu bloku grafiku (ResourceSchedule::nextOverflowAt()) i nie zajmuje
- * slotów. Zapisywana tylko przez Calendar\BookSlot
- * i Calendar\BookingStatusChange.
+ * slotów. Zapisywana tylko przez Calendar\BookSlot, Calendar\BookingStatusChange
+ * i Calendar\QueueRetiming (nowe godziny kolejki po zmianie długości slotu w dniu).
  *
  * @property int $organization_id
  * @property int $resource_id
@@ -73,7 +73,8 @@ final class ResourceBooking extends DataModel
 
     /**
      * Klucz `json_attributes` rezerwacji nadliczbowej (Calendar\BookSlot::bookOverflow()): dopisanej ponad sloty do kolejki
-     * po końcu bloku grafiku — co `slot_minutes` od końca bloku, w pierwszym wolnym miejscu tej kolejki. Nie zajmuje
+     * po końcu bloku grafiku — co `slot_minutes` od końca ostatniego pełnego slotu bloku
+     * (ResourceSchedule::overflowStartsAt()), w pierwszym wolnym miejscu tej kolejki. Nie zajmuje
      * slotów (Calendar\FreeSlots ją pomija), więc nie blokuje następnego bloku.
      */
     public const string OVERFLOW = 'overflow';
@@ -154,8 +155,26 @@ final class ResourceBooking extends DataModel
         return $this->forceFill([
             ColumnNames::NAME => $startsAt->format(DateFormat::DATE_TIME),
             self::STARTS_AT => $startsAt,
-            self::ENDS_AT => $startsAt->addMinutes((int) $schedule->slot_minutes),
+            self::ENDS_AT => $startsAt->addMinutes((int) $schedule->slotMinutesOn($startsAt)),
             ColumnNames::JSON_ATTRIBUTES => [...(is_array($attributes) ? $attributes : []), self::OVERFLOW => true, self::OVERFLOW_AFTER => $schedule->to()],
+        ]);
+    }
+
+    /**
+     * Ustawia rezerwację w slocie bloku od $startsAt na $minutes minut (Calendar\QueueRetiming): zwykły termin, bez
+     * znaczników nadliczbowej (OVERFLOW, OVERFLOW_AFTER). Nie zapisuje.
+     */
+    public function placeInSlot(CarbonImmutable $startsAt, int $minutes): static
+    {
+        $attributes = $this->getAttribute(ColumnNames::JSON_ATTRIBUTES);
+        $attributes = is_array($attributes) ? $attributes : [];
+        unset($attributes[self::OVERFLOW], $attributes[self::OVERFLOW_AFTER]);
+
+        return $this->forceFill([
+            ColumnNames::NAME => $startsAt->format(DateFormat::DATE_TIME),
+            self::STARTS_AT => $startsAt,
+            self::ENDS_AT => $startsAt->addMinutes($minutes),
+            ColumnNames::JSON_ATTRIBUTES => $attributes === [] ? null : $attributes,
         ]);
     }
 
