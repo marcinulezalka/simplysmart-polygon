@@ -274,3 +274,17 @@ Bez JS zostaje zwykłe pole. Podgląd: Preview → „Klawiatura numeryczna PIN-
   (ustawia `$name`, `$description`, `zoneName()`); akcja `Auth\CreateZoneAccount`.
 - `polygon:auth:prune` (co godzinę) — usuwa wygasłe kody logowania i nieaktywne zaufane urządzenia stref.
 - Role i uprawnienia strefy z plików instalacji ([instalacja.md](instalacja.md)).
+
+## Testy paczki strefy
+
+Testy integracyjne paczki strefy (`tests/Integration` paczki, uruchamiane z projektu — `php artisan test
+vendor/simplysmart/<paczka>/tests/Integration`) rozszerzają `Simplysmart\Polygon\Tests\Support\ZonePackageTestCase`
+(autoload testów polygonu w projekcie), zamiast kopiować logowanie i zakładanie kont do każdego pliku:
+
+- `zoneAccount($email, $name)` — konto przez komendę `<strefa>:account:create`, `zoneStaff($email, $name, [id
+  organizacji => role])` — z członkostwem i rolami w organizacjach;
+- `signInCode($account)` — e-mail i kod z poczty (`Mail::fake()`), `signInAs($account)` — potem nadanie PIN-u `PIN`,
+  `signInWithPin($account)` — podanie istniejącego PIN-u, `signInFresh()` — `polygon:install`, nowe konto i logowanie.
+
+Strefa wynika z przestrzeni nazw testu (`<Vendor>\<Strefa>\Tests\…` — prefiks strefy w paczce); inną wskazuje
+nadpisane `zoneName()`.

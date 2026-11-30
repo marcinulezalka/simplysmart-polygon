@@ -4,6 +4,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Baza testów integracyjnych paczek stref `Tests\Support\ZonePackageTestCase`: zakładanie kont strefy (także z rolami
+  w organizacjach) i logowanie przez ekrany strefy (kod, nadanie albo podanie PIN-u, nowa instalacja z zalogowanym
+  kontem) — paczka strefy nie kopiuje już tych kroków do każdego testu (docs/strefy.md → „Testy paczki strefy”).
+
 ### Changed
 
 - Okno „Dostępność” strony startowej ma wyraźniejszą, pełną ikonę postaci (`famicons:accessibility`, lokalny zestaw
