@@ -175,18 +175,12 @@ final readonly class QueueRetiming
      */
     private function pinDay(ResourceSchedule $block, CarbonImmutable $day, int $minutes): void
     {
-        $entry = new ResourceScheduleDay();
-        $entry->forceFill([
-            ColumnNames::NAME => $day->format(DateFormat::DATE),
-            ResourceSchedule::FOREIGN_KEY => $block->id,
-            ResourceScheduleDay::DAY => $day,
-            ResourceScheduleDay::SLOT_MINUTES => $minutes,
-        ])->save();
-        $block->forgetDays();
+        $this->writeDay($block, $day, $minutes);
     }
 
     /**
-     * Usuwa wpisy `resource_schedule_days` bloku z długością równą tej z grafiku (po zmianie grafiku — retimeFuture()).
+     * Usuwa na stałe wpisy `resource_schedule_days` bloku z długością równą tej z grafiku (po zmianie grafiku —
+     * retimeFuture()); wpisy dni to pochodna grafiku, więc bez miękkiego usuwania (historia zostaje w tabeli historii).
      */
     public function forgetMatchingDays(ResourceSchedule $block): void
     {
@@ -194,7 +188,7 @@ final readonly class QueueRetiming
             ->where(ResourceSchedule::FOREIGN_KEY, $block->id)
             ->where(ResourceScheduleDay::SLOT_MINUTES, (int) $block->slot_minutes)
             ->get()
-            ->each(static fn(ResourceScheduleDay $day): ?bool => $day->delete());
+            ->each(static fn(ResourceScheduleDay $day): ?bool => $day->forceDelete());
         $block->forgetDays();
     }
 
@@ -293,23 +287,46 @@ final readonly class QueueRetiming
      */
     private function saveDay(ResourceSchedule $block, CarbonImmutable $day, int $minutes): void
     {
-        $query = ResourceScheduleDay::query();
-        $query->where(ResourceSchedule::FOREIGN_KEY, $block->id);
-        $query->whereDate(ResourceScheduleDay::DAY, $day->toDateString());
-        $entry = $query->first();
-
         if ($minutes === $block->slot_minutes) {
-            $entry?->delete();
-        } else {
-            $entry ??= new ResourceScheduleDay();
-            $entry->forceFill([
-                ColumnNames::NAME => $day->format(DateFormat::DATE),
-                ResourceSchedule::FOREIGN_KEY => $block->id,
-                ResourceScheduleDay::DAY => $day,
-                ResourceScheduleDay::SLOT_MINUTES => $minutes,
-            ])->save();
+            $this->dayEntry($block, $day)?->forceDelete();
+            $block->forgetDays();
+
+            return;
         }
 
+        $this->writeDay($block, $day, $minutes);
+    }
+
+    /**
+     * Wpis `resource_schedule_days` bloku w dniu — także usunięty miękko (DataModel ma SoftDeletes, a unikalny klucz
+     * bloku i dnia obejmuje i takie wiersze), albo null.
+     */
+    private function dayEntry(ResourceSchedule $block, CarbonImmutable $day): ?ResourceScheduleDay
+    {
+        $query = ResourceScheduleDay::withTrashed();
+        $query->where(ResourceSchedule::FOREIGN_KEY, $block->id);
+        $query->whereDate(ResourceScheduleDay::DAY, $day->toDateString());
+
+        return $query->first();
+    }
+
+    /**
+     * Zapisuje długość $minutes bloku w dniu $day: istniejący wpis (usunięty miękko — przywrócony) albo nowy.
+     */
+    private function writeDay(ResourceSchedule $block, CarbonImmutable $day, int $minutes): void
+    {
+        $entry = $this->dayEntry($block, $day) ?? new ResourceScheduleDay();
+
+        if ($entry->trashed()) {
+            $entry->restore();
+        }
+
+        $entry->forceFill([
+            ColumnNames::NAME => $day->format(DateFormat::DATE),
+            ResourceSchedule::FOREIGN_KEY => $block->id,
+            ResourceScheduleDay::DAY => $day,
+            ResourceScheduleDay::SLOT_MINUTES => $minutes,
+        ])->save();
         $block->forgetDays();
     }
 

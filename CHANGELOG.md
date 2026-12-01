@@ -49,6 +49,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- Ponowne przeliczenie kolejki tego samego dnia (`Calendar\QueueRetiming`) nie kończy się błędem bazy: wpis
+  `resource_schedule_days` usunięty wcześniej (miękko — `DataModel` ma `SoftDeletes`) blokował unikalny klucz bloku
+  i dnia. Wpisy dni są teraz usuwane na stałe, a wpis usunięty miękko — przywracany.
 - Tytuł strony startowej nie pokazuje już chwilami „-1%” na początku napełniania błyskawicy.
 - Bez JavaScriptu na wąskim ekranie błyskawica nie kurczy się do kilkudziesięciu pikseli obok fiszek — fiszki stoją
   pod nią w wierszach.
