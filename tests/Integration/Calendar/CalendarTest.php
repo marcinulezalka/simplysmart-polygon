@@ -321,6 +321,18 @@ class CalendarTest extends ZoneTestCase
         $this->assertSame([15, 20, 20], [$block->slotMinutesOn(CalendarWeek::at('00:00')), $block->slotMinutesOn(CalendarWeek::at('00:00', $nextMonday)), $block->slotMinutesOn(CalendarWeek::at('00:00', '2026-11-23'))]);
     }
 
+    public function test_blocks_from_a_day_cover_every_weekday_of_the_performer_still_valid(): void
+    {
+        $monday = $this->save($this->input());
+        $wednesday = $this->save($this->input(weekday: 3, startsAt: '10:00', endsAt: '11:00'));
+        $this->save($this->input(weekday: 2, validTo: '2026-11-10'));
+        $this->save(new ScheduleInput($this->clinic->id, $this->room->id, $this->doctor, 4, '08:00', '09:00', 15, CarbonImmutable::parse(CalendarWeek::MONDAY), fillsGaps: true));
+
+        $blocks = $this->app->make(FreeSlots::class)->blocksFrom($this->clinic, $this->doctor, CalendarWeek::at('00:00', '2026-11-11'));
+
+        $this->assertSame([$monday->id, $wednesday->id], array_map(static fn(ResourceSchedule $block): int => $block->id, $blocks), 'Bez wtorku zakończonego 10.11 i grafiku na żądanie.');
+    }
+
     public function test_the_queue_of_a_past_day_or_with_a_slot_longer_than_the_block_is_not_retimed(): void
     {
         $this->save($this->input());

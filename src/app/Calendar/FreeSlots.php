@@ -294,7 +294,7 @@ final readonly class FreeSlots
 
     /**
      * Bloki grafiku ze slotami wykonawcy w jednostce w dniu $day (bez grafiku na żądanie — `fills_gaps`), od
-     * najwcześniejszego — kolejki, które przelicza Calendar\QueueRetiming.
+     * najwcześniejszego, z wykonawcą — kolejki, które przelicza Calendar\QueueRetiming.
      *
      * @return list<ResourceSchedule>
      */
@@ -302,11 +302,66 @@ final readonly class FreeSlots
     {
         $blocks = $this->schedules($unit, $performer, $day)
             ->filter(static fn(ResourceSchedule $schedule): bool => ! $schedule->fills_gaps && $schedule->slot_minutes !== null && $schedule->slot_minutes > 0)
+            ->load(ResourceSchedule::PERFORMER)
             ->sortBy(ResourceSchedule::STARTS_AT)
             ->values()
             ->all();
 
         return array_values($blocks);
+    }
+
+    /**
+     * Bloki grafiku ze slotami wykonawcy w jednostce obowiązujące w dniu $day albo później — w każdym dniu tygodnia
+     * (bez grafiku na żądanie — `fills_gaps`), po dniu tygodnia i godzinie, z wykonawcą: kolejki, które od $day na stałe przelicza
+     * Calendar\QueueRetiming::retimeFuture(). Blok na wynajętym zasobie — gdy umowa jednostki obejmuje go w jego
+     * pierwszym dniu od $day.
+     *
+     * @return list<ResourceSchedule>
+     */
+    public function blocksFrom(Organization $unit, ZoneAccount $performer, CarbonImmutable $day): array
+    {
+        $day = $day->startOfDay();
+        $query = ResourceSchedule::query();
+        $query->where(Organization::FOREIGN_KEY, $unit->id);
+        $query->where(ResourceSchedule::PERFORMER_TYPE, $performer->getMorphClass());
+        $query->where(ResourceSchedule::PERFORMER_ID, $performer->id);
+        $query->where(ColumnNames::IS_ACTIVE, true);
+        $query->where(ResourceSchedule::FILLS_GAPS, false);
+        $query->where(ResourceSchedule::SLOT_MINUTES, '>', 0);
+        $query->where(static function (Builder $valid) use ($day): void {
+            $valid->whereNull(ResourceSchedule::VALID_TO)->orWhereDate(ResourceSchedule::VALID_TO, '>=', $day->toDateString());
+        });
+
+        $allows = [];
+        $blocks = $query->get()
+            ->filter(function (ResourceSchedule $schedule) use ($unit, $day, &$allows): bool {
+                $first = self::firstDayFrom($schedule, $day);
+
+                return $first !== null && $this->leaseAllows($unit, $schedule, $first, $allows);
+            })
+            ->load(ResourceSchedule::PERFORMER)
+            ->sortBy([[ResourceSchedule::WEEKDAY, 'asc'], [ResourceSchedule::STARTS_AT, 'asc']])
+            ->values()
+            ->all();
+
+        return array_values($blocks);
+    }
+
+    /**
+     * Pierwszy dzień bloku od $day (w jednym cyklu tygodni bloku) albo null, gdy blok w nim nie wypada.
+     */
+    private static function firstDayFrom(ResourceSchedule $schedule, CarbonImmutable $day): ?CarbonImmutable
+    {
+        $from = $day->max($schedule->valid_from->startOfDay());
+        $until = $from->addWeeks(max(1, (int) $schedule->week_interval));
+
+        for ($candidate = $from; $candidate->lessThan($until); $candidate = $candidate->addDay()) {
+            if ($schedule->appliesOn($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /**

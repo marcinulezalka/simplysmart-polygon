@@ -6,6 +6,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- `FreeSlots::blocksFrom()`: bloki grafiku ze slotami wykonawcy w jednostce obowiązujące od danego dnia, we wszystkich
+  dniach tygodnia — do stałej zmiany długości slotu od wybranego dnia.
 - Długość slotu w jednym dniu i przeliczenie kolejki (`Calendar\QueueRetiming`, tabela `resource_schedule_days`,
   `Models\ResourceScheduleDay`): wykonawca w jednostce dostaje na dany dzień inną długość slotu niż w grafiku, a jego
   rezerwacje tego dnia — nowe godziny według miejsca w kolejce; co nie mieści się w bloku, staje się nadliczbowe.
@@ -49,6 +51,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- `FreeSlots::blocksOn()` ładuje wykonawcę bloków — przeliczenie kolejki dnia z dwoma blokami wykonawcy nie kończy się
+  błędem leniwego ładowania.
 - Ponowne przeliczenie kolejki tego samego dnia (`Calendar\QueueRetiming`) nie kończy się błędem bazy: wpis
   `resource_schedule_days` usunięty wcześniej (miękko — `DataModel` ma `SoftDeletes`) blokował unikalny klucz bloku
   i dnia. Wpisy dni są teraz usuwane na stałe, a wpis usunięty miękko — przywracany.
