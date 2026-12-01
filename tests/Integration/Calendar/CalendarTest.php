@@ -305,6 +305,22 @@ class CalendarTest extends ZoneTestCase
         $retiming->retimeBlock($block, CalendarWeek::at('00:00', CalendarWeek::TUESDAY), 10, static fn(ResourceBooking $booking): bool => false);
     }
 
+    public function test_a_permanent_slot_change_from_a_later_day_keeps_the_earlier_days_at_the_old_length(): void
+    {
+        $block = $this->save($this->input());
+        $nextMonday = '2026-11-16';
+        $today = $this->book('08:15');
+        $next = $this->app->make(BookSlot::class)->book($this->clinic, $this->doctor, CalendarWeek::at('08:30', $nextMonday), self::KIND);
+        $retiming = $this->app->make(QueueRetiming::class);
+
+        $retiming->retimeFuture($block, 20, static fn(ResourceBooking $booking): bool => false, CalendarWeek::at('00:00', $nextMonday));
+        $block = $this->app->make(SaveSchedule::class)->save(new ScheduleInput($this->clinic->id, $this->room->id, $this->doctor, 1, '08:00', '09:00', 20, CarbonImmutable::parse(CalendarWeek::MONDAY)), $block);
+        $retiming->forgetMatchingDays($block);
+
+        $this->assertSame(['08:15', '08:40'], [$today->refresh()->starts_at->format('H:i'), $next->refresh()->starts_at->format('H:i')]);
+        $this->assertSame([15, 20, 20], [$block->slotMinutesOn(CalendarWeek::at('00:00')), $block->slotMinutesOn(CalendarWeek::at('00:00', $nextMonday)), $block->slotMinutesOn(CalendarWeek::at('00:00', '2026-11-23'))]);
+    }
+
     public function test_the_queue_of_a_past_day_or_with_a_slot_longer_than_the_block_is_not_retimed(): void
     {
         $this->save($this->input());

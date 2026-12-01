@@ -413,7 +413,8 @@ przed zapisem grafiku.
   i dostępność zasobu po bloku liczą się z długością dnia. Odrzuca slot krótszy niż `ScheduleConflicts::MIN_SLOT_MINUTES`
   albo dłuższy niż blok (`ScheduleRejected`). `retimeBlock()` — jeden blok w dniu; `retimeFuture()` — stała zmiana
   długości w grafiku: przed zapisem grafiku przelicza kolejki bloku we wszystkich przyszłych dniach z rezerwacjami (dni
-  z własną długością bez zmian), a `forgetMatchingDays()` po zapisie usuwa zbędne wpisy dni.
+  z własną długością bez zmian; z `$from` — od tego dnia, a dni od dziś do dnia przed nim dostają wpis z dotychczasową
+  długością), a `forgetMatchingDays()` po zapisie usuwa zbędne wpisy dni.
   **Dostępność zasobu po bloku** (`FreeSlots::roomTakenAfter()`): pierwsza kolizja w oknie slotu kolejnej rezerwacji
   nadliczbowej (`nextOverflow()`)
   (`Calendar\RoomTaken` — od kiedy, powód `Enums\RoomTakenBy`, wykonawca i jednostka): inny grafik zasobu (bez

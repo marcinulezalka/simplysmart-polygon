@@ -12,7 +12,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   Wolne terminy i kolejka nadliczbowych liczą się z długością dnia (`ResourceSchedule::slotMinutesOn()`;
   docs/baza-danych.md → §18 „Długość slotu w dniu”). Wymaga migracji.
 - `QueueRetiming::retimeBlock()` (kolejka jednego bloku w dniu) i `retimeFuture()` z `forgetMatchingDays()` (stała zmiana
-  długości slotu w grafiku z przeliczeniem kolejek wszystkich przyszłych dni, przed zapisem grafiku).
+  długości slotu w grafiku z przeliczeniem kolejek wszystkich przyszłych dni, przed zapisem grafiku); `retimeFuture()`
+  od wybranego dnia (`$from`) zachowuje dotychczasową długość w dniach wcześniejszych.
 - Baza testów integracyjnych paczek stref `Tests\Support\ZonePackageTestCase`: zakładanie kont strefy (także z rolami
   w organizacjach) i logowanie przez ekrany strefy (kod, nadanie albo podanie PIN-u, nowa instalacja z zalogowanym
   kontem) — paczka strefy nie kopiuje już tych kroków do każdego testu (docs/strefy.md → „Testy paczki strefy”).

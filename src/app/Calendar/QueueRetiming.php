@@ -115,10 +115,12 @@ final readonly class QueueRetiming
     }
 
     /**
-     * Przeliczenie kolejek bloku grafiku na nową stałą długość slotu $minutes we wszystkich przyszłych dniach z
-     * rezerwacjami (od dziś) — przed zapisem nowej długości w grafiku (Calendar\SaveSchedule), bo miejsca w kolejce liczą
-     * się z dotychczasowej. Dni z własną długością (slotMinutesOn() inna niż grafik) zostają bez zmian. Każdy przeliczony
-     * dzień dostaje wpis `resource_schedule_days` z $minutes — po zapisie grafiku zbędny (forgetMatchingDays()).
+     * Przeliczenie kolejek bloku grafiku na nową stałą długość slotu $minutes od dnia $from (null — od dziś) we
+     * wszystkich kolejnych dniach z rezerwacjami — przed zapisem nowej długości w grafiku (Calendar\SaveSchedule), bo
+     * miejsca w kolejce liczą się z dotychczasowej. Dzień $from przeliczany zawsze, kolejne dni z własną długością
+     * (slotMinutesOn() inna niż grafik) zostają bez zmian. Dni bloku od dziś do dnia przed $from zachowują dotychczasową
+     * długość (wpis `resource_schedule_days`). Każdy przeliczony dzień dostaje wpis z $minutes — po zapisie grafiku
+     * zbędny (forgetMatchingDays()).
      *
      * @param Closure(ResourceBooking): bool $keeps
      *
@@ -126,38 +128,61 @@ final readonly class QueueRetiming
      *
      * @throws ScheduleRejected Gdy $minutes jest krótsze niż ScheduleConflicts::MIN_SLOT_MINUTES albo dłuższe niż blok.
      */
-    public function retimeFuture(ResourceSchedule $block, int $minutes, Closure $keeps): array
+    public function retimeFuture(ResourceSchedule $block, int $minutes, Closure $keeps, ?CarbonImmutable $from = null): array
     {
-        if ($block->fills_gaps || (int) $block->slot_minutes < 1 || $block->performer_type === null || $block->performer_id === null || $minutes === $block->slot_minutes) {
+        if ($block->fills_gaps || (int) $block->slot_minutes < 1 || $block->performer_type === null || $block->performer_id === null) {
             return [];
         }
 
         self::assertFits($block, $minutes);
+        $today = CarbonImmutable::today();
+        $from = $from === null ? $today : $from->startOfDay()->max($today);
 
-        return $this->db->transaction(function () use ($block, $minutes, $keeps): array {
+        return $this->db->transaction(function () use ($block, $minutes, $keeps, $today, $from): array {
             $this->lock($block);
-            $today = CarbonImmutable::today();
-            $bookings = $this->bookings($block->organization_id, (string) $block->performer_type, (int) $block->performer_id, [$block->resource_id], $today, null);
-            $days = [];
+            $previous = (int) $block->slot_minutes;
+
+            for ($day = $today; $day->lessThan($from); $day = $day->addDay()) {
+                if ($block->appliesOn($day) && ! $block->changedOn($day) && $previous !== $minutes) {
+                    $this->pinDay($block, $day, $previous);
+                }
+            }
+
+            $bookings = $this->bookings($block->organization_id, (string) $block->performer_type, (int) $block->performer_id, [$block->resource_id], $from, null);
+            $days = $block->appliesOn($from) ? [$from->toDateString() => $from] : [];
 
             foreach ($bookings as $booking) {
                 $day = $booking->starts_at->startOfDay();
 
-                if ($block->appliesOn($day) && $block->holds($booking)) {
-                    $days[$day->toDateString()] = $day;
+                if ($block->appliesOn($day) && $block->holds($booking) && ! $block->changedOn($day)) {
+                    $days[$day->toDateString()] ??= $day;
                 }
             }
 
             $moved = [];
 
             foreach ($days as $day) {
-                if (! $block->changedOn($day)) {
-                    $moved = [...$moved, ...$this->retimeOn($block, $day, $minutes, $keeps, $bookings)];
-                }
+                $moved = [...$moved, ...$this->retimeOn($block, $day, $minutes, $keeps, $bookings)];
             }
 
             return $moved;
         });
+    }
+
+    /**
+     * Wpis `resource_schedule_days` z długością $minutes w dniu $day — także równą grafikowi (dzień zachowuje ją po zmianie
+     * grafiku, retimeFuture()).
+     */
+    private function pinDay(ResourceSchedule $block, CarbonImmutable $day, int $minutes): void
+    {
+        $entry = new ResourceScheduleDay();
+        $entry->forceFill([
+            ColumnNames::NAME => $day->format(DateFormat::DATE),
+            ResourceSchedule::FOREIGN_KEY => $block->id,
+            ResourceScheduleDay::DAY => $day,
+            ResourceScheduleDay::SLOT_MINUTES => $minutes,
+        ])->save();
+        $block->forgetDays();
     }
 
     /**
