@@ -389,6 +389,7 @@ return [
             'exchange-rates' => 'Kursy walut',
             'holidays' => 'Święta',
             'tax-rates' => 'Stawki VAT',
+            'measure-units' => 'Jednostki miar',
         ],
         'search' => 'Szukaj po nazwie albo kodzie',
         'search_action' => 'Szukaj',
@@ -448,6 +449,8 @@ return [
         'tax_ended' => 'Zakończono stawkę VAT.',
         'tax_rejected' => 'Nie można zapisać tej stawki — sprawdź rodzaj, procent i daty.',
         'tax_empty' => 'Kraj nie ma stawek VAT.',
+        'units_lead' => 'Symbol trafia na dokumenty, kod UN/ECE do dokumentów elektronicznych (np. e-faktur).',
+        'units_empty' => 'Kraj nie ma jednostek miar.',
     ],
     'groups' => [
         'overview' => 'Przegląd',

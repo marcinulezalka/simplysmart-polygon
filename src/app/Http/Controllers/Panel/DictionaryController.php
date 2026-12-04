@@ -28,12 +28,13 @@ use Simplysmart\Polygon\Queries\Dictionaries\DefaultEntries;
 use Simplysmart\Polygon\Queries\Dictionaries\DictionaryList;
 use Simplysmart\Polygon\Queries\Dictionaries\ExchangeRatesOn;
 use Simplysmart\Polygon\Queries\Dictionaries\HolidaysIn;
+use Simplysmart\Polygon\Queries\Dictionaries\MeasureUnits;
 use Simplysmart\Polygon\Zones\PolygonPermission;
 
 /**
  * Sekcja „Słowniki” panelu (`dictionaries.view`), zakładka z adresu (Panel\DictionaryTab, nieznana — 404): kraje, języki
  * i waluty z wyszukiwaniem (`q`, nazwa albo kod) i stanem wpisów; kursy walut z filtrem waluty, stronicowane; święta kraju
- * w roku; stawki VAT kraju. Kraj świąt i stawek z `country` (aktywny), domyślnie kraj aplikacji. Zmiany —
+ * w roku; stawki VAT kraju; jednostki miar kraju (symbol, nazwa, rodzaj, kod UN/ECE, stan). Kraj świąt, stawek i jednostek z `country` (aktywny), domyślnie kraj aplikacji. Zmiany —
  * DictionaryActionController (`dictionaries.manage`).
  */
 final readonly class DictionaryController
@@ -49,7 +50,7 @@ final readonly class DictionaryController
         private ViewFactory $views,
     ) {}
 
-    public function __invoke(Request $request, ExchangeRatesOn $rates, HolidaysIn $holidays, ?DictionaryTab $tab = null): View
+    public function __invoke(Request $request, ExchangeRatesOn $rates, HolidaysIn $holidays, MeasureUnits $units, ?DictionaryTab $tab = null): View
     {
         $tab ??= DictionaryTab::Countries;
         $data = [...$this->screen->data($request), 'tab' => $tab, 'canManage' => $this->screen->can(PolygonPermission::DictionariesManage)];
@@ -92,6 +93,10 @@ final readonly class DictionaryController
             $year = $year > 1900 && $year < 2200 ? $year : CarbonImmutable::today()->year;
 
             return $this->views->make('polygon::panel.dictionaries', [...$data, 'year' => $year, 'holidays' => $country === null ? collect() : $holidays->year($country, $year)]);
+        }
+
+        if ($tab === DictionaryTab::MeasureUnits) {
+            return $this->views->make('polygon::panel.dictionaries', [...$data, 'units' => $country === null ? collect() : $units->forCountry($country)]);
         }
 
         return $this->views->make('polygon::panel.dictionaries', [...$data, 'taxRates' => $country === null ? collect() : $this->dictionaries->taxRates($country), 'taxTypes' => TaxRateType::cases()]);

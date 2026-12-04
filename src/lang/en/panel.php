@@ -389,6 +389,7 @@ return [
             'exchange-rates' => 'Exchange rates',
             'holidays' => 'Holidays',
             'tax-rates' => 'VAT rates',
+            'measure-units' => 'Units of measure',
         ],
         'search' => 'Search by name or code',
         'search_action' => 'Search',
@@ -448,6 +449,8 @@ return [
         'tax_ended' => 'VAT rate ended.',
         'tax_rejected' => 'This rate cannot be saved — check the type, percentage and dates.',
         'tax_empty' => 'The country has no VAT rates.',
+        'units_lead' => 'The symbol is printed on documents; the UN/ECE code is used in electronic documents (e.g. e-invoices).',
+        'units_empty' => 'The country has no units of measure.',
     ],
     'groups' => [
         'overview' => 'Overview',

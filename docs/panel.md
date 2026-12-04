@@ -204,6 +204,8 @@ usunięte; nieznane jako `#id`), opis zdarzenia (`StoredEvents::label()`), kana�
   usunąć można tylko wpis ręczny.
 - **Stawki VAT** — stawki kraju z okresem obowiązywania; nowa stawka podstawowa kończy poprzednią, istniejącą stawkę
   kończy się datą „Obowiązuje do”.
+- **Jednostki miar** — podgląd jednostek kraju (`Queries\Dictionaries\MeasureUnits`, dane z `MeasureUnitsSeeder`):
+  symbol na dokumentach, nazwa w języku interfejsu, rodzaj (`Enums\MeasureUnitKind`), kod UN/ECE Recommendation 20 i stan.
 
 Widoki zakładek: `polygon::panel.dictionaries.<zakładka>`; kontrolery `Panel\DictionaryController` (odczyt)
 i `Panel\DictionaryActionController` (zmiany).

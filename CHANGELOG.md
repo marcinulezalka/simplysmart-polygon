@@ -71,6 +71,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Pola dodatkowe rekordu: komponent `<x-polygon::attributes-editor>` (grupa, nazwa, wartość; dodawanie i usuwanie
   wierszy z obsługą fokusu, tryb tylko do odczytu) i `Attributes\CustomAttributes` (sekcje w `json_attributes.custom`
   modeli z `Contracts\HasJsonAttributes`); w panelu na karcie organizacji.
+- Zakładka „Jednostki miar” w słownikach panelu: jednostki wybranego kraju z symbolem, nazwą, rodzajem, kodem UN/ECE
+  i stanem (`Panel\DictionaryTab::MeasureUnits`).
 - Pułapki na boty (`polygon.honeypot`, domyślnie wyłączone, `Security\Honeypot`): fałszywe logowanie M3 pod adresami
   sprawdzanymi przez boty (bez sesji, prawdziwe trasy wygrywają), ukryte pole i zaszyfrowany czas wyświetlenia
   w formularzu logowania (`<x-polygon::honeypot />`), ban IP w cache (tylko hash adresu, biała lista CIDR, globalny

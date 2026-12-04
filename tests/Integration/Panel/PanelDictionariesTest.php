@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Illuminate\Support\Facades\Http;
+use Simplysmart\Polygon\Database\Seeders\MeasureUnitsSeeder;
 use Simplysmart\Polygon\Enums\ExchangeRateSource;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\Dictionaries\Country;
@@ -27,7 +28,7 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
 /**
  * Sekcja „Słowniki” panelu: każda zakładka, włączanie wpisów (bez wpisu domyślnego), kursy ręczne i z NBP, dni wolne
- * ręczne i z Nager.Date, stawki VAT; zmiany tylko z `dictionaries.manage`.
+ * ręczne i z Nager.Date, stawki VAT, jednostki miar kraju; zmiany tylko z `dictionaries.manage`.
  */
 class PanelDictionariesTest extends ZoneTestCase
 {
@@ -118,6 +119,23 @@ class PanelDictionariesTest extends ZoneTestCase
 
         $this->assertSame('2030-12-31', $rate->refresh()->valid_to?->toDateString());
         $this->get(route('polygon.dictionaries.index', ['tab' => 'tax-rates']))->assertOk()->assertSee('Zakończono stawkę VAT.');
+    }
+
+    public function test_measure_units_of_the_chosen_country_are_listed(): void
+    {
+        foreach (['US' => 'Stany Zjednoczone', 'DE' => 'Niemcy'] as $code => $name) {
+            (new Country())->forceFill(['name' => $name, 'alpha_code_2' => $code, 'is_active' => true])->save();
+        }
+
+        $this->seed(MeasureUnitsSeeder::class);
+        $this->signedIn($this->support(), 'polygon');
+
+        $this->get(route('polygon.dictionaries.index', ['tab' => 'measure-units']))->assertOk()
+            ->assertSeeInOrder(['szt.', 'sztuka', 'Sztuki', 'H87'])->assertSee('kilogram')->assertDontSee('funt');
+        $this->get(route('polygon.dictionaries.index', ['tab' => 'measure-units', 'country' => 'US']))->assertOk()
+            ->assertSeeInOrder(['lb', 'funt', 'LBR']);
+        $this->get(route('polygon.dictionaries.index', ['tab' => 'measure-units', 'country' => 'DE']))->assertOk()
+            ->assertSee('Kraj nie ma jednostek miar.');
     }
 
     public function test_an_account_without_permissions_cannot_change_dictionaries(): void
