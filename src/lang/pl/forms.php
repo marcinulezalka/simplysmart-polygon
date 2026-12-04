@@ -16,4 +16,14 @@ return [
     'public_host' => 'Podaj publiczny adres serwera — adres lokalny ani z sieci wewnętrznej nie jest dozwolony, a nazwa musi istnieć w DNS.',
     'sort_asc' => 'Sortuj: :column A–Z',
     'sort_desc' => 'Sortuj: :column Z–A',
+    'attributes' => [
+        'title' => 'Pola dodatkowe',
+        'lead' => 'Własne informacje o rekordzie: nazwa i wartość, opcjonalnie w grupie. Wiersz bez nazwy nie jest zapisywany.',
+        'group' => 'Grupa',
+        'name' => 'Nazwa',
+        'value' => 'Wartość',
+        'add' => 'Dodaj pole',
+        'remove' => 'Usuń pole',
+        'empty' => 'Brak pól dodatkowych.',
+    ],
 ];

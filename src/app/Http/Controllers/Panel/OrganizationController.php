@@ -18,6 +18,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
+use Simplysmart\Polygon\Attributes\CustomAttributes;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Http\StatusMessage;
 use Simplysmart\Polygon\Localization\PackageText;
@@ -40,7 +41,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Sekcja „Organizacje” panelu: drzewo organizacji z liczbą członków i karta organizacji z danymi firmy i członkami
  * (`organizations.view`), zakładanie, zmiana danych i miejsca w drzewie, wyłączenie i włączenie
- * (`organizations.manage`, Organizations\OrganizationManagement). Nic nie jest usuwane.
+ * (`organizations.manage`, Organizations\OrganizationManagement) z polami dodatkowymi (Attributes\CustomAttributes). Nic nie
+ * jest usuwane.
  */
 final readonly class OrganizationController
 {
@@ -62,6 +64,7 @@ final readonly class OrganizationController
         private OrganizationUnitTypeManagement $unitTypes,
         private OrganizationForm $form,
         private OrganizationLogo $logos,
+        private CustomAttributes $attributes,
         private ViewFactory $views,
         private Redirector $redirect,
     ) {}
@@ -90,6 +93,7 @@ final readonly class OrganizationController
         try {
             $organization = $this->management->create($this->form->data($validated), $this->parent($request));
             $this->unitTypes->assign($organization, $type);
+            $this->attributes->save($organization, CustomAttributes::fromInput($validated[CustomAttributes::FIELD] ?? null));
         } catch (OrganizationChangeRejected) {
             return $this->rejected();
         }
@@ -114,6 +118,7 @@ final readonly class OrganizationController
         try {
             $this->management->update($found, $this->form->data($validated), $this->parent($request));
             $this->unitTypes->assign($found, $type);
+            $this->attributes->save($found, CustomAttributes::fromInput($validated[CustomAttributes::FIELD] ?? null));
         } catch (OrganizationChangeRejected) {
             return $this->rejected();
         }
@@ -144,7 +149,7 @@ final readonly class OrganizationController
     {
         $rules = [...$this->form->rules(), self::PARENT => ['nullable', 'string', 'max:64'], self::UNIT_TYPE => ['nullable', 'string', 'max:64']];
 
-        return $request->validate($rules, [], PackageText::attributes('panel.organizations.fields', array_keys($rules)));
+        return $request->validate([...$rules, ...CustomAttributes::rules()], [], PackageText::attributes('panel.organizations.fields', array_keys($rules)));
     }
 
     private function form(Request $request, ?Organization $organization, ?Organization $parent): View
@@ -159,6 +164,7 @@ final readonly class OrganizationController
             'parents' => $this->organizations->placeable($organization),
             'countries' => $countries->get(),
             'members' => $organization !== null ? $this->members->of($organization) : [],
+            'customAttributes' => $organization !== null ? $this->attributes->of($organization) : [],
             'logoVersion' => $organization !== null ? $this->logos->version($organization) : null,
             'inheritedLogo' => $organization !== null && $this->logos->version($organization) === null ? $this->logos->inherited($organization)['organization'] ?? null : null,
             'memberZones' => $this->managed->zones(),

@@ -4,7 +4,7 @@ organizacji także wyłączenie albo włączenie i lista członków ze wszystkic
 istniejącego konta i odłączaniem (Http\Controllers\Panel\OrganizationMemberController; poza organizacją operatora). $organization: ?Models\Organization,
 $parent: ?Models\Organization, $parents: list<array{organization, depth}>, $countries, $memberZones: list<ZoneDefinition>, $unitTypes: Collection<OrganizationUnitType> (włączone), $members: list<array{zone, account, roles,
 since}>, $canManage, logo organizacji (Organizations\OrganizationLogo, Http\Controllers\Panel\OrganizationLogoController):
-$logoVersion (null — brak własnego), $inheritedLogo (organizacja nadrzędna, której logo idzie w mailach, albo null). --}}
+pola dodatkowe ($customAttributes: list<Attributes\CustomAttribute>, <x-polygon::attributes-editor>), $logoVersion (null — brak własnego), $inheritedLogo (organizacja nadrzędna, której logo idzie w mailach, albo null). --}}
 @extends('polygon::layouts.panel')
 
 @php($title = $organization?->name ?? text('polygon::panel.organizations.create'))
@@ -110,6 +110,13 @@ $logoVersion (null — brak własnego), $inheritedLogo (organizacja nadrzędna, 
                 </fieldset>
             @endforeach
         </fieldset>
+        <section class="pg-card pg-card--outlined pg-panel__group pg-panel__attributes" aria-labelledby="org-attributes">
+            <h2 class="pg-card__title" id="org-attributes">{{ text('polygon::forms.attributes.title') }}</h2>
+            @if ($canManage)
+                <p class="pg-card__text">{{ text('polygon::forms.attributes.lead') }}</p>
+            @endif
+            <x-polygon::attributes-editor :items="$customAttributes" :readonly="! $canManage" />
+        </section>
         @if ($canManage)
             <div class="pg-panel__form-actions">
                 <button class="pg-button" type="submit"><x-polygon::icon name="save" />{{ text($organization ? 'polygon::panel.organizations.save' : 'polygon::panel.organizations.create_action') }}</button>

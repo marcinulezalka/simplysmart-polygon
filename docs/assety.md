@@ -107,6 +107,21 @@ pogrubienie, kursywa, listy, cytat, odnośnik, cofnij, ponów) i pole edycji. Po
   przystankiem Tab (strzałki, Home, End), przełączniki z `aria-pressed`, skróty Ctrl+B, Ctrl+I, Ctrl+K. Bez JS zostaje
   pole z Markdown; pole wyłączone (np. `<fieldset disabled>`) pokazuje treść bez paska (`aria-readonly`).
 
+## Pola dodatkowe
+
+`<x-polygon::attributes-editor :items section readonly>` (`resources/views/components/attributes-editor.blade.php`,
+teksty `polygon::forms.attributes.*`) to edytor własnych pól rekordu: wiersze grupa, nazwa i wartość z dodawaniem
+i usuwaniem. Dane trzyma `Attributes\CustomAttributes` w `json_attributes.custom.<sekcja>` każdego modelu
+z `Contracts\HasJsonAttributes` (sekcja domyślna `default`, nazwy `[a-z0-9_]`).
+
+- **Formularz:** pola `custom_attributes[<sekcja>][<n>][group|name|value]`; reguły `CustomAttributes::rules()` (do 50
+  wierszy, nazwa i grupa do 100 znaków, wartość do 1000), zapis `save($record, CustomAttributes::fromInput(...))`.
+  Wiersz bez nazwy nie jest zapisywany, sekcja bez wierszy znika; formularz bez pola nie zmienia nic.
+- **Skrypt** (`resources/js/attributes-editor.js`, w wejściu panelu): „Dodaj pole” dokłada wiersz z `<template>`
+  i przenosi do niego fokus, usunięcie przenosi fokus na sąsiedni wiersz albo przycisk dodawania, numeracja nazw
+  i identyfikatorów jest przeliczana. Bez JS zostaje jeden pusty wiersz na zapis.
+- **Tylko odczyt** (`readonly`): lista `<dl>` pól po grupach albo komunikat o braku pól.
+
 ## Rozmiar czcionki
 
 `Enums\FontSize`: `a` (standardowy), `aa` (powiększony) i `aaa` (znacznie powiększony) — ten sam mechanizm co tryb

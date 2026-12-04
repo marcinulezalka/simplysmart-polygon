@@ -171,6 +171,10 @@ Logo w mailach (`#org-logo` na karcie, `Http\Controllers\Panel\OrganizationLogoC
 podgląd `organizations.logo` z `organizations.view`. Jednostka bez własnego logo używa logo najbliższej organizacji
 nadrzędnej — karta mówi której. Logo trafia do maili wysyłanych w imieniu organizacji (docs/strefy.md → „Maile”).
 
+Pola dodatkowe (`#org-attributes` na karcie, `<x-polygon::attributes-editor>`, docs/assety.md → „Pola dodatkowe”):
+własne pary nazwa i wartość organizacji, opcjonalnie w grupach, zapisywane razem z danymi firmy
+(`organizations.manage`); bez tego uprawnienia karta pokazuje je tylko do odczytu.
+
 ## Typy jednostek
 
 `/polygon/settings/unit-types` (`settings.view`, zmiany `settings.manage`): słownik `organization_unit_types` —

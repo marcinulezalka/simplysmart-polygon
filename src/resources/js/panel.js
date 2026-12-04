@@ -9,6 +9,7 @@
 
 import { saveAccountPreference, savePreference } from './preferences.js';
 import './rich-text.js';
+import './attributes-editor.js';
 
 /**
  * Layout panelu zarządzania: tryb koloru i rozmiar tekstu (ciasteczka wspólne ze strefami i wygląd konta), szuflada nawigacji modalna
