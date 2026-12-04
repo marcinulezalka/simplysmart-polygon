@@ -24,6 +24,8 @@ return [
         'recovery_email_removed' => 'Recovery e-mail removed',
         'trusted_device_registered' => 'Trusted device added: :device',
         'trusted_devices_revoked' => 'Trusted devices removed (:count)',
+        'role_assigned' => 'Role :role granted',
+        'role_revoked' => 'Role :role revoked',
         'status' => 'Notification',
     ],
     'history' => [

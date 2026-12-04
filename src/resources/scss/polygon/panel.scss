@@ -90,3 +90,16 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__chip-remove { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: var(--md-sys-shape-corner-full); background: transparent; color: inherit; cursor: pointer; }
 .pg-panel__chip-remove:hover { background: color-mix(in srgb, currentcolor 8%, transparent); }
 .pg-panel__chip-remove .pg-icon { width: 1.125rem; height: 1.125rem; }
+.pg-panel__nowrap { white-space: nowrap; }
+
+// Organizacje: nagłówek z akcją, drzewo z wcięciem według głębokości, karta organizacji w grupach pól.
+.pg-panel__intro { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin: 0 0 1.5rem; }
+.pg-panel__intro > .pg-panel__lead { margin: 0; }
+.pg-panel__intro form { margin: 0; }
+.pg-panel__tree { display: flex; gap: 0.5rem; align-items: flex-start; padding-inline-start: calc(min(var(--pg-depth, 0), 6) * 1.25rem); }
+.pg-panel__tree-mark { flex: none; inline-size: 0.75rem; block-size: 0.75rem; margin-block-start: 0.125rem; border-inline-start: 2px solid var(--md-sys-color-outline-variant); border-block-end: 2px solid var(--md-sys-color-outline-variant); border-end-start-radius: 4px; }
+.pg-panel__groups { display: grid; gap: 1rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.pg-panel__group { min-inline-size: 0; margin: 0; }
+.pg-panel__group > legend { float: left; inline-size: 100%; padding: 0; }
+.pg-panel__group > legend + * { clear: both; }
+.pg-panel__form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 1rem 0 2rem; }

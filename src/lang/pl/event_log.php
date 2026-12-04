@@ -24,6 +24,8 @@ return [
         'recovery_email_removed' => 'Usunięto zapasowy adres e-mail',
         'trusted_device_registered' => 'Dodano zaufane urządzenie: :device',
         'trusted_devices_revoked' => 'Usunięto zaufane urządzenia (:count)',
+        'role_assigned' => 'Nadano rolę :role',
+        'role_revoked' => 'Odebrano rolę :role',
         'status' => 'Powiadomienie',
     ],
     'history' => [

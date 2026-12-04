@@ -62,13 +62,21 @@ final readonly class StoredEvents implements EventLogSource
             $events[] = new LoggedEvent(
                 $channelValue,
                 $type,
-                is_string($message) && $message !== '' ? $message : text($zone->textKey('event_log.types.' . $type), self::context($row->{EventLog::CONTEXT})),
+                self::label($zone, $type, $message, $row->{EventLog::CONTEXT}),
                 CarbonImmutable::parse(is_string($row->{EventLog::CREATED_AT}) ? $row->{EventLog::CREATED_AT} : 'now'),
                 is_string($ip) ? $ip : null,
             );
         }
 
         return $events;
+    }
+
+    /**
+     * Opis wpisu: zapisana wiadomość albo tekst typu strefy (`event_log.types.<typ>`) z kontekstem wpisu.
+     */
+    public static function label(ZoneDefinition $zone, string $type, mixed $message, mixed $context): string
+    {
+        return is_string($message) && $message !== '' ? $message : text($zone->textKey('event_log.types.' . $type), self::context($context));
     }
 
     /**

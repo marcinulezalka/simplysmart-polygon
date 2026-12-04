@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/polygon.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+namespace Simplysmart\Polygon\Queries\Organizations;
+
+use Illuminate\Database\Eloquent\Collection;
+use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Models\Organization;
+
+/**
+ * Wszystkie organizacje (także wyłączone, z liczbą członków w `members_count`) dla panelu: lista po nazwie, drzewo (organizacja z głębokością, w kolejności
+ * drzewa, gałęzie po nazwie) i organizacja po tokenie.
+ */
+final class OrganizationList
+{
+    /** Najgłębsze drzewo (ochrona przed cyklem w danych). */
+    private const int MAX_DEPTH = 16;
+
+    /**
+     * @return Collection<int, Organization>
+     */
+    public function all(): Collection
+    {
+        $query = Organization::query();
+        $query->withCount('members')->orderBy(ColumnNames::NAME);
+
+        return $query->get();
+    }
+
+    /**
+     * Organizacje w kolejności drzewa z głębokością (0 — najwyższy poziom); organizacja z nadrzędną spoza listy trafia
+     * na najwyższy poziom.
+     *
+     * @return list<array{organization: Organization, depth: int}>
+     */
+    public function tree(): array
+    {
+        $all = $this->all();
+        $ids = $all->modelKeys();
+        $children = [];
+
+        foreach ($all as $organization) {
+            $parent = $organization->getAttribute(ColumnNames::PARENT_ID);
+            $children[is_int($parent) && in_array($parent, $ids, true) ? $parent : 0][] = $organization;
+        }
+
+        $rows = [];
+        $walk = static function (int $parent, int $depth) use (&$walk, &$rows, $children): void {
+            foreach ($children[$parent] ?? [] as $organization) {
+                $rows[] = ['organization' => $organization, 'depth' => $depth];
+
+                if ($depth < self::MAX_DEPTH) {
+                    $walk($organization->id, $depth + 1);
+                }
+            }
+        };
+        $walk(0, 0);
+
+        return $rows;
+    }
+
+    public function find(string $token): ?Organization
+    {
+        $query = Organization::query();
+        $query->where(ColumnNames::TOKEN, $token);
+
+        return $query->first();
+    }
+}
