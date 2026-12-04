@@ -44,6 +44,7 @@ return [
     'failure' => 'Nie udało się zalogować. Sprawdź dane i spróbuj ponownie.',
     'expired' => 'Sesja logowania wygasła. Zacznij od nowa.',
     'page_expired' => 'Strona wygasła. Zaloguj się ponownie.',
+    'honeypot_field' => 'Nie wypełniaj tego pola',
     'too_many_attempts' => 'Zbyt wiele prób. Spróbuj ponownie za :seconds s.',
     'weak_pin' => 'Ten PIN jest zbyt prosty — unikaj powtórzeń i kolejnych cyfr.',
     'remember_device' => 'Zapamiętaj to urządzenie na :days dni',

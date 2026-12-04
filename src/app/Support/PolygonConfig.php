@@ -102,4 +102,30 @@ final class PolygonConfig
     public const string HMAC_KEY = self::KEY . '.security.hmac_key';
 
     public const string TRUSTED_PROXIES = self::KEY . '.security.trusted_proxies';
+
+    /** Zwykłe statusy błędów pokazywane jako 404 (Security\ErrorMasker). */
+    public const string MASKED_STATUSES = self::KEY . '.security.masked_statuses';
+
+    /** Maskowanie błędów: true, false albo null — tylko na produkcji. */
+    public const string MASK_ERRORS = self::KEY . '.security.mask_errors';
+
+    public const string HONEYPOT_ROUTES = self::KEY . '.honeypot.routes';
+
+    public const string HONEYPOT_FORMS = self::KEY . '.honeypot.forms';
+
+    public const string HONEYPOT_PATHS = self::KEY . '.honeypot.paths';
+
+    public const string HONEYPOT_FORM_MIN_SECONDS = self::KEY . '.honeypot.form_min_seconds';
+
+    public const string HONEYPOT_BAN_MINUTES = self::KEY . '.honeypot.ban_minutes';
+
+    public const string HONEYPOT_GET_HITS_THRESHOLD = self::KEY . '.honeypot.get_hits_threshold';
+
+    public const string HONEYPOT_GET_HITS_WINDOW = self::KEY . '.honeypot.get_hits_window_minutes';
+
+    public const string HONEYPOT_THROTTLE = self::KEY . '.honeypot.route_throttle_per_minute';
+
+    public const string HONEYPOT_WHITELIST = self::KEY . '.honeypot.whitelist';
+
+    public const string HONEYPOT_LOG_CHANNEL = self::KEY . '.honeypot.log_channel';
 }

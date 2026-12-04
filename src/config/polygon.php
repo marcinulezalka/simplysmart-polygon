@@ -295,6 +295,51 @@ return [
          */
         'trusted_proxies' => array_values(array_filter(array_map(trim(...), explode(',', $envString('POLYGON_TRUSTED_PROXIES', ''))))),
 
+        /*
+         * Maskowanie błędów (Security\ErrorMasker): odpowiedź o statusie z `masked_statuses` zastępuje zwykła strona 404,
+         * więc odwiedzający nie odróżni braku dostępu od braku strony. `true`/`false` albo puste — tylko na produkcji.
+         */
+        'mask_errors' => is_bool($maskErrors = filter_var(env('POLYGON_MASK_ERRORS'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)) ? $maskErrors : null,
+
+        'masked_statuses' => [401, 403, 405, 419, 429],
+
+    ],
+
+    'honeypot' => [
+
+        /*
+         * Pułapki na boty (Security\Honeypot), domyślnie wyłączone. `routes`: fałszywe logowanie pod adresami
+         * sprawdzanymi przez boty (`paths`, `{any}` — reszta adresu; bez sesji i ciasteczek, prawdziwe trasy zawsze
+         * wygrywają). `forms`: ukryte pole i zaszyfrowany czas wyświetlenia formularza logowania (`<x-polygon::honeypot />`;
+         * wysłanie szybciej niż `form_min_seconds` to bot). Ban: od razu po POST na pułapkę albo wypełnionym ukrytym polu,
+         * po `get_hits_threshold` wejściach GET w `get_hits_window_minutes`; trwa `ban_minutes`, zdejmuje go
+         * `polygon:honeypot:unban <ip>`. W cache tylko hash IP.
+         */
+        'routes' => filter_var(env('POLYGON_HONEYPOT_ROUTES', false), FILTER_VALIDATE_BOOLEAN),
+        'forms' => filter_var(env('POLYGON_HONEYPOT_FORMS', false), FILTER_VALIDATE_BOOLEAN),
+
+        'paths' => [
+            'login', 'admin', 'admin/{any}', 'administrator', 'administrator/{any}', 'wp-login.php', 'wp-admin',
+            'wp-admin/{any}', 'xmlrpc.php', 'phpmyadmin', 'phpmyadmin/{any}', 'pma', 'user/login', 'backend', 'cms',
+            '.env', '.git/{any}', 'config.php',
+        ],
+
+        'form_min_seconds' => 2,
+        'ban_minutes' => $envInt('POLYGON_HONEYPOT_BAN_MINUTES', 1440),
+        'get_hits_threshold' => 5,
+        'get_hits_window_minutes' => 10,
+        'route_throttle_per_minute' => 60,
+
+        /*
+         * Adresy i sieci (CIDR), które nigdy nie są banowane, rozdzielone przecinkami (np. biuro, monitoring).
+         */
+        'whitelist' => array_values(array_filter(array_map(trim(...), explode(',', $envString('POLYGON_HONEYPOT_WHITELIST', ''))))),
+
+        /*
+         * Kanał dziennika trafień i banów; gdy aplikacja go nie zdefiniuje — dzienny `storage/logs/honeypot-RRRR-MM-DD.log`.
+         */
+        'log_channel' => $envString('POLYGON_HONEYPOT_LOG_CHANNEL', 'honeypot'),
+
     ],
 
 ];

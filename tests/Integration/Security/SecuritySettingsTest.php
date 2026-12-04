@@ -25,7 +25,7 @@ use Tests\TestCase;
 
 /**
  * Ustawienia bezpieczeństwa z configu (Providers\SecurityServiceProvider): klucz HMAC (POLYGON_HMAC_KEY, inaczej APP_KEY)
- * i zaufane proxy (POLYGON_TRUSTED_PROXIES) — adres klienta z X-Forwarded-For tylko od zaufanego proxy.
+ * i zaufane proxy (POLYGON_TRUSTED_PROXIES, `*` — każde) — adres klienta z X-Forwarded-For tylko od zaufanego proxy.
  */
 class SecuritySettingsTest extends TestCase
 {
@@ -69,8 +69,23 @@ class SecuritySettingsTest extends TestCase
         $this->withServerVariables($server)->get(self::IP_PAGE, $headers)->assertSeeText(self::PROXY);
 
         config([PolygonConfig::TRUSTED_PROXIES => [self::PROXY]]);
-        (new SecurityServiceProvider($this->app))->boot($this->app->make('config'));
+        $this->bootProvider();
 
         $this->withServerVariables($server)->get(self::IP_PAGE, $headers)->assertSeeText(self::CLIENT);
+    }
+
+    public function test_a_star_trusts_any_proxy(): void
+    {
+        Route::get(self::IP_PAGE, static fn(): string => (string) request()->ip());
+
+        config([PolygonConfig::TRUSTED_PROXIES => ['*']]);
+        $this->bootProvider();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.50'])->get(self::IP_PAGE, ['X-Forwarded-For' => self::CLIENT])->assertSeeText(self::CLIENT);
+    }
+
+    private function bootProvider(): void
+    {
+        $this->app->call([new SecurityServiceProvider($this->app), 'boot']);
     }
 }

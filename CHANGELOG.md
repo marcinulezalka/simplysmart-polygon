@@ -58,6 +58,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   `Organizations\OrganizationUnitTypeManagement`, `OrganizationUnitTypeData`, `Queries\Organizations\OrganizationUnitTypeList`),
   typ jednostki w formularzu organizacji i ikony organizacji w `View\IconPaths`.
 - Lista konfiguracji systemu na pulpicie panelu ze stanem zadań wyliczanym z danych (`Panel\Setup`).
+- Pułapki na boty (`polygon.honeypot`, domyślnie wyłączone, `Security\Honeypot`): fałszywe logowanie M3 pod adresami
+  sprawdzanymi przez boty (bez sesji, prawdziwe trasy wygrywają), ukryte pole i zaszyfrowany czas wyświetlenia
+  w formularzu logowania (`<x-polygon::honeypot />`), ban IP w cache (tylko hash adresu, biała lista CIDR, globalny
+  `Http\Middleware\BlockBannedIps`), dziennik `honeypot` i komenda `polygon:honeypot:unban`.
+- Maskowanie błędów (`polygon.security.mask_errors`, `Security\ErrorMasker`): 401, 403, 405, 419 i 429 jako zwykłe 404,
+  domyślnie tylko na produkcji.
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`
@@ -123,6 +129,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- `POLYGON_TRUSTED_PROXIES=*` ufa każdemu proxy — wcześniej `*` jako element listy nie pasował do żadnego adresu.
 - `FreeSlots::blocksOn()` ładuje wykonawcę bloków — przeliczenie kolejki dnia z dwoma blokami wykonawcy nie kończy się
   błędem leniwego ładowania.
 - Ponowne przeliczenie kolejki tego samego dnia (`Calendar\QueueRetiming`) nie kończy się błędem bazy: wpis

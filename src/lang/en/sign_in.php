@@ -44,6 +44,7 @@ return [
     'failure' => 'Could not sign in. Check your details and try again.',
     'expired' => 'The sign-in session has expired. Start again.',
     'page_expired' => 'The page has expired. Sign in again.',
+    'honeypot_field' => 'Leave this field empty',
     'too_many_attempts' => 'Too many attempts. Try again in :seconds s.',
     'weak_pin' => 'This PIN is too simple — avoid repeated and consecutive digits.',
     'remember_device' => 'Remember this device for :days days',

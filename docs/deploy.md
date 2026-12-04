@@ -129,7 +129,8 @@ deploy zostawia bez zmian.
 Zasady bezpieczeństwa plików środowiska: każde środowisko (lokalne, przed-produkcja, produkcja) ma własny `APP_KEY` —
 klucz szyfruje dane osobowe i sesje, więc kopia produkcyjnego na komputerze deweloperskim odsłania produkcję;
 produkcja ma `APP_DEBUG=false`, `LOG_LEVEL=warning` (albo wyżej) i `SESSION_ENCRYPT=true` (po włączeniu na działającym
-serwerze dotychczasowe sesje wygasają raz). Klucz HMAC i zaufane proxy (`POLYGON_HMAC_KEY`, `POLYGON_TRUSTED_PROXIES`):
+serwerze dotychczasowe sesje wygasają raz). Klucz HMAC, zaufane proxy, maskowanie błędów i pułapki na boty
+(`POLYGON_HMAC_KEY`, `POLYGON_TRUSTED_PROXIES`, `POLYGON_MASK_ERRORS`, `POLYGON_HONEYPOT_*`):
 [strefy.md → „Bezpieczeństwo żądań”](strefy.md#bezpieczeństwo-żądań).
 
 ### Kolejka i worker

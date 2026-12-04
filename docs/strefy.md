@@ -157,8 +157,31 @@ a urządzenie wybrane do zapamiętania staje się zaufane dopiero wtedy. Taka st
   zmienić): tylko adresy globalne — bez loopback, sieci prywatnych, link-local (metadane chmury), CGNAT i zastrzeżonych;
   nazwa, która się nie rozwiązuje, też odpada. Adresy nazw z `Contracts\HostResolver` (testy:
   `Tests\Fixtures\Security\FakeHostResolver`, bez zapytań DNS).
-- **Zaufane proxy**: `POLYGON_TRUSTED_PROXIES` (adresy / CIDR po przecinku albo `*`) — za proxy albo CDN bez tego
-  `$request->ip()` to adres proxy, a limity logowania per IP stają się wspólne dla wszystkich.
+- **Zaufane proxy**: `POLYGON_TRUSTED_PROXIES` (adresy / CIDR po przecinku albo `*` — każde proxy, adres klienta
+  z `X-Forwarded-For` od dowolnego połączenia; tylko gdy aplikacja jest osiągalna wyłącznie przez proxy) — za proxy albo
+  CDN bez tego `$request->ip()` to adres proxy, a limity logowania i bany per IP stają się wspólne dla wszystkich.
+- **Maskowanie błędów** (`Security\ErrorMasker`, `POLYGON_MASK_ERRORS`): odpowiedź o statusie z
+  `polygon.security.masked_statuses` (401, 403, 405, 419, 429) zastępuje zwykła strona 404, więc odwiedzający nie odróżni
+  braku dostępu od braku strony. `true` / `false`, puste — tylko na produkcji. Paczka ustawia `respondUsing()` handlera
+  wyjątków; aplikacja z własnym wyłącza maskowanie paczki. Wygasły formularz w strefie z ekranami logowania dalej wraca
+  do logowania (przekierowanie, nie 419).
+- **Pułapki na boty** (`polygon.honeypot`, `Security\Honeypot`, domyślnie wyłączone):
+  - `POLYGON_HONEYPOT_ROUTES` — fałszywe logowanie M3 (`polygon::honeypot.login`) pod adresami z `paths` (`wp-login.php`,
+    `wp-admin/{any}`, `.env`, `phpmyadmin`…; `{any}` — reszta adresu), bez sesji, ciasteczek i CSRF, z limitem
+    `route_throttle_per_minute` per IP. Trasy rejestrowane po wszystkich providerach, więc prawdziwa trasa o tym samym
+    adresie wygrywa. Formularz zawsze „nie udaje się”.
+  - `POLYGON_HONEYPOT_FORMS` — `<x-polygon::honeypot />` w formularzu e-maila logowania (polygon dodaje go sam; strefa
+    z własnym widokiem `login` wstawia komponent w `<form>`): ukryte pole `website` i zaszyfrowany czas wyświetlenia.
+    Wypełnione pole, brak lub podrobiony czas albo wysłanie szybciej niż `form_min_seconds` to bot — widzi ten sam
+    następny krok, ale kod nie wychodzi.
+  - Ban (`IpBans`): od razu po POST na pułapkę albo złapanym formularzu, po `get_hits_threshold` wejściach GET
+    w `get_hits_window_minutes` (przypadkowy człowiek nie traci dostępu); trwa `ban_minutes` (`POLYGON_HONEYPOT_BAN_MINUTES`,
+    doba). Zbanowany adres dostaje 403 (z maskowaniem 404) na każdym adresie przed sesją (`Http\Middleware\BlockBannedIps`,
+    pierwszy middleware globalny). W cache tylko hash SHA-256 adresu, więc banów nie da się wylistować — zdejmuje je
+    `php artisan polygon:honeypot:unban <ip>`. `POLYGON_HONEYPOT_WHITELIST` — adresy i CIDR nigdy nie banowane.
+  - Dziennik (`POLYGON_HONEYPOT_LOG_CHANNEL`, domyślnie `honeypot`; bez kanału w `logging.php` — dzienny
+    `storage/logs/honeypot-RRRR-MM-DD.log`, 30 dni): rodzaj pułapki, IP, ścieżka, user agent, podany login, z hasła
+    tylko długość. Za proxy bany wymagają zaufanych proxy, inaczej trafiają w adres proxy.
 
 ## Widoki strefy (`views`)
 
