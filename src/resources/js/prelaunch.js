@@ -135,7 +135,7 @@ export function initPrelaunch(options = {}) {
             }
 
             if (emailControl) {
-                emailControl.classList.toggle('pg-sign-in__control--invalid', text !== '');
+                emailControl.classList.toggle('pg-text-field--invalid', text !== '');
             }
         };
 

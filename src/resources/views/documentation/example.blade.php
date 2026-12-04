@@ -9,7 +9,7 @@
         @packageAssets($package, $entries)
     @endforeach
 </head>
-<body>
+<body class="pg-body">
 {!! $content !!}
 </body>
 </html>

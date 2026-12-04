@@ -1,4 +1,4 @@
-{{-- Layout obszaru logowania w motywie Polygon (logowanie, kod, PIN, reset PIN-u, blokada ekranu) — opcjonalny: używa go strefa bez
+{{-- Layout obszaru logowania w Material Design 3 strefy `polygon` (logowanie, kod, PIN, reset PIN-u, blokada ekranu) — opcjonalny: używa go strefa bez
 własnego motywu (`@extends('polygon::layouts.sign-in')`, docs/strefy.md → „Layout logowania”, podgląd: preview/sign-in-layout.md).
 Wygląd karty i tła: <x-polygon::sign-in>. Sekcje: `title` (nazwa ekranu; z `heading-hidden` tylko w zakładce i dla czytnika ekranu),
 `intro`, `hero` (hasło nad kartą, np. <x-polygon::sign-in.hero>), `brand` (znak w karcie, domyślnie nazwa aplikacji), `panel` (formularze)
@@ -22,7 +22,7 @@ ginie. Stos `head` — favicon i skrypty strefy. --}}
     @packageAssets('polygon', \Simplysmart\Polygon\Theme\ThemeAssets::SIGN_IN)
     @stack('head')
 </head>
-<body class="pg-sign-in-page">
+<body class="pg-body pg-sign-in-page">
     <x-polygon::sign-in :title="$signInSection('title')" :heading-hidden="$__env->hasSection('heading-hidden')" :intro="$signInSection('intro')">
         @hasSection('hero')
             <x-slot:hero>@yield('hero')</x-slot:hero>

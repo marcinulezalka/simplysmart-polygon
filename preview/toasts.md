@@ -2,7 +2,7 @@
 
 - [Rodzaje](#kinds)
 
-Komunikat po akcji. Polygon daje układ (`.pg-toast`), kolory — motyw Polygon albo motyw strefy.
+Komunikat po akcji. Polygon daje układ (`.pg-toast`), wygląd M3 snackbar (`inverse-surface`, błąd — `error-container`) — motyw strefy `polygon` albo motyw strefy.
 
 <a name="kinds"></a>
 ## Rodzaje

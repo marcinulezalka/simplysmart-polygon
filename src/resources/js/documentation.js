@@ -47,10 +47,14 @@ document.querySelector('[data-pg-doc-settings]')?.removeAttribute('hidden');
 const menu = document.querySelector('[data-pg-doc-menu]');
 const header = document.querySelector('.pg-doc__header');
 if (menu) {
+    const drawer = document.getElementById('pg-doc-index');
+    // Szuflada modalna (M3): po otwarciu fokus na bieżącej pozycji spisu, zamyka ją Escape i kliknięcie poza nią.
     const setOpen = (open) => {
-        root.style.setProperty('--pg-doc-header', `${header.offsetHeight}px`);
         body.classList.toggle('is-menu-open', open);
         menu.setAttribute('aria-expanded', String(open));
+        if (open) {
+            (drawer?.querySelector('[aria-current]') ?? drawer?.querySelector('a'))?.focus();
+        }
     };
     body.classList.add('has-menu');
     menu.hidden = false;
@@ -61,8 +65,17 @@ if (menu) {
             menu.focus();
         }
     });
-    document.getElementById('pg-doc-content')?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('click', (event) => {
+        if (body.classList.contains('is-menu-open') && !drawer?.contains(event.target) && !menu.contains(event.target)) {
+            setOpen(false);
+        }
+    });
 }
+
+// Górny pasek M3 przy przewiniętej treści dostaje tło `surface-container` (`.is-scrolled`).
+const markScrolled = () => header?.classList.toggle('is-scrolled', window.scrollY > 0);
+document.addEventListener('scroll', markScrolled, { passive: true });
+markScrolled();
 
 const index = document.getElementById('pg-doc-index');
 const currentPage = index?.querySelector('[aria-current]');

@@ -48,10 +48,11 @@ Błąd stoi przy polu: obrys, ikona z prawej i komunikat pod polem.
 
 | Element | Wartość |
 | --- | --- |
-| Tło | `--pg-backdrop`, stałe pod treścią; w trybach WCAG go nie ma |
-| Hasło | `--pg-on-backdrop` (pierwszy wiersz przechodzi w `--pg-on-backdrop-fade`) |
-| Znak | tekst: `--pg-mono` i `--pg-title`; logo (`<x-polygon::brand-logo>`): `currentColor`, wysokość linii tekstu |
-| Przycisk „dalej” | `.pg-button--soft` ze strzałką `line-md:arrow-small-right`, która rysuje się co 4 s |
-| Karta | do 30rem szerokości, ramka i paski `--pg-glass` z rozmyciem, treść na `--pg-surface` |
-| Zaokrąglenia | karta i treść `--pg-radius-card` plus 0.5rem, pola i przyciski `--pg-radius-card` |
-| Kolumna formularza | 70% karty, na wąskim ekranie cała |
+| Tło | `--md-sys-backdrop`: powierzchnia z miękkimi plamami `primary-container` i `tertiary-container`; w trybach WCAG jednolita |
+| Hasło | `display-small`, łącznik `label-large` w kolorze `primary`, domknięcie `headline-small` |
+| Znak | tekst `headline-medium`; logo (`<x-polygon::brand-logo>`): `currentColor`, do 3.5rem wysokości |
+| Pola | M3 outlined text field (`.pg-text-field`) z etykietą na obrysie i błędem pod polem |
+| Przycisk „dalej” | wypełniony, 48 px wysokości, ze strzałką `line-md:arrow-small-right`, która rysuje się co 4 s |
+| Odnośniki | przyciski tekstowe M3, cel 40 px wysokości |
+| Karta | `surface-container-lowest`; od 600 px na środku, do 30rem szerokości, zaokrąglenie `extra-large`, `level2` |
+| Wąski ekran (< 600 px) | karta wypełnia okno, bez zaokrągleń i cienia |

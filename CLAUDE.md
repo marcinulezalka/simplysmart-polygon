@@ -7,8 +7,8 @@ wdrożeń. Opis: `README.md`, tematy: `docs/README.md`.
   śledzonych i w commitach — przykłady w docs na neutralnych nazwach (`shop`, `<strefa>`).
 - **Tylko mechanizmy ogólne:** polygon nie zna paczek, które go używają; strefa dokłada swoje przez punkty rozszerzeń
   (`InstallFiles`, `PackageSeeders`, `PackageAssets`, `ZoneServiceProvider`, kontrakty w `Contracts\`).
-- **Bez widoków stref:** ekrany i szablony maili dostarcza paczka strefy; polygon ma własne assety (powiadomienia, opcjonalny motyw Polygon),
-  widoki dokumentacji, opcjonalny layout logowania w motywie Polygon (`polygon::layouts.sign-in`) i bazowe komponenty Blade
+- **Bez widoków stref:** ekrany i szablony maili dostarcza paczka strefy; polygon ma własne assety (powiadomienia, opcjonalny motyw Material Design 3),
+  widoki dokumentacji, opcjonalny layout logowania w M3 (`polygon::layouts.sign-in`) i bazowe komponenty Blade
   (`resources/views/components/`, np. `<x-polygon::pinpad>` bez palety). Wyjątek: ekrany logowania, konta i maile
   własnej strefy `polygon` oraz publiczna strona startowa przed premierą (`polygon.home`, docs/strefy.md).
 - **Dokumentacja** (`docs/dokumentacja.md`): `wiki/` (biznesowa, użytkownik), `docs/` (techniczna, programista), `preview/`

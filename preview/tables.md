@@ -1,18 +1,36 @@
 # Tabele
 
 - [Tabela](#table)
+- [Szeroka tabela](#wide)
 
-Wiersze oddziela linia; najechanie podświetla wiersz.
+Tabela danych M3: nagłówki `title-small`, wiersze 52 px, linie `outline-variant`, najechanie podświetla wiersz. Liczby wyrównane do prawej (`.pg-table__number`).
 
 <a name="table"></a>
 ## Tabela
 
 ```blade preview
 <table class="pg-table">
-    <thead><tr><th>Numer</th><th>Kontrahent</th><th>Stan</th></tr></thead>
+    <caption>Ostatnie faktury</caption>
+    <thead><tr><th scope="col">Numer</th><th scope="col">Kontrahent</th><th scope="col" class="pg-table__number">Kwota</th><th scope="col">Stan</th></tr></thead>
     <tbody>
-        <tr><td>FV/1</td><td>Sklep A</td><td><span class="pg-badge pg-badge--success">Opłacona</span></td></tr>
-        <tr><td>FV/2</td><td>Sklep B</td><td><span class="pg-badge pg-badge--warning">Oczekuje</span></td></tr>
+        <tr><td>FV/1</td><td>Sklep A</td><td class="pg-table__number">1 230,00 zł</td><td><span class="pg-badge pg-badge--success">Opłacona</span></td></tr>
+        <tr><td>FV/2</td><td>Sklep B</td><td class="pg-table__number">89,90 zł</td><td><span class="pg-badge pg-badge--warning">Oczekuje</span></td></tr>
     </tbody>
 </table>
+```
+
+<a name="wide"></a>
+## Szeroka tabela
+
+Na wąskim ekranie tabela przewija się w `.pg-table-wrap` z `tabindex="0"`, rolą `region` i nazwą — da się ją przewinąć klawiaturą, a strona nie przewija się w poziomie (WCAG 1.4.10, 2.1.1).
+
+```blade preview
+<div class="pg-table-wrap" tabindex="0" role="region" aria-label="Faktury">
+    <table class="pg-table">
+        <thead><tr><th scope="col">Numer</th><th scope="col">Kontrahent</th><th scope="col">NIP</th><th scope="col">Wystawiona</th><th scope="col">Termin</th><th scope="col" class="pg-table__number">Netto</th><th scope="col" class="pg-table__number">Brutto</th></tr></thead>
+        <tbody>
+            <tr><td>FV/1</td><td>Sklep A</td><td>5260000000</td><td>01.12.2026</td><td>15.12.2026</td><td class="pg-table__number">1 000,00</td><td class="pg-table__number">1 230,00</td></tr>
+        </tbody>
+    </table>
+</div>
 ```

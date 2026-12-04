@@ -94,7 +94,7 @@ Wymaga `$icon`, `$themePreference` i `$fontSizePreference` z widoku. --}}
                 </div>
                 <div class="pg-prelaunch__form-foot">
                     <button type="button" class="pg-prelaunch__cancel" data-pg-a11y-reset>{!! $icon('rotate-ccw', 'pg-icon') !!}{{ text('prelaunch.accessibility.reset') }}</button>
-                    <button type="button" class="pg-button pg-button--soft" data-pg-a11y-close>{!! $icon('check', 'pg-icon') !!}{{ text('prelaunch.accessibility.done') }}</button>
+                    <button type="button" class="pg-button" data-pg-a11y-close>{!! $icon('check', 'pg-icon') !!}{{ text('prelaunch.accessibility.done') }}</button>
                 </div>
             </div>
         </div>

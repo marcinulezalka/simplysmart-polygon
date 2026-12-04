@@ -25,7 +25,7 @@ przeglądarek (Consent\BrowserCookieHelp, kotwica `#browser` z okna „Ustawieni
     <title>{{ $document->title() }} — Polygon</title>
     @packageAssets('polygon', \Simplysmart\Polygon\Theme\ThemeAssets::PRELAUNCH)
 </head>
-<body class="pg-prelaunch-page">
+<body class="pg-body pg-prelaunch-page">
     <div class="pg-prelaunch">
         @include('polygon::prelaunch.partials.header')
 
@@ -95,7 +95,7 @@ przeglądarek (Consent\BrowserCookieHelp, kotwica `#browser` z okna „Ustawieni
                                     </div>
                                     @break
                                 @case('manage')
-                                    <p><button type="button" class="pg-button pg-button--soft" data-pg-consent-open hidden>{!! $icon('settings-2', 'pg-icon') !!}{{ text('prelaunch.consent.open_settings') }}</button></p>
+                                    <p><button type="button" class="pg-button" data-pg-consent-open hidden>{!! $icon('settings-2', 'pg-icon') !!}{{ text('prelaunch.consent.open_settings') }}</button></p>
                                     @break
                                 @case('browser')
                                     <ul class="pg-prelaunch__article-links">

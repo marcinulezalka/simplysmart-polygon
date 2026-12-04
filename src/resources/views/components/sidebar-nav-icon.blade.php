@@ -1,4 +1,4 @@
-{{-- Pionowa nawigacja z samych ikon (menu boczne zwężone do ikon) — komponent motywu Polygon: układ i malowanie w
+{{-- Pionowa nawigacja z samych ikon (menu boczne zwężone do ikon) — M3 navigation rail: układ i malowanie w
 resources/scss/polygon/components.scss (`.pg-sidebar-nav-icon*`), podgląd w preview/sidebar-nav-icon.md. W środku grupy
 <x-polygon::sidebar-nav-icon.group> z pozycjami <x-polygon::sidebar-nav-icon.item>. Karta stoi domyślnie w połowie wysokości ekranu
 i nie przewija się ze stroną, a <nav> trzyma jej szerokość w układzie strony. Props: $label — nazwa nawigacji dla czytnika ekranu;

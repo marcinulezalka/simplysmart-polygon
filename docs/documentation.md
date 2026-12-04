@@ -41,7 +41,7 @@
 - ## Frontend
     - [Assety paczek](assety.md)
     - [Tryby kolorystyczne](assety.md#tryby-kolorystyczne)
-    - [Motyw Polygon](assety.md#motyw-polygon)
+    - [Motyw Material Design](assety.md#motyw-material-design)
     - [Bazowe zasady UI stref](assety.md#bazowe-zasady-ui-stref)
     - [Ikony](ikony.md)
     - [Pływający panel akcji](strefy.md#pływający-panel-akcji)

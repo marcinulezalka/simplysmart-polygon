@@ -45,27 +45,44 @@ Skrypty projektu wołają orkiestrator `node vendor/simplysmart/polygon/bin/asse
 - **Prefiks paczki:** każda paczka z widokami ma własny, krótki prefiks klas i zmiennych CSS (`.<prefiks>-*`,
   `--<prefiks>-*`, znaczniki skryptów `data-<prefiks>-*`), różny od prefiksów innych paczek, więc arkusze stref się
   nie nadpisują; selektory elementów (`body`, `h1`, `a`) tylko w arkuszu strefy, która ładuje go na własnych stronach.
-- **Wymagania WCAG** (kontrast tekstu 4.5:1 / 7:1, obramowania kontrolek 3:1, widoczny fokus) obowiązują w motywach
-  `wcag` i `wcag-contrast`; `light` i `dark` nie muszą ich w pełni spełniać. W trybach WCAG stanów treści nie
-  wyszarza się przezroczystością (obniża kontrast) — tylko elementy nieaktywne.
+- **Wymagania WCAG 2.2** (kontrast tekstu 4.5:1, obramowania kontrolek i fokus 3:1, widoczny fokus) obowiązują w każdym
+  trybie, a `wcag-contrast` ma kontrast tekstu 7:1. W trybach WCAG stanów treści nie wyszarza się przezroczystością
+  (obniża kontrast) — tylko elementy nieaktywne.
 
-## Motyw Polygon
+## Motyw Material Design
 
-Strefa `polygon` ma własny motyw: tokeny `--pg-*` w `src/resources/scss/polygon/{theme,wcag/theme,wcag-contrast/theme}.scss`
-i komponenty `.pg-*` (przyciski, karty, pola, odznaki, tabele, nawigacja z ikon, avatar oraz kolory toastów, dzwonka i panelu akcji) w
-`polygon/components.scss`. Wejścia: `Theme\ThemeAssets::ENTRIES`; podgląd na żywo: całe Preview.
+Strefa `polygon` ma motyw w Material Design 3 (M3): tokeny systemowe `--md-sys-*` i kroje `--md-ref-typeface-*`
+w `src/resources/scss/polygon/{theme,wcag/theme,wcag-contrast/theme}.scss` i komponenty M3 w klasach `.pg-*`
+w `polygon/components.scss` (przyciski wszystkich wariantów, przyciski z ikoną, FAB, przyciski segmentowe, karty, pola
+tekstowe z obrysem, checkbox, radio, przełącznik, chipy, odznaki, alerty, listy, tabele, zakładki, górny pasek, szuflada,
+nawigacja dolna i pasek nawigacji, menu, okno dialogowe, postęp, avatar oraz kolory toastów, dzwonka, panelu akcji
+i klawiatury PIN-u). Wejścia: `Theme\ThemeAssets::ENTRIES`; podgląd na żywo: całe Preview. Używają go ekrany logowania
+i konta, dokumentacja i strona przed premierą; strefa z własnym motywem go nie ładuje, a mechanizmy polygonu (toasty,
+dzwonek, panel akcji) maluje sama.
 
-- Kolory: ciepłe neutralne tła (`bg` — treść, `bar` — górny pasek, `surface` — karty, `sunken` — pola wyróżnione), turkusowy
-  akcent `accent`, osobny niebieski `info` podpowiedzi i informacji, `title` nagłówków i `focus` obrysu fokusu.
-- Motyw jest opcjonalny. Używa go dokumentacja ([dokumentacja.md](dokumentacja.md)); strefa z własnym motywem go nie ładuje,
-  a mechanizmy polygonu (toasty, dzwonek, panel akcji) maluje sama.
+- **Kolory:** role M3 (`primary`, `secondary`, `tertiary`, `error` z kontenerami i parami `on-*`, powierzchnie `surface`
+  i `surface-container-*`, `outline`, `outline-variant`, `inverse-*`) ze schematu tonal spot z koloru marki #0f766e,
+  kolory własne `success`, `warning`, `info` zharmonizowane z nim i rozszerzenie `focus-ring` (obrys fokusu). Tryby:
+  jasny i ciemny — kontrast standardowy, `wcag` — jasny o kontraście średnim, `wcag-contrast` — ciemny o kontraście
+  wysokim; w trybach WCAG bez cieni, krawędź uniesionych elementów rysuje `--md-sys-elevation-edge`. Paletę przelicza
+  `bin/theme-palette.mjs` (narzędzie Google `@material/material-color-utilities`) tylko przy zmianie koloru marki.
+- **Typografia:** Roboto Flex (OFL) hostowany w paczce (`resources/fonts/roboto-flex`, latin i latin-ext, oś grubości),
+  15 stylów skali M3 w tokenach `--md-sys-typescale-*` (skrót `font`) i klasach `.pg-<styl>`.
+- **Kształty, elevation, stany, ruch:** `--md-sys-shape-corner-*`, `--md-sys-elevation-level1`–`3`, warstwa stanu
+  (`--md-sys-state-*`: najechanie 8%, fokus i wciśnięcie 10%, nieaktywne 12% / 38%), `--md-sys-motion-*`.
+- **WCAG 2.2:** każdy tryb spełnia AA (tekst i pary `on-*` 4.5:1, obrysy i fokus 3:1), `wcag-contrast` — kontrast AAA
+  (7:1); pilnuje tego `tests/Theme/ThemeTokensTest` dla każdej pary rola i tło. Obrys fokusu 3 px z odstępem, cele
+  dotyku 24 px (przyciski 48 px), `forced-colors` i `prefers-reduced-motion` — w `components.scss`; strona `<body>`
+  dostaje klasę `pg-body`.
+- **Responsywność:** progi klas okna M3 w `rem` — compact < 37.5rem (600 px), medium, expanded od 52.5rem (840 px),
+  large od 75rem (1200 px); opis: Preview → Responsywność.
 - Tokeny każdego trybu są w jednym mixinie o nazwie trybu (`light`, `dark`, `wcag`, `wcag-contrast`), wspólne — w `base`.
-  `Theme\ThemeTokens` czyta je z arkuszy, więc nowy token pojawia się w Preview sam. Każdy tryb ma komplet tokenów, a tryby WCAG
-  wymagany kontrast — pilnuje tego `tests/Theme/ThemeTokensTest`.
+  `Theme\ThemeTokens` czyta je z arkuszy, więc nowy token pojawia się w Preview sam. Każdy tryb ma komplet tokenów.
 - Layout obszaru logowania (`polygon::layouts.sign-in`) ma osobny arkusz `polygon/sign-in.scss` (`Theme\ThemeAssets::SIGN_IN`); opis:
   [Layout logowania](strefy.md#layout-logowania).
-- Nowy komponent: klasa w `components.scss` (tylko tokeny) i strona z przykładem w `preview/`, w swojej grupie
-  spisu (podstawy, komponenty, cały motyw); opis wspólny dla wielu stron trafia do „Zasad globalnych” na jego końcu.
+- Nowy komponent: klasa w `components.scss` (tylko tokeny M3, wzór i nazwy z m3.material.io) i strona z przykładem
+  w `preview/`, w swojej grupie spisu (podstawy, komponenty, cały motyw); opis wspólny dla wielu stron trafia do
+  „Zasad globalnych” na jego końcu.
 
 ## Rozmiar czcionki
 
@@ -81,18 +98,20 @@ kolorystyczny, niezależny od niego (można łączyć np. `wcag-contrast` z `aaa
 
 ## Bazowe zasady UI stref
 
-Wspólne dla każdej strefy z widokami (tokeny i nazwy — z prefiksem paczki; wzór wartości: `docs/ui.md` paczki strefy):
+Wspólne dla każdej strefy z widokami: design system to Material Design 3 (tokeny i nazwy — z prefiksem paczki; wzór
+wartości: motyw strefy `polygon`, [Motyw Material Design](#motyw-material-design)):
 
-1. **Zaokrąglenia zagnieżdżone:** kontener z zaokrąglonym elementem blisko krawędzi ma promień zewnętrzny = wewnętrzny
-   + padding; skala promieni (elementy w kontenerach, kontrolki, karty) z tokenów motywu.
-2. **Cień kart** tylko z tokenu motywu: dwie warstwy (szeroka miękka i bliska, kolory marki albo neutralne motywu w 8%); małe karty w kartach
-   mają cień w tych samych kolorach w skali elementu, nie są płaskie; motywy WCAG — bez cienia.
-3. **Warstwy tła** (ciepłe neutralne): górny pasek i stopka jaśniejsze od treści, panele boczne płaskie w złamanej
-   bieli, treść delikatnie szara, karty białe.
-4. **Przyciski:** jeden rozmiar normalny (jak w Bootstrapie i Tablerze: 8 × 16 px, tekst 15 px, ok. 40 px wysokości),
-   zawsze z ikoną (przed etykietą; „dalej” po niej), delikatny cień w kolorze przycisku; najechanie i wciśnięcie
-   zmieniają tylko kolor, bez przesuwania; pełna szerokość tylko w formularzach logowania.
+1. **Kształty** ze skali M3 (`extra-small` pola i menu, `small` chipy, `medium` karty, `large` szuflady, `extra-large`
+   okna dialogowe, `full` przyciski); kontener z zaokrąglonym elementem blisko krawędzi ma promień zewnętrzny =
+   wewnętrzny + padding.
+2. **Elevation** tylko z tokenów poziomów M3; warstwy rozróżniają przede wszystkim powierzchnie `surface-container-*`,
+   cień tylko tam, gdzie element unosi się nad treścią. Motywy WCAG — bez cieni, z obrysem krawędzi.
+3. **Powierzchnie:** tło strony `surface`, karty i panele na kolejnych `surface-container-*`, paski po przewinięciu
+   `surface-container`.
+4. **Przyciski M3:** wysokość 40 px, kształt pigułki, cel dotyku 48 px; jedna akcja wypełniona na ekran, reszta tonalna,
+   z obrysem albo tekstowa; ikona przed etykietą („dalej” po niej); najechanie, fokus i wciśnięcie — warstwa stanu, bez
+   przesuwania; pełna szerokość tylko w formularzach logowania i na wąskim ekranie.
 5. **Czcionki** z licencją OFL hostowane w paczce (woff2, zestawy latin i latin-ext), bez ładowania z Google; kroje
    płatne tylko z licencją.
-6. **WCAG** jak wyżej: wymagania kontrastu tylko w motywach `wcag` i `wcag-contrast`, jasny i ciemny zachowują swój
-   wygląd.
+6. **WCAG 2.2 AA w każdym trybie** (AAA kontrastu w `wcag-contrast`), układ według klas okna M3 bez poziomego
+   przewijania przy 320 px.

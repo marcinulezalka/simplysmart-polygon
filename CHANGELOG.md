@@ -6,6 +6,19 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Motyw Material Design 3 strefy `polygon` zamiast motywu Polygon: tokeny systemowe M3 `--md-sys-*` (role kolorów
+  ze schematu tonal spot z koloru marki, kolory własne `success`, `warning`, `info`, skala typografii, kształty,
+  elevation, stany, ruch) we wszystkich czterech trybach i komponenty M3 w `.pg-*` — przyciski (wypełniony, tonalny,
+  z obrysem, tekstowy, uniesiony, destrukcyjny), przyciski z ikoną, FAB, przyciski segmentowe, karty, pola tekstowe
+  z obrysem i unoszoną etykietą, checkbox, radio, przełącznik, chipy, odznaki, alerty, listy, tabele, zakładki, górny
+  pasek, szuflada, nawigacja dolna, pasek nawigacji (rail), menu, okno dialogowe, postęp i snackbar
+  (docs/assety.md → „Motyw Material Design”, Preview).
+- Krój Roboto Flex (OFL) hostowany w paczce (`resources/fonts/roboto-flex`, latin i latin-ext) i `bin/theme-palette.mjs`
+  — przeliczenie palety M3 narzędziem `@material/material-color-utilities` przy zmianie koloru marki.
+- WCAG 2.2 w każdym trybie: test kontrastu wszystkich par rola i tło (AA, `wcag-contrast` AAA), obrys fokusu 3 px, cele
+  dotyku 24 px (przyciski 48 px), `forced-colors`, `prefers-reduced-motion`, odnośnik „Przejdź do treści” i układ według
+  klas okna M3 (Preview → Responsywność, WCAG 2.2).
+
 - `FreeSlots::blocksFrom()`: bloki grafiku ze slotami wykonawcy w jednostce obowiązujące od danego dnia, we wszystkich
   dniach tygodnia — do stałej zmiany długości slotu od wybranego dnia.
 - Długość slotu w jednym dniu i przeliczenie kolejki (`Calendar\QueueRetiming`, tabela `resource_schedule_days`,
@@ -35,6 +48,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   katalogu projektu i układzie płaskim; ten sam plik w dwóch podkatalogach to błąd z obiema ścieżkami.
 
 ### Changed
+
+- Logowanie, konto, dokumentacja (Wiki, Docs, Preview) i strona przed premierą w Material Design 3: pola logowania
+  jako M3 outlined text field (`<x-polygon::sign-in.field>`), przycisk „dalej” wypełniony, karta logowania na całe okno
+  na wąskim ekranie, dokumentacja z górnym paskiem, zakładkami, szufladą nawigacji (modalną poniżej 840 px, z fokusem
+  i zamykaniem poza nią) i spisem treści od 1200 px. Panel akcji w strefie `polygon` jest zawsze w pełni widoczny.
+- Bazowe zasady UI stref opierają się na Material Design 3, a wymagania WCAG 2.2 obowiązują w każdym trybie (docs/assety.md).
 
 - Okno „Dostępność” strony startowej ma wyraźniejszą, pełną ikonę postaci (`famicons:accessibility`, lokalny zestaw
   `src/resources/icons/famicons.json`, licencja MIT) zamiast konturowej lucide; podziękowanie po zapisie mówi w pierwszej
@@ -75,6 +94,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Równoległe żądania nie zgadują już PIN-u ponad limit prób: sprawdzenie idzie w transakcji na zablokowanym wierszu
   konta (licznik ze stanu bazy, nie z kopii wczytanej w żądaniu), a limity logowania liczą próbę przed porównaniem
   z limitem. Maile o odrzuconym PIN-ie i blokadzie wychodzą po zatwierdzeniu transakcji.
+
+### Removed
+
+- Tokeny motywu Polygon `--pg-*` (`--pg-bg`, `--pg-surface`, `--pg-accent` itd.) i warianty `.pg-button--secondary`,
+  `.pg-button--soft`, klasy `.pg-input`, `.pg-field*` — zastępują je tokeny `--md-sys-*` i komponenty M3
+  (`.pg-button--outlined`, `.pg-button--tonal`, `.pg-text-field*`).
 
 ## [1.0.0] - 2026-11-29
 

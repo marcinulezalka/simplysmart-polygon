@@ -28,7 +28,7 @@ Widzi je każde konto strefy, więc strony nie zawierają sekretów ani danych o
 
 Blok kodu z opisem `blade preview` pokazuje się jako żywy przykład nad swoim kodem (`Documentation\PreviewExample`): Blade
 renderuje się w osobnej ramce z assetami źródła, w bieżącym trybie koloru i rozmiarze tekstu. Przykłady polygonu
-używają motywu Polygon ([assety.md](assety.md#motyw-polygon)); komponenty strefy pokazuje jej paczka.
+używają motywu Material Design 3 ([assety.md](assety.md#motyw-material-design)); komponenty strefy pokazuje jej paczka.
 
 ## Trasy w strefie
 

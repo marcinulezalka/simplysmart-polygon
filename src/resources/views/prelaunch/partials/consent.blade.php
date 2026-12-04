@@ -17,7 +17,7 @@ Bez JS pasek i okno zostają ukryte: bez skryptu żadne cookies poza niezbędnym
         <div class="pg-prelaunch__consent-actions">
             <button type="button" class="pg-prelaunch__cancel" data-pg-consent-open hidden>{!! $icon('settings-2', 'pg-icon') !!}{{ text('prelaunch.consent.settings') }}</button>
             <button type="button" class="pg-prelaunch__cancel" data-pg-consent-reject>{{ text('prelaunch.consent.reject') }}</button>
-            <button type="button" class="pg-button pg-button--soft" data-pg-consent-accept>{{ text('prelaunch.consent.accept') }}</button>
+            <button type="button" class="pg-button" data-pg-consent-accept>{{ text('prelaunch.consent.accept') }}</button>
         </div>
     </div>
 
@@ -57,8 +57,8 @@ Bez JS pasek i okno zostają ukryte: bez skryptu żadne cookies poza niezbędnym
             </div>
             <div class="pg-prelaunch__form-foot">
                 <button type="button" class="pg-prelaunch__cancel" data-pg-consent-reject>{{ text('prelaunch.consent.reject_all') }}</button>
-                <button type="button" class="pg-button pg-button--secondary" data-pg-consent-accept>{{ text('prelaunch.consent.accept_all') }}</button>
-                <button type="submit" class="pg-button pg-button--soft" data-pg-consent-save>{!! $icon('check', 'pg-icon') !!}{{ text('prelaunch.consent.save') }}</button>
+                <button type="button" class="pg-button pg-button--outlined" data-pg-consent-accept>{{ text('prelaunch.consent.accept_all') }}</button>
+                <button type="submit" class="pg-button" data-pg-consent-save>{!! $icon('check', 'pg-icon') !!}{{ text('prelaunch.consent.save') }}</button>
             </div>
         </form>
     </dialog>

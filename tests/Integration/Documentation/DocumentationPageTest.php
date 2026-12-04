@@ -62,7 +62,7 @@ class DocumentationPageTest extends ZoneTestCase
             ->assertSee('<a href="#limits">', false)
             ->assertSee('rel="next"', false);
 
-        $this->assertMatchesRegularExpression('#<a href="[^"]+/wiki/sign-in"\s+aria-current="page"#', (string) $page->getContent());
+        $this->assertMatchesRegularExpression('#<a class="pg-nav-drawer__item" href="[^"]+/wiki/sign-in"\s+aria-current="page"#', (string) $page->getContent());
     }
 
     public function test_the_system_address_opens_its_first_page(): void
@@ -81,7 +81,7 @@ class DocumentationPageTest extends ZoneTestCase
         $page = $this->get('/alpha/wiki');
 
         foreach (DocumentationSystem::cases() as $system) {
-            $page->assertSee('class="pg-doc__tab" href="' . e(route('alpha.' . $system->value . '.show')) . '"', false);
+            $page->assertSee('class="pg-doc__tab pg-tabs__tab" href="' . e(route('alpha.' . $system->value . '.show')) . '"', false);
         }
     }
 

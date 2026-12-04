@@ -170,7 +170,7 @@ i błędy walidacji (`$errors`). Teksty domyślne: `src/lang/<locale>/sign_in.ph
 
 ## Layout logowania
 
-Opcjonalny layout ekranów logowania w motywie Polygon; strefa z własnym motywem go nie używa. Ekrany (formularze, teksty, trasy) dalej
+Opcjonalny layout ekranów logowania w Material Design 3 strefy `polygon`; strefa z własnym motywem go nie używa. Ekrany (formularze, teksty, trasy) dalej
 daje paczka strefy — `@extends('polygon::layouts.sign-in')`:
 
 | Sekcja | Treść |

@@ -16,19 +16,19 @@ namespace Simplysmart\Polygon\Theme;
 use Simplysmart\Polygon\Pinpad\PinpadAssets;
 
 /**
- * Wejścia Vite motywu Polygon (`@packageAssets('polygon', ThemeAssets::ENTRIES)`, docs/assety.md → „Motyw Polygon”). Motyw
- * jest opcjonalny: używa go dokumentacja, a strefa z własnym motywem go nie ładuje.
+ * Wejścia Vite motywu Material Design 3 strefy `polygon` (`@packageAssets('polygon', ThemeAssets::ENTRIES)`, docs/assety.md
+ * → „Motyw Material Design”): logowanie, konto, dokumentacja i strona przed premierą. Strefa z własnym motywem go nie ładuje.
  */
 final class ThemeAssets
 {
-    /** @var list<string> Tokeny: jasny i ciemny, WCAG, WCAG duży kontrast. */
+    /** @var list<string> Tokeny M3 i krój Roboto Flex: jasny i ciemny, WCAG, WCAG duży kontrast. */
     public const array THEMES = [
         'resources/scss/polygon/theme.scss',
         'resources/scss/polygon/wcag/theme.scss',
         'resources/scss/polygon/wcag-contrast/theme.scss',
     ];
 
-    /** @var list<string> Komponenty i tokeny. */
+    /** @var list<string> Komponenty M3 i tokeny. */
     public const array ENTRIES = [
         'resources/scss/polygon/components.scss',
         ...self::THEMES,
@@ -42,11 +42,9 @@ final class ThemeAssets
         ...self::THEMES,
     ];
 
-    /** @var list<string> Publiczna strona startowa Polygon (views/prelaunch/show.blade.php): pole e-maila w stylu
-     * pola logowania (`.pg-sign-in__field`), stąd sign-in.scss obok components/prelaunch. */
+    /** @var list<string> Publiczna strona startowa Polygon (views/prelaunch/show.blade.php, legal.blade.php). */
     public const array PRELAUNCH = [
         'resources/scss/polygon/components.scss',
-        'resources/scss/polygon/sign-in.scss',
         'resources/scss/polygon/prelaunch.scss',
         ...self::THEMES,
         'resources/js/prelaunch.js',

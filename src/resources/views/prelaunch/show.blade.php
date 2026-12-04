@@ -52,7 +52,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
     <title>Polygon — {{ text('prelaunch.title_accent') }}</title>
     @packageAssets('polygon', \Simplysmart\Polygon\Theme\ThemeAssets::PRELAUNCH)
 </head>
-<body class="pg-prelaunch-page">
+<body class="pg-body pg-prelaunch-page">
     <div class="pg-prelaunch" data-pg-prelaunch data-pg-progress="{{ $progress }}" data-pg-wait-seconds="{{ $waitSeconds }}" data-pg-labels="{{ json_encode($labels) }}">
         @include('polygon::prelaunch.partials.header')
 
@@ -83,7 +83,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                 <p class="pg-prelaunch__hint" data-pg-prelaunch-hint>{{ text('prelaunch.hint') }}</p>
 
                 <div class="pg-prelaunch__actions">
-                    <button type="button" class="pg-button pg-button--soft" data-pg-prelaunch-cta>{{ text('prelaunch.sign_up_now') }}{!! $arrowIcons->svg('arrow-small-right', ['class' => 'pg-prelaunch__arrow', 'aria-hidden' => 'true', 'focusable' => 'false']) !!}</button>
+                    <button type="button" class="pg-button" data-pg-prelaunch-cta>{{ text('prelaunch.sign_up_now') }}{!! $arrowIcons->svg('arrow-small-right', ['class' => 'pg-prelaunch__arrow', 'aria-hidden' => 'true', 'focusable' => 'false']) !!}</button>
                 </div>
             </section>
 
@@ -98,7 +98,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                                 <clipPath id="pgBoltClip"><path d="{{ $boltOutline }}" /></clipPath>
                                 <linearGradient id="pgLiquid" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="0" stop-color="var(--pg-prelaunch-liquid-light)" />
-                                    <stop offset=".5" stop-color="var(--pg-accent)" />
+                                    <stop offset=".5" stop-color="var(--md-sys-color-primary)" />
                                     <stop offset="1" stop-color="var(--pg-prelaunch-liquid-dark)" />
                                 </linearGradient>
                                 <linearGradient id="pgGlass" x1="0" y1="0" x2="1" y2="1">
@@ -187,14 +187,12 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                     </div>
                     <div class="pg-prelaunch__form-content">
                         <div class="pg-prelaunch__form-body">
-                            <div class="pg-sign-in__field">
-                                <label class="pg-sign-in__label" for="pg-prelaunch-email">{{ text('prelaunch.form.email') }}</label>
-                                <div class="pg-sign-in__control pg-sign-in__control--icon" data-pg-prelaunch-email-control>
-                                    <span class="pg-sign-in__icon" aria-hidden="true">{!! $icon('mail', 'pg-icon') !!}</span>
-                                    <input class="pg-input" type="email" id="pg-prelaunch-email" name="email" required placeholder="{{ text('prelaunch.form.email_placeholder') }}" autocomplete="email" aria-describedby="pg-prelaunch-email-error">
-                                    <span class="pg-sign-in__alert" data-pg-prelaunch-email-alert hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01" /></svg></span>
-                                </div>
-                                <p class="pg-sign-in__error" id="pg-prelaunch-email-error" data-pg-prelaunch-email-error hidden role="alert"></p>
+                            <div class="pg-text-field pg-text-field--leading pg-text-field--trailing" data-pg-prelaunch-email-control>
+                                <span class="pg-text-field__leading" aria-hidden="true">{!! $icon('mail', 'pg-icon') !!}</span>
+                                <input class="pg-text-field__input" type="email" id="pg-prelaunch-email" name="email" required placeholder="{{ text('prelaunch.form.email_placeholder') }}" autocomplete="email" aria-describedby="pg-prelaunch-email-error">
+                                <label class="pg-text-field__label" for="pg-prelaunch-email">{{ text('prelaunch.form.email') }}</label>
+                                <span class="pg-text-field__trailing" data-pg-prelaunch-email-alert hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" /></svg></span>
+                                <p class="pg-text-field__error" id="pg-prelaunch-email-error" data-pg-prelaunch-email-error hidden role="alert"></p>
                             </div>
                             <fieldset class="pg-prelaunch__apps">
                                 <legend>{{ text('prelaunch.form.apps_legend') }}</legend>
@@ -214,11 +212,11 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                             </fieldset>
                             <p class="pg-prelaunch__privacy">{{ text('prelaunch.form.privacy_note') }} <a href="{{ route(\Simplysmart\Polygon\Prelaunch\LegalDocument::Privacy->routeName()) }}">{{ text('prelaunch.form.privacy_link') }}</a>.</p>
                         </div>
-                        <p class="pg-field__error" data-pg-prelaunch-error hidden role="alert">{{ text('prelaunch.error') }}</p>
+                        <p class="pg-alert pg-alert--danger" data-pg-prelaunch-error hidden role="alert">{{ text('prelaunch.error') }}</p>
                     </div>
                     <div class="pg-prelaunch__form-foot">
                         <button type="button" class="pg-prelaunch__cancel" data-pg-prelaunch-close>{{ text_action('cancel') }}</button>
-                        <button type="submit" class="pg-button pg-button--soft" data-pg-prelaunch-submit>{!! $icon('check', 'pg-icon') !!}{{ text('prelaunch.form.submit') }}</button>
+                        <button type="submit" class="pg-button" data-pg-prelaunch-submit>{!! $icon('check', 'pg-icon') !!}{{ text('prelaunch.form.submit') }}</button>
                     </div>
                 </form>
 

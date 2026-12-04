@@ -17,8 +17,9 @@ use Simplysmart\Polygon\Enums\ColorTheme;
 use Simplysmart\Polygon\Providers\PolygonServiceProvider;
 
 /**
- * Tokeny motywu Polygon czytane wprost z arkuszy (ThemeAssets::THEMES), więc nowy token pojawia się w Preview bez zmian strony:
- * mixin `base` — wspólne, mixin o nazwie trybu (`light`, `dark`, `wcag`, `wcag-contrast`) — wartości trybu.
+ * Tokeny Material Design 3 strefy `polygon` (`--md-sys-*`, `--md-ref-*`) czytane wprost z arkuszy (ThemeAssets::THEMES),
+ * więc nowy token pojawia się w Preview bez zmian strony: mixin `base` — wspólne, mixin o nazwie trybu (`light`, `dark`,
+ * `wcag`, `wcag-contrast`) — wartości trybu.
  */
 final readonly class ThemeTokens
 {
@@ -27,7 +28,7 @@ final readonly class ThemeTokens
 
     private const string MIXIN_PATTERN = '/@mixin\s+([a-z-]+)\s*\{([^{}]*)\}/';
 
-    private const string TOKEN_PATTERN = '/(--pg-[a-z-]+):\s*([^;]+);/';
+    private const string TOKEN_PATTERN = '/(--md-(?:sys|ref)-[a-z0-9-]+):\s*([^;]+);/';
 
     /**
      * @var array<string, array<string, string>> Mixin => (token => wartość).
@@ -61,7 +62,7 @@ final readonly class ThemeTokens
     }
 
     /**
-     * Tokeny wspólne (zaokrąglenia, kroje).
+     * Tokeny wspólne (kroje, skala typografii, kształty, stany, ruch).
      *
      * @return array<string, string>
      */
@@ -71,7 +72,7 @@ final readonly class ThemeTokens
     }
 
     /**
-     * Tokeny trybu (kolory, cienie).
+     * Tokeny trybu (role kolorów, elevation, tło logowania).
      *
      * @return array<string, string>
      */

@@ -10,8 +10,8 @@
         @csrf
         <x-polygon::sign-in.field id="code" name="code" :label="$zone->signInText('code')" inputmode="numeric" autocomplete="one-time-code" maxlength="{{ $codeLength }}" pattern="[0-9]*" required autofocus />
         @if ($rememberDeviceDays !== null)
-            <label>
-                <input type="checkbox" id="remember_device" name="remember_device" value="1" @checked(old('remember_device'))>
+            <label class="pg-check">
+                <input class="pg-checkbox" type="checkbox" id="remember_device" name="remember_device" value="1" @checked(old('remember_device'))>
                 {{ $zone->signInText('remember_device', ['days' => $rememberDeviceDays]) }}
             </label>
         @endif

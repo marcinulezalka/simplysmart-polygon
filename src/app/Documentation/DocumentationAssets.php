@@ -26,11 +26,11 @@ final class DocumentationAssets
     /** @var list<string> Strona dokumentacji. */
     public const array ENTRIES = [
         'resources/scss/documentation/app.scss',
-        ...ThemeAssets::THEMES,
+        ...ThemeAssets::ENTRIES,
         'resources/js/documentation.js',
     ];
 
-    /** @var list<string> Przykład Preview polygonu (ramka): układ komponentów polygonu i motyw Polygon. */
+    /** @var list<string> Przykład Preview polygonu (ramka): układ komponentów polygonu i motyw Material Design 3. */
     public const array EXAMPLE = [
         ...NotificationAssets::ENTRIES,
         ...FloatingPanelAssets::ENTRIES,

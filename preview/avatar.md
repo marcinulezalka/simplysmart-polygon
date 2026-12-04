@@ -6,13 +6,13 @@
 - [Dostępność](#accessibility)
 - [Zasady](#rules)
 
-`<x-polygon::avatar>` to klasyczny avatar użytkownika w treści strony: zdjęcie albo inicjały, w kształcie kafelka ikony
+`<x-polygon::avatar>` to klasyczny avatar użytkownika w treści strony: zdjęcie albo inicjały w kole (M3), jak w
 [nawigacji](sidebar-nav-icon.md). Tym samym avatarem rysuje się [użytkownik w nawigacji](sidebar-nav-user.md).
 
 <a name="content"></a>
 ## W treści
 
-Ramka ma grubość pierścienia ikony i kolor użytkownika z przezroczystością. Avatar stoi przed nazwą, razem w `.pg-avatar-name`.
+Koło M3 z inicjałami albo zdjęciem na tle w kolorze użytkownika. Avatar stoi przed nazwą, razem w `.pg-avatar-name`.
 
 ```blade preview
 @php($photo = static fn (int $number): string => asset('vendor/polygon/preview/avatars/avatar-' . $number . '.jpg'))
@@ -73,7 +73,7 @@ Avatar obok nazwy jest ozdobny i czytnik ekranu go pomija. Avatar bez nazwy obok
 | Element | Wartość |
 | --- | --- |
 | Dane | `initials`, `photo` (adres zdjęcia), `color` (`#RRGGBB`) daje strefa |
-| Kształt | kafelek ikony nawigacji: domyślnie 2rem, zaokrąglenie 0.375 rozmiaru; nigdy koło |
-| Ramka | grubość `--pg-ring`, kolor użytkownika o kryciu `--pg-ring-opacity` |
-| Brak zdjęcia | inicjały w kolorze `--pg-title` na tle w odcieniu koloru użytkownika |
-| Brak koloru | `--pg-accent` |
+| Kształt | koło, domyślnie 2rem; rozmiary `size-6`…`size-24` |
+| Brak zdjęcia | inicjały `on-surface` na kolorze użytkownika zmieszanym z powierzchnią (24%), więc czytelne przy każdym kolorze |
+| Brak koloru | `primary` |
+| Bieżący użytkownik w nawigacji | druga obwódka w kolorze użytkownika |

@@ -15,8 +15,8 @@ linii tekstu (`height:1em`); atrybuty na komponencie ją nadpisują.
 
 ```blade preview
 <div class="pg-demo">
-    <div style="padding:1.5rem 2rem;border-radius:var(--pg-radius-card);background:#ffffff;color:#000000;"><x-polygon::brand-logo style="height:2rem;width:auto" /></div>
-    <div style="padding:1.5rem 2rem;border-radius:var(--pg-radius-card);background:#000000;color:#ffffff;"><x-polygon::brand-logo style="height:2rem;width:auto" /></div>
+    <div style="padding:1.5rem 2rem;border-radius:var(--md-sys-shape-corner-large);background:#ffffff;color:#000000;"><x-polygon::brand-logo style="height:2rem;width:auto" /></div>
+    <div style="padding:1.5rem 2rem;border-radius:var(--md-sys-shape-corner-large);background:#000000;color:#ffffff;"><x-polygon::brand-logo style="height:2rem;width:auto" /></div>
 </div>
 ```
 

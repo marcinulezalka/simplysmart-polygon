@@ -1,22 +1,26 @@
-# Motyw Polygon
+# Material Design 3
 
 - ## Podstawy
     - [Kolory](colors.md)
     - [Typografia](typography.md)
     - [Odstępy](spacing.md)
-    - [Zaokrąglenia i cień](radius-and-shadow.md)
+    - [Kształty i elevation](radius-and-shadow.md)
+    - [Responsywność](responsive.md)
     - [Ikony](icons.md)
     - [Marka](brand.md)
 - ## Komponenty
     - [Przyciski](buttons.md)
     - [Formularze](forms.md)
+    - [Listy](lists.md)
+    - [Nawigacja](navigation.md)
+    - [Okna, menu i postęp](dialogs.md)
     - [Klawiatura numeryczna PIN-u](pinpad.md)
     - [Karty](cards.md)
-    - [Nawigacja z ikon](sidebar-nav-icon.md)
+    - [Pasek nawigacji](sidebar-nav-icon.md)
     - [Użytkownik w nawigacji](sidebar-nav-user.md)
     - [Avatar](avatar.md)
     - [Tabele](tables.md)
-    - [Odznaki](badges.md)
+    - [Odznaki i chipy](badges.md)
     - [Alerty](alerts.md)
     - [Bloki kodu](code-blocks.md)
     - [Toasty](toasts.md)
@@ -28,4 +32,4 @@
     - [Layout dokumentacji](documentation-layout.md)
 - ## Zasady globalne
     - [Design system](introduction.md)
-    - [WCAG](wcag.md)
+    - [WCAG 2.2](wcag.md)

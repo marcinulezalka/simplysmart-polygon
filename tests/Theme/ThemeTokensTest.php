@@ -20,34 +20,71 @@ use Simplysmart\Polygon\Enums\ColorTheme;
 use Simplysmart\Polygon\Theme\ThemeTokens;
 
 /**
- * Motyw Polygon: komplet tokenów w każdym trybie i kontrast trybów WCAG (docs/assety.md → „Tryby kolorystyczne”).
+ * Motyw Material Design 3 strefy `polygon`: komplet tokenów w każdym trybie i kontrast WCAG 2.2 każdego trybu — jasny i
+ * ciemny co najmniej AA (4.5:1), `wcag` AA z wyraźniejszymi obrysami, `wcag-contrast` AAA (7:1) (docs/assety.md →
+ * „Motyw Material Design”).
  */
 final class ThemeTokensTest extends TestCase
 {
-    /** Kontrast obramowań kontrolek i obrysu fokusu (WCAG 1.4.11). */
+    /** Kontrast obrysów kontrolek i obrysu fokusu (WCAG 1.4.11, 2.4.13). */
     private const float CONTROL_RATIO = 3.0;
 
-    /** Tekst => tła, na których stoi w komponentach motywu i layoucie dokumentacji. */
-    private const array TEXT_PAIRS = [
-        '--pg-text' => ['--pg-bg', '--pg-bar', '--pg-surface', '--pg-sunken', '--pg-accent-bg', '--pg-info-bg', '--pg-success-bg', '--pg-warning-bg', '--pg-danger-bg'],
-        '--pg-title' => ['--pg-bg', '--pg-bar', '--pg-surface'],
-        '--pg-muted' => ['--pg-bg', '--pg-bar', '--pg-surface', '--pg-sunken'],
-        '--pg-accent' => ['--pg-bg', '--pg-surface', '--pg-accent-bg'],
-        '--pg-on-backdrop' => ['--pg-bg'],
-        '--pg-on-backdrop-fade' => ['--pg-bg'],
-        '--pg-info' => ['--pg-info-bg'],
-        '--pg-success' => ['--pg-success-bg'],
-        '--pg-warning' => ['--pg-warning-bg'],
-        '--pg-danger' => ['--pg-surface', '--pg-danger-bg'],
-        '--pg-on-accent' => ['--pg-accent', '--pg-accent-hover', '--pg-danger'],
+    /** Powierzchnie, na których stoją treść, kontrolki i obrys fokusu. */
+    private const array SURFACES = [
+        '--md-sys-color-surface',
+        '--md-sys-color-surface-bright',
+        '--md-sys-color-surface-container-lowest',
+        '--md-sys-color-surface-container-low',
+        '--md-sys-color-surface-container',
+        '--md-sys-color-surface-container-high',
+        '--md-sys-color-surface-container-highest',
+    ];
+
+    /** Kolory treści stojące na powierzchniach (tekst, ikony, przyciski tekstowe, kolory znaczeniowe). */
+    private const array ON_SURFACES = [
+        '--md-sys-color-on-surface',
+        '--md-sys-color-on-surface-variant',
+        '--md-sys-color-primary',
+        '--md-sys-color-error',
+        '--md-sys-color-success',
+        '--md-sys-color-warning',
+        '--md-sys-color-info',
+    ];
+
+    /** Pary rola => tło roli (przyciski, kontenery, odznaki, snackbar). */
+    private const array ROLE_PAIRS = [
+        '--md-sys-color-on-primary' => '--md-sys-color-primary',
+        '--md-sys-color-on-primary-container' => '--md-sys-color-primary-container',
+        '--md-sys-color-on-secondary' => '--md-sys-color-secondary',
+        '--md-sys-color-on-secondary-container' => '--md-sys-color-secondary-container',
+        '--md-sys-color-on-tertiary' => '--md-sys-color-tertiary',
+        '--md-sys-color-on-tertiary-container' => '--md-sys-color-tertiary-container',
+        '--md-sys-color-on-error' => '--md-sys-color-error',
+        '--md-sys-color-on-error-container' => '--md-sys-color-error-container',
+        '--md-sys-color-on-success' => '--md-sys-color-success',
+        '--md-sys-color-on-success-container' => '--md-sys-color-success-container',
+        '--md-sys-color-on-warning' => '--md-sys-color-warning',
+        '--md-sys-color-on-warning-container' => '--md-sys-color-warning-container',
+        '--md-sys-color-on-info' => '--md-sys-color-info',
+        '--md-sys-color-on-info-container' => '--md-sys-color-info-container',
+        '--md-sys-color-inverse-on-surface' => '--md-sys-color-inverse-surface',
+        '--md-sys-color-inverse-primary' => '--md-sys-color-inverse-surface',
     ];
 
     /**
-     * @return array<string, array{ColorTheme, float}>
+     * @return array<string, array{ColorTheme, float, list<string>}> Tryb, minimalny kontrast tekstu, obrysy z kontrastem 3:1.
      */
-    public static function wcagModes(): array
+    public static function modes(): array
     {
-        return ['wcag' => [ColorTheme::Wcag, 4.5], 'wcag-contrast' => [ColorTheme::WcagContrast, 7.0]];
+        $outline = ['--md-sys-color-outline', '--md-sys-color-focus-ring'];
+        $strict = [...$outline, '--md-sys-color-outline-variant'];
+
+        return [
+            'light' => [ColorTheme::Light, 4.5, $outline],
+            'dark' => [ColorTheme::Dark, 4.5, $outline],
+            'wcag' => [ColorTheme::Wcag, 4.5, $strict],
+            'wcag-contrast' => [ColorTheme::WcagContrast, 7.0, $strict],
+        ];
     }
 
     #[Test]
@@ -56,33 +93,46 @@ final class ThemeTokensTest extends TestCase
         $tokens = new ThemeTokens();
 
         $this->assertSame([ColorTheme::Light, ColorTheme::Dark, ColorTheme::Wcag, ColorTheme::WcagContrast], $tokens->modes());
-        $this->assertArrayHasKey('--pg-radius', $tokens->base());
+        $this->assertArrayHasKey('--md-sys-shape-corner-full', $tokens->base());
+        $this->assertArrayHasKey('--md-sys-typescale-body-large', $tokens->base());
 
         foreach ($tokens->modes() as $mode) {
             $this->assertSame(array_keys($tokens->of(ColorTheme::Light)), array_keys($tokens->of($mode)), $mode->value);
         }
     }
 
+    /**
+     * @param list<string> $outlines
+     */
     #[Test]
-    #[DataProvider('wcagModes')]
-    public function wcag_modes_keep_their_contrast(ColorTheme $mode, float $minimum): void
+    #[DataProvider('modes')]
+    public function every_mode_keeps_its_contrast(ColorTheme $mode, float $minimum, array $outlines): void
     {
         $colors = (new ThemeTokens())->of($mode);
         $failed = [];
+        $check = function (string $front, string $back, float $required) use ($colors, &$failed): void {
+            $ratio = $this->contrast($colors[$front], $colors[$back]);
 
-        foreach (self::TEXT_PAIRS as $text => $backgrounds) {
-            foreach ($backgrounds as $background) {
-                $ratio = $this->contrast($colors[$text], $colors[$background]);
+            if ($ratio < $required) {
+                $failed[] = sprintf('%s / %s: %.2f < %.1f', $front, $back, $ratio, $required);
+            }
+        };
 
-                if ($ratio < $minimum) {
-                    $failed[] = sprintf('%s / %s: %.2f', $text, $background, $ratio);
-                }
+        foreach (self::SURFACES as $surface) {
+            foreach (self::ON_SURFACES as $text) {
+                $check($text, $surface, $minimum);
+            }
+
+            foreach ($outlines as $outline) {
+                $check($outline, $surface, self::CONTROL_RATIO);
             }
         }
 
+        foreach (self::ROLE_PAIRS as $text => $background) {
+            $check($text, $background, $minimum);
+        }
+
         $this->assertSame([], $failed);
-        $this->assertGreaterThanOrEqual(self::CONTROL_RATIO, $this->contrast($colors['--pg-control'], $colors['--pg-surface']));
-        $this->assertGreaterThanOrEqual(self::CONTROL_RATIO, $this->contrast($colors['--pg-focus'], $colors['--pg-bg']));
     }
 
     private function contrast(string $first, string $second): float
