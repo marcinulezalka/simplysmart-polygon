@@ -32,3 +32,40 @@ trasach z jej prefiksem (`organizations.index` → `organizations.*`).
 
 `<x-polygon::icon name="…" />` rysuje ikonę konturową 24 × 24 z `View\IconPaths` (ozdobną, `aria-hidden`); nazwę czynności
 niesie etykieta elementu. Nieznana nazwa daje pustą ikonę.
+
+## Komunikaty
+
+Akcje sekcji wracają przekierowaniem z komunikatem `Http\StatusMessage::KEY` (alert sukcesu nad treścią) albo z błędami
+walidacji (alert z pierwszym błędem, pole oznaczone przy formularzu). Przyciski zmian widzi tylko konto z uprawnieniem
+`*.manage` (`PanelScreen::can()`); trasy zmian są dodatkowo chronione middleware i limitem żądań (`throttle:60,1`,
+pobieranie z serwisów zewnętrznych `throttle:6,1`).
+
+## Słowniki
+
+`/polygon/settings/dictionaries/{zakładka}` (`dictionaries.view`, zmiany `dictionaries.manage`), zakładki w
+`Panel\DictionaryTab`:
+
+- **Kraje, Języki, Waluty** — wyszukiwanie po nazwie i kodzie, włączanie i wyłączanie wpisu (wpisu domyślnego nie da się
+  wyłączyć — `DictionaryManagement`).
+- **Kursy walut** — filtr waluty, tabela stronicowana (50 na stronę), kurs ręczny na dzień bez kursu NBP, pobranie tabeli A
+  z 31 dni wstecz; usunąć można tylko kurs ręczny.
+- **Święta** — kraj i rok, dzień wolny ręczny, pobranie świąt ogólnokrajowych z Nager.Date (wpisów ręcznych nie zmienia);
+  usunąć można tylko wpis ręczny.
+- **Stawki VAT** — stawki kraju z okresem obowiązywania; nowa stawka podstawowa kończy poprzednią, istniejącą stawkę
+  kończy się datą „Obowiązuje do”.
+
+Widoki zakładek: `polygon::panel.dictionaries.<zakładka>`; kontrolery `Panel\DictionaryController` (odczyt)
+i `Panel\DictionaryActionController` (zmiany).
+
+## Prośby o aktualizację słowników
+
+`/polygon/settings/dictionary-updates` (`dictionaries.view`, decyzje `dictionaries.manage`): lista próśb stref
+(docs/baza-danych.md §14) z liczbą oczekujących; zatwierdzenie wysyła zadanie aktualizacji do kolejki, odrzucenie kończy
+prośbę. Decyzję podejmuje się raz.
+
+## Dokumenty prawne
+
+`/polygon/settings/legal/{dokument}` (`settings.view`, zmiany `settings.manage`), zakładki według
+`Enums\LegalDocumentType` (polityka cookies, polityka prywatności, RODO). Formularz zapisuje szkic tytułu i treści
+(Markdown) w każdym języku aplikacji; „Opublikuj” zamienia szkic w kolejną wersję, gdy ma tytuł i treść w języku
+domyślnym. Pod formularzem lista opublikowanych wersji z oznaczeniem bieżącej (docs/baza-danych.md §23).

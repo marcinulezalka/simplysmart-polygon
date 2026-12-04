@@ -57,3 +57,28 @@ html { scroll-padding-top: $header + 1rem; }
 @media (prefers-reduced-motion: reduce) {
     .pg-panel.has-menu .pg-panel__nav, .pg-panel__card::after { transition: none; }
 }
+
+// Sekcje ekranów panelu: zakładki, karty formularzy, tabele, komunikaty.
+.pg-panel__tabs { margin: 0 0 1rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.pg-panel__message { margin: 0 0 1.5rem; }
+.pg-panel__section { margin: 0 0 1.5rem; }
+.pg-panel__section > h2 { margin: 0 0 1rem; }
+.pg-panel__fields { display: grid; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; border: 0; }
+.pg-panel__fields .pg-text-field { max-width: none; }
+.pg-panel__body { min-height: 16rem; font-family: var(--md-ref-typeface-mono); }
+.pg-panel__empty { color: var(--md-sys-color-on-surface-variant); }
+.pg-panel__actions-cell { white-space: nowrap; }
+.pg-panel__actions-cell form { display: inline-block; margin: 0; }
+.pg-panel__filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0 0 1.5rem; }
+.pg-panel__filters .pg-text-field { flex: 1 1 16rem; max-width: 28rem; }
+.pg-panel__year.pg-text-field { flex: 0 1 8rem; }
+.pg-panel__filter-field.pg-text-field { flex: 0 1 18rem; }
+.pg-panel__fields > .pg-text-field + .pg-text-field, .pg-panel__filters > .pg-text-field + .pg-text-field { margin: 0; }
+.pg-panel__select { display: inline-flex; flex-direction: column; gap: 0.25rem; }
+.pg-panel__select > span { color: var(--md-sys-color-on-surface-variant); }
+.pg-panel__count { margin: 0 0 0.75rem; color: var(--md-sys-color-on-surface-variant); }
+.pg-panel__forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; margin: 0 0 1.5rem; }
+.pg-panel__fields--row { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: start; }
+.pg-panel__inline-form { display: inline-flex; gap: 0.5rem; align-items: center; }
+.pg-panel__date { min-height: 2.5rem; padding: 0 0.5rem; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-extra-small); background: transparent; color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-medium); }
+.pg-panel__pager { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: center; margin: 1.5rem 0 0; }

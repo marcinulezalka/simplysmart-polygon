@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/polygon.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+namespace Simplysmart\Polygon\Panel;
+
+use Simplysmart\Polygon\Contracts\HasLabel;
+use Simplysmart\Polygon\Localization\Dictionary;
+use Simplysmart\Polygon\Localization\PackageText;
+
+/**
+ * Zakładka sekcji „Słowniki” panelu (wartość = segment adresu): kraje, języki i waluty (włączanie wpisów), kursy walut,
+ * święta i stawki VAT.
+ */
+enum DictionaryTab: string implements HasLabel
+{
+    case Countries = 'countries';
+    case Languages = 'languages';
+    case Currencies = 'currencies';
+    case ExchangeRates = 'exchange-rates';
+    case Holidays = 'holidays';
+    case TaxRates = 'tax-rates';
+
+    /**
+     * Słownik wpisów włączanych przez administratora; null — zakładka innego rodzaju.
+     */
+    public function dictionary(): ?Dictionary
+    {
+        return Dictionary::tryFrom($this->value);
+    }
+
+    public function label(): string
+    {
+        return PackageText::get('panel.dictionaries.tabs.' . $this->value);
+    }
+}

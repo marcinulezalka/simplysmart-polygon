@@ -18,6 +18,8 @@ use Simplysmart\Polygon\Contracts\CurrentAccount;
 use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
 use Simplysmart\Polygon\Navigation\ZoneNavigation;
+use Simplysmart\Polygon\Permissions\RoutePermissions;
+use Simplysmart\Polygon\Zones\PolygonPermission;
 
 /**
  * Dane layoutu panelu (`polygon::layouts.panel`) dla bieżącego konta: widoczne sekcje pogrupowane do szuflady
@@ -49,5 +51,22 @@ final readonly class PanelScreen
         }
 
         return ['navigation' => $groups, 'sections' => $sections];
+    }
+
+    /**
+     * Czy bieżące konto ma uprawnienie w strefie (w zespole i roli ustawionych dla żądania) — np. przycisk zmiany na ekranie
+     * dostępnym do podglądu.
+     */
+    public function can(PolygonPermission $permission): bool
+    {
+        return RoutePermissions::grants($this->account->require(), $this->zone->get()->guard, [$permission->value]);
+    }
+
+    /**
+     * Nazwa trasy strefy `polygon` z krótkiej nazwy (`legal-documents.index` → `polygon.legal-documents.index`).
+     */
+    public function route(string $name): string
+    {
+        return $this->zone->get()->routeName($name);
     }
 }

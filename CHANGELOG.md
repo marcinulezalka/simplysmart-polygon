@@ -23,6 +23,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   paskiem i szufladą nawigacji (modalną poniżej 840 px), pulpit z kartami sekcji jako strona startowa po zalogowaniu
   (`Panel\PanelZoneHome` zamiast Docs), nawigacja według uprawnień tras (`Navigation\ZoneNavigation`, także dla stref
   paczek) i ikony `<x-polygon::icon>`.
+- Sekcje panelu (docs/panel.md): „Słowniki” (kraje, języki i waluty z wyszukiwaniem i włączaniem, kursy walut z kursem
+  ręcznym i pobraniem z NBP, święta z dniem wolnym ręcznym i pobraniem z Nager.Date, stawki VAT z dodaniem
+  i zakończeniem), „Prośby o aktualizację” słowników (zatwierdzenie i odrzucenie) i „Dokumenty prawne” (szkic
+  w każdym języku, publikacja wersji, lista wersji); komunikaty akcji i błędy walidacji w layoucie panelu.
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`

@@ -34,6 +34,14 @@ final class IconPaths
         'shield' => 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
         'logout' => 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
         'chevron-right' => 'M9 6l6 6-6 6',
+        'check' => 'M5 12.5l4.5 4.5L19 7.5',
+        'close' => 'M6 6l12 12M18 6 6 18',
+        'alert' => 'M12 3 2 20h20zM12 10v4M12 17h.01',
+        'save' => 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7',
+        'publish' => 'M12 16V4M7 9l5-5 5 5M5 20h14',
+        'cookie' => 'M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5zM8.5 11.5h.01M12 16h.01M15.5 14h.01',
+        'lock' => 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+        'shield-check' => 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4',
     ];
 
     public static function for(string $name): string

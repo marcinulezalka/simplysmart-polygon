@@ -1,7 +1,8 @@
 {{-- Layout panelu zarządzania strefy `polygon` w Material Design 3 (resources/scss/polygon/panel.scss): górny pasek aplikacji
 (przycisk szuflady, nazwa aplikacji, tryb koloru i rozmiar tekstu, bezpieczeństwo konta, wylogowanie) i szuflada nawigacji
 z sekcjami, które konto może otworzyć (Panel\PanelScreen: $navigation). Klasy okna M3: do 840 px szuflada modalna z przycisku
-w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje: `title` (nagłówek strony i <title>), `content`. --}}
+w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje: `title` (nagłówek strony i <title>), `content`; komunikat wyniku
+(Http\StatusMessage) i pierwszy błąd walidacji nad treścią. --}}
 @inject('themePreference', \Simplysmart\Polygon\View\ColorThemePreference::class)
 @inject('fontSizePreference', \Simplysmart\Polygon\View\FontSizePreference::class)
 <!DOCTYPE html>
@@ -57,6 +58,12 @@ w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje
         </nav>
         <main class="pg-panel__main" id="pg-panel-content" tabindex="-1">
             <h1 class="pg-panel__title pg-headline-medium">@yield('title')</h1>
+            @if (session(\Simplysmart\Polygon\Http\StatusMessage::KEY))
+                <div class="pg-panel__message pg-alert pg-alert--success" role="status"><x-polygon::icon name="check" /><p>{{ session(\Simplysmart\Polygon\Http\StatusMessage::KEY) }}</p></div>
+            @endif
+            @if ($errors->any())
+                <div class="pg-panel__message pg-alert pg-alert--danger" role="alert"><x-polygon::icon name="alert" /><p>{{ $errors->first() }}</p></div>
+            @endif
             @yield('content')
         </main>
     </div>

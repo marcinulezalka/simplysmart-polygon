@@ -57,7 +57,8 @@ class PanelTest extends ZoneTestCase
             ->assertSee('Strefy i konta')
             ->assertSee('Dokumentacja')
             ->assertSee(route('polygon.zones.index'), false)
-            ->assertDontSee('Dokumenty prawne');
+            ->assertSee('Dokumenty prawne')
+            ->assertDontSee('Administratorzy');
     }
 
     public function test_an_account_without_permissions_sees_only_open_sections(): void
