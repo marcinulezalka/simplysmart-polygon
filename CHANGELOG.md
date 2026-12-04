@@ -52,6 +52,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Zadania konta: osobista lista TODO z kolejnymi numerami, stanami (`Enums\TaskStatus`), terminem i linkami do
   commitów (tabela `account_tasks`, `Tasks\AccountTasks`, `Queries\Tasks\AccountTaskList`, `Tasks\TaskOwner`) i sekcja
   panelu „Zadania”. Wymaga migracji.
+- Członkowie organizacji w panelu: role członka w organizacji, dołączenie istniejącego konta dowolnej strefy po adresie
+  e-mail i odłączenie razem z rolami w organizacji (`Organizations\OrganizationMemberChanges`).
+- Sekcja „Typy jednostek” (dodanie z kodem z nazwy, zmiana, włączenie i wyłączenie —
+  `Organizations\OrganizationUnitTypeManagement`, `OrganizationUnitTypeData`, `Queries\Organizations\OrganizationUnitTypeList`),
+  typ jednostki w formularzu organizacji i ikony organizacji w `View\IconPaths`.
+- Lista konfiguracji systemu na pulpicie panelu ze stanem zadań wyliczanym z danych (`Panel\Setup`).
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`

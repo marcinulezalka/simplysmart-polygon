@@ -22,7 +22,7 @@ $maxCommits. --}}
     @if ($unfinished === [])
         <p class="pg-panel__muted">{{ text('polygon::panel.tasks.none') }}</p>
     @else
-        <ul class="pg-panel__tasks">
+        <ul class="pg-panel__entries">
             @foreach ($unfinished as $task)
                 @include('polygon::panel.tasks.item', ['task' => $task])
             @endforeach
@@ -31,7 +31,7 @@ $maxCommits. --}}
 
     @if ($done !== [])
         <h2 class="pg-panel__heading">{{ text('polygon::panel.tasks.recently_done') }}</h2>
-        <ul class="pg-panel__tasks">
+        <ul class="pg-panel__entries">
             @foreach ($done as $task)
                 @include('polygon::panel.tasks.item', ['task' => $task])
             @endforeach

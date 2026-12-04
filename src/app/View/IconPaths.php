@@ -56,6 +56,19 @@ final class IconPaths
         'link-off' => 'M10 14a4 4 0 0 0 5.7 0l1-1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7M13 5.3l.3-.3a4 4 0 0 1 5.7 5.7l-.3.3M3 3l18 18',
         'undo' => 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
         'redo' => 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+        // Ikony organizacji i typów jednostek (Models\Organization::ICONS).
+        'building' => 'M5 21V4h10v17M15 9h4v12M3 21h18M8 8h2M8 12h2M8 16h2',
+        'users' => 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.6 3 5.2',
+        'cross' => 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+        'heart' => 'M12 20s-7-4.4-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.6-9 9-9 9z',
+        'activity' => 'M3 12h4l3-8 4 16 3-8h4',
+        'invoice' => 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',
+        'settings' => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1',
+        'clipboard' => 'M8 3h8v4H8zM8 5H5v16h14V5h-3M9 12h6M9 16h6',
+        'cpu' => 'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4',
+        'book-open' => 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z',
+        'home' => 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5',
+        'grid' => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
     ];
 
     public static function for(string $name): string

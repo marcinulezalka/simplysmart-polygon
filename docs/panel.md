@@ -28,6 +28,15 @@ trasach z jej prefiksem (`organizations.index` → `organizations.*`).
 
 `Navigation\ZoneNavigation` jest ogólny: paczka strefy może z niego zbudować własną nawigację według uprawnień tras.
 
+## Konfiguracja systemu
+
+Pulpit zaczyna się listą konfiguracji (`Panel\Setup\SetupChecklist`): zadania `Panel\Setup\SetupStep` w kolejności
+wykonywania, każde z łączem do sekcji, w której się je wykonuje, tylko gdy konto może ją otworzyć. Stan wynika z danych
+(`Panel\Setup\SetupProgress`), bez zapisanego postępu: instalacja (zawsze), drugi administrator, kursy włączonych
+walut obcych z ostatnich 7 dni, święta bieżącego roku i stawki VAT każdego włączonego kraju, włączony typ jednostki,
+organizacja poza operatorem, właściciel w każdej strefie z rejestru właścicieli, opublikowane wszystkie dokumenty
+prawne i brak oczekujących próśb o aktualizację słowników. Gdy wszystko jest zrobione, lista się zwija.
+
 ## Ikony
 
 `<x-polygon::icon name="…" />` rysuje ikonę konturową 24 × 24 z `View\IconPaths` (ozdobną, `aria-hidden`); nazwę czynności
@@ -118,6 +127,24 @@ Zmiany (`organizations.manage`) przechodzą przez `Organizations\OrganizationMan
   nie można wyłączyć ani przenieść.
 
 Organizacji się nie usuwa. Odrzuconą zmianę (`OrganizationChangeRejected`) panel pokazuje jako błąd formularza.
+
+Pole „Typ jednostki” wybiera typ z włączonych typów (`Organizations\OrganizationUnitTypeManagement::assign()`);
+dotychczasowy wyłączony typ zostaje do wyboru.
+
+Członkowie na karcie (`organizations.manage`, `Organizations\OrganizationMemberChanges`): tabela pokazuje role członka
+w tej organizacji. „Dodaj członka” dołącza istniejące konto wybranej strefy (strefy z logowaniem) po adresie e-mail do
+aktywnej organizacji. Odłączenie odbiera też role konta w tej organizacji (wpisy `role_revoked` z aktorem w dzienniku
+bezpieczeństwa konta) i kończy jego sesje. Własnego konta i konta innego administratora bez kompletu jego uprawnień
+panel nie odłącza (`Panel\AdministratorGuard`). Członków organizacji operatora wyznacza rola hero, więc jej lista jest
+tylko do odczytu.
+
+## Typy jednostek
+
+`/polygon/settings/unit-types` (`settings.view`, zmiany `settings.manage`): słownik `organization_unit_types` —
+nazwa, kod z nazwy (stały, unikalny także wśród usuniętych), prefiks numeru jednostki (wielkie litery, cyfry i `/ . -`),
+ikona z `Models\Organization::ICONS` (ikony w `View\IconPaths`), struktura wewnętrzna i widoczność nowych jednostek
+w publicznym grafiku, z liczbą jednostek. Wyłączony typ znika z wyboru, a jednostki go zachowują
+(`Organizations\OrganizationUnitTypeManagement`, `Queries\Organizations\OrganizationUnitTypeList`).
 
 ## Dziennik zdarzeń
 

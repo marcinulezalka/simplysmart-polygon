@@ -13,16 +13,20 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
+use Illuminate\Support\Facades\DB;
 use Simplysmart\Polygon\Database\Seeders\CountriesSeeder;
 use Simplysmart\Polygon\Database\Seeders\CurrenciesSeeder;
 use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Enums\RecordStatus;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\Organization;
+use Simplysmart\Polygon\Models\OrganizationMember;
+use Simplysmart\Polygon\Permissions\OrganizationRoles;
 use Simplysmart\Polygon\Organizations\OrganizationData;
 use Simplysmart\Polygon\Organizations\OrganizationManagement;
 use Simplysmart\Polygon\Organizations\OrganizationMembership;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
+use Simplysmart\Polygon\Tests\Fixtures\Zones\BetaAccount;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
 /**
@@ -95,6 +99,45 @@ class PanelOrganizationsTest extends ZoneTestCase
         $this->get(route('polygon.organizations.show', ['organization' => $acme->token]))->assertOk()
             ->assertSee('Członkowie (1)')->assertSee('Jan Kowalski')->assertSee('jan@example.com')->assertSee('alpha');
         $this->get(route('polygon.organizations.show', ['organization' => 'missing']))->assertNotFound();
+    }
+
+    public function test_members_join_and_leave_with_their_roles(): void
+    {
+        $acme = $this->app->make(OrganizationManagement::class)->create(new OrganizationData('Acme'));
+        $beta = $this->account(BetaAccount::class, ['name' => 'Ewa Lis', 'email' => 'ewa@example.com']);
+        $this->signedIn($this->support(), 'polygon');
+
+        $this->post(route('polygon.organizations.members.store', ['organization' => $acme->token]), ['member_zone' => 'beta', 'member_email' => 'nikt@example.com'])
+            ->assertSessionHasErrors('member_email');
+        $this->post(route('polygon.organizations.members.store', ['organization' => $acme->token]), ['member_zone' => 'nowhere', 'member_email' => 'ewa@example.com'])
+            ->assertSessionHasErrors('member_zone');
+        $this->post(route('polygon.organizations.members.store', ['organization' => $acme->token]), ['member_zone' => 'beta', 'member_email' => 'EWA@example.com'])
+            ->assertSessionHasNoErrors()->assertRedirect(route('polygon.organizations.show', ['organization' => $acme->token]) . '#org-members');
+        $this->app->make(OrganizationRoles::class)->assignIn($beta, ['owner'], $acme);
+        $this->get(route('polygon.organizations.show', ['organization' => $acme->token]))->assertOk()
+            ->assertSee('Członkowie (1)')->assertSee('Ewa Lis')->assertSee('Dodaj członka')->assertSee('Odłącz Ewa Lis');
+
+        $this->delete(route('polygon.organizations.members.destroy', ['organization' => $acme->token, 'managedZone' => 'beta', 'account' => $beta->token]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame([], $this->app->make(OrganizationRoles::class)->names($beta, $acme->id));
+        $this->assertFalse(OrganizationMember::query()->where(Organization::FOREIGN_KEY, $acme->id)->exists());
+        $this->assertTrue(DB::table('account_events')->where('zone', 'beta')->where('type', 'role_revoked')->exists());
+        $this->delete(route('polygon.organizations.members.destroy', ['organization' => $acme->token, 'managedZone' => 'beta', 'account' => $beta->token]))->assertNotFound();
+    }
+
+    public function test_the_operator_organization_and_own_account_stay_unchanged(): void
+    {
+        $hero = Organization::query()->findOrFail(Organization::HERO_ID);
+        $support = $this->support();
+        $this->app->make(OrganizationMembership::class)->add($support, $hero);
+        $this->signedIn($support, 'polygon');
+
+        $this->get(route('polygon.organizations.show', ['organization' => $hero->token]))->assertOk()->assertDontSee('Dodaj członka')->assertSee('wyznacza rola hero');
+        $this->post(route('polygon.organizations.members.store', ['organization' => $hero->token]), ['member_zone' => 'polygon', 'member_email' => 'support@simplysmart.pl'])
+            ->assertSessionHasErrors('member_email');
+        $this->delete(route('polygon.organizations.members.destroy', ['organization' => $hero->token, 'managedZone' => 'polygon', 'account' => $support->token]))
+            ->assertSessionHasErrors('member');
+        $this->assertTrue(OrganizationMember::query()->where(Organization::FOREIGN_KEY, $hero->id)->exists());
     }
 
     public function test_view_only_accounts_see_but_cannot_change(): void

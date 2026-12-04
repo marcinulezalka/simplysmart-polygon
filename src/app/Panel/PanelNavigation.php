@@ -41,6 +41,7 @@ final class PanelNavigation
         'administrators' => ['administrators.index', 'people', PanelGroup::Management],
         'audit' => ['audit.index', 'history', PanelGroup::Management],
         'dictionaries' => ['dictionaries.index', 'globe', PanelGroup::Settings],
+        'unit_types' => ['unit-types.index', 'grid', PanelGroup::Settings],
         'dictionary_updates' => ['dictionary-updates.index', 'inbox', PanelGroup::Settings],
         'legal_documents' => ['legal-documents.index', 'document', PanelGroup::Settings],
         'consents' => ['consents.index', 'cookie', PanelGroup::Settings],

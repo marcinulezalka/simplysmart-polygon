@@ -19,14 +19,17 @@ use Illuminate\Http\Request;
 use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
 use Simplysmart\Polygon\Panel\PanelNavigation;
 use Simplysmart\Polygon\Panel\PanelScreen;
+use Simplysmart\Polygon\Panel\Setup\SetupChecklist;
 
 /**
- * Pulpit panelu zarządzania strefy `polygon`: karta każdej sekcji, którą konto może otworzyć (bez samego pulpitu).
+ * Pulpit panelu zarządzania strefy `polygon`: lista konfiguracji systemu (Panel\Setup\SetupChecklist) i karta każdej
+ * sekcji, którą konto może otworzyć (bez samego pulpitu).
  */
 final readonly class DashboardController
 {
     public function __construct(
         private PanelScreen $screen,
+        private SetupChecklist $setup,
         private ViewFactory $views,
     ) {}
 
@@ -35,6 +38,6 @@ final readonly class DashboardController
         $data = $this->screen->data($request);
         $cards = array_values(array_filter($data['sections'], static fn(VisibleNavigationItem $section): bool => ! str_ends_with($section->item->route, PanelNavigation::DASHBOARD)));
 
-        return $this->views->make('polygon::panel.dashboard', [...$data, 'cards' => $cards]);
+        return $this->views->make('polygon::panel.dashboard', [...$data, 'cards' => $cards, 'setup' => $this->setup->items()]);
     }
 }

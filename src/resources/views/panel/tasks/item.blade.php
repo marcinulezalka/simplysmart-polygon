@@ -3,15 +3,15 @@ commity i akcje zależne od stanu. Formularze zmiany treści i przekazania do sp
 $task: Models\AccountTask, $maxCommits. --}}
 @php($id = 'task-' . $task->token)
 @php($done = $task->status->isDone())
-<li class="pg-panel__task pg-card pg-card--outlined" aria-labelledby="{{ $id }}-name">
-    <div class="pg-panel__task-head">
+<li class="pg-panel__entry pg-card pg-card--outlined" aria-labelledby="{{ $id }}-name">
+    <div class="pg-panel__entry-head">
         <form method="POST" action="{{ route('polygon.tasks.toggle', ['task' => $task->token]) }}">
             @csrf
             <button @class(['pg-icon-button', 'pg-panel__task-toggle', 'is-done' => $done]) type="submit" aria-pressed="{{ $done ? 'true' : 'false' }}" aria-label="{{ text($done ? 'polygon::panel.tasks.reopen' : 'polygon::panel.tasks.mark_done', ['issue' => $task->issue]) }}" title="{{ text($done ? 'polygon::panel.tasks.reopen' : 'polygon::panel.tasks.mark_done', ['issue' => $task->issue]) }}"><x-polygon::icon name="check" /></button>
         </form>
-        <div class="pg-panel__task-text">
-            <h3 class="pg-panel__task-name pg-title-medium" id="{{ $id }}-name"><span class="pg-panel__muted">#{{ $task->issue }}</span> {{ $task->name }}</h3>
-            <p class="pg-panel__task-meta">
+        <div class="pg-panel__entry-text">
+            <h3 class="pg-panel__entry-name pg-title-medium" id="{{ $id }}-name"><span class="pg-panel__muted">#{{ $task->issue }}</span> {{ $task->name }}</h3>
+            <p class="pg-panel__entry-meta">
                 <span @class(['pg-badge', 'pg-badge--' . $task->status->tone() => $task->status->tone() !== ''])>{{ $task->status->label() }}</span>
                 @if ($task->due_on !== null && ! $done)
                     <span @class(['pg-badge', 'pg-badge--danger' => $task->due_on->isPast() && ! $task->due_on->isToday()])>{{ text('polygon::panel.tasks.due', ['date' => local_date($task->due_on, 'L')]) }}</span>
@@ -39,14 +39,14 @@ $task: Models\AccountTask, $maxCommits. --}}
         </ul>
     @endif
     @unless ($done)
-        <div class="pg-panel__task-actions">
+        <div class="pg-panel__entry-actions">
             @if ($task->status === \Simplysmart\Polygon\Enums\TaskStatus::Open)
                 <form method="POST" action="{{ route('polygon.tasks.start', ['task' => $task->token]) }}">
                     @csrf
                     <button class="pg-button pg-button--tonal" type="submit">{{ text('polygon::panel.tasks.start') }}</button>
                 </form>
             @endif
-            <details class="pg-panel__task-details" @if (old('_check') === $task->token) open @endif>
+            <details class="pg-panel__entry-details" @if (old('_check') === $task->token) open @endif>
                 @php($checking = $task->status === \Simplysmart\Polygon\Enums\TaskStatus::Check)
                 <summary class="pg-button pg-button--outlined">{{ text($checking ? 'polygon::panel.tasks.change_commits' : 'polygon::panel.tasks.submit_check') }}</summary>
                 <form method="POST" action="{{ route('polygon.tasks.check', ['task' => $task->token]) }}" class="pg-panel__fields">
@@ -62,7 +62,7 @@ $task: Models\AccountTask, $maxCommits. --}}
             </details>
         </div>
     @endunless
-    <details class="pg-panel__task-details" @if (old('_task') === $task->token) open @endif>
+    <details class="pg-panel__entry-details" @if (old('_task') === $task->token) open @endif>
         <summary class="pg-button pg-button--text"><x-polygon::icon name="edit" />{{ text('polygon::panel.tasks.edit') }}</summary>
         <form method="POST" action="{{ route('polygon.tasks.update', ['task' => $task->token]) }}" class="pg-panel__fields">
             @csrf

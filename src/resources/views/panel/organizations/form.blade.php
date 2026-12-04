@@ -1,7 +1,8 @@
 {{-- Karta organizacji (Http\Controllers\Panel\OrganizationController::create, show): dane podstawowe z miejscem w drzewie,
 identyfikatory, kontakt i adres w grupach pól; bez `organizations.manage` pola są tylko do odczytu. Przy istniejącej
-organizacji także wyłączenie albo włączenie i lista członków ze wszystkich stref. $organization: ?Models\Organization,
-$parent: ?Models\Organization, $parents: list<array{organization, depth}>, $countries, $members: list<array{zone, account,
+organizacji także wyłączenie albo włączenie i lista członków ze wszystkich stref z rolami w organizacji, z dołączaniem
+istniejącego konta i odłączaniem (Http\Controllers\Panel\OrganizationMemberController; poza organizacją operatora). $organization: ?Models\Organization,
+$parent: ?Models\Organization, $parents: list<array{organization, depth}>, $countries, $memberZones: list<ZoneDefinition>, $unitTypes: Collection<OrganizationUnitType> (włączone), $members: list<array{zone, account, roles,
 since}>, $canManage. --}}
 @extends('polygon::layouts.panel')
 
@@ -73,6 +74,16 @@ since}>, $canManage. --}}
                                     <label class="pg-text-field__label" for="org-parent">{{ text('polygon::panel.organizations.fields.parent') }}</label>
                                 </div>
                             @endif
+                            <div @class(['pg-text-field', 'pg-text-field--invalid' => $errors->has('unit_type')])>
+                                @php($currentType = $organization?->unitType)
+                                <select class="pg-text-field__input" id="org-unit-type" name="unit_type">
+                                    <option value="">{{ text('polygon::panel.organizations.no_unit_type') }}</option>
+                                    @foreach ($currentType !== null && ! $unitTypes->contains($currentType) ? $unitTypes->concat([$currentType]) : $unitTypes as $unitType)
+                                        <option value="{{ $unitType->token }}" @selected(old('unit_type', $currentType?->token) === $unitType->token)>{{ $unitType->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label class="pg-text-field__label" for="org-unit-type">{{ text('polygon::panel.organizations.fields.unit_type') }}</label>
+                            </div>
                             @php($error = $errors->first('color'))
                             <div @class(['pg-text-field', 'pg-text-field--invalid' => $error])>
                                 <input class="pg-text-field__input" id="org-color" name="color" value="{{ $value('color') }}" maxlength="7" placeholder=" " autocomplete="off" pattern="#[0-9a-fA-F]{6}" aria-describedby="org-color-hint{{ $error ? ' org-color-error' : '' }}" @if ($error) aria-invalid="true" @endif>
@@ -106,28 +117,78 @@ since}>, $canManage. --}}
     </form>
 
     @if ($organization !== null)
-        <section class="pg-panel__section" aria-labelledby="org-members">
+        @php($changeMembers = $canManage && ! $organization->isHero())
+        <section class="pg-panel__section" aria-labelledby="org-members" id="org-members-section">
             <h2 class="pg-title-large" id="org-members">{{ text('polygon::panel.organizations.members_title', ['count' => local_number(count($members))]) }}</h2>
+            @if ($canManage && $organization->isHero())
+                <p class="pg-panel__muted">{{ text('polygon::panel.organizations.member.hero') }}</p>
+            @endif
+            @if ($changeMembers && $organization->is_active)
+                <form class="pg-panel__section pg-card pg-card--outlined" method="POST" action="{{ route('polygon.organizations.members.store', ['organization' => $organization->token]) }}">
+                    @csrf
+                    <h3 class="pg-card__title">{{ text('polygon::panel.organizations.member.add') }}</h3>
+                    <p class="pg-card__text">{{ text('polygon::panel.organizations.member.add_lead') }}</p>
+                    <div class="pg-panel__fields pg-panel__fields--row">
+                        <div @class(['pg-text-field', 'pg-text-field--invalid' => $errors->has('member_zone')])>
+                            <select class="pg-text-field__input" id="member-zone" name="member_zone" required>
+                                @foreach ($memberZones as $memberZone)
+                                    <option value="{{ $memberZone->name }}" @selected(old('member_zone') === $memberZone->name)>{{ $memberZone->name }}</option>
+                                @endforeach
+                            </select>
+                            <label class="pg-text-field__label" for="member-zone">{{ text('polygon::panel.organizations.member.member_zone') }}</label>
+                        </div>
+                        <div @class(['pg-text-field', 'pg-text-field--invalid' => $errors->has('member_email')])>
+                            <input class="pg-text-field__input" id="member-email" type="email" name="member_email" value="{{ old('member_email') }}" required maxlength="255" autocomplete="off" placeholder=" ">
+                            <label class="pg-text-field__label" for="member-email">{{ text('polygon::panel.organizations.member.member_email') }}</label>
+                        </div>
+                    </div>
+                    <p><button class="pg-button" type="submit"><x-polygon::icon name="add" />{{ text('polygon::panel.organizations.member.add') }}</button></p>
+                </form>
+            @endif
             <div class="pg-table-wrap" tabindex="0" role="region" aria-labelledby="org-members">
                 <table class="pg-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ text('polygon::panel.zones.account') }}</th>
                             <th scope="col">{{ text('polygon::panel.zones.zone') }}</th>
+                            <th scope="col">{{ text('polygon::panel.organizations.member.roles') }}</th>
                             <th scope="col">{{ text('polygon::panel.zones.state_label') }}</th>
                             <th scope="col">{{ text('polygon::panel.organizations.since') }}</th>
+                            @if ($changeMembers)
+                                <th scope="col"><span class="pg-visually-hidden">{{ text('polygon::panel.organizations.actions') }}</span></th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($members as ['zone' => $zone, 'account' => $account, 'since' => $since])
+                        @forelse ($members as ['zone' => $zone, 'account' => $account, 'roles' => $roles, 'since' => $since])
                             <tr>
                                 <th scope="row"><span class="pg-panel__person"><span>{{ $account->displayName() }}</span><span class="pg-panel__muted">{{ $account->emailAddress() }}</span></span></th>
-                                <td>{{ $zone }}</td>
+                                <td>{{ $zone->name }}</td>
+                                <td>
+                                    @if ($roles === [])
+                                        <span class="pg-panel__muted">{{ text('polygon::panel.organizations.member.no_roles') }}</span>
+                                    @else
+                                        <ul class="pg-panel__chips">
+                                            @foreach ($roles as $role)
+                                                <li class="pg-badge">{{ $zone->roleLabel($role) }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </td>
                                 <td>@include('polygon::panel.account-state', ['account' => $account])</td>
                                 <td class="pg-panel__nowrap">{{ $since ? local_date($since) : '—' }}</td>
+                                @if ($changeMembers)
+                                    <td class="pg-panel__actions-cell">
+                                        <form method="POST" action="{{ route('polygon.organizations.members.destroy', ['organization' => $organization->token, 'managedZone' => $zone->name, 'account' => $account->token]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="pg-icon-button" type="submit" aria-label="{{ text('polygon::panel.organizations.member.remove', ['name' => $account->displayName()]) }}" title="{{ text('polygon::panel.organizations.member.remove_hint') }}"><x-polygon::icon name="close" /></button>
+                                        </form>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
-                            <tr><td colspan="4">{{ text('polygon::panel.organizations.no_members') }}</td></tr>
+                            <tr><td colspan="{{ $changeMembers ? 6 : 5 }}">{{ text('polygon::panel.organizations.no_members') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

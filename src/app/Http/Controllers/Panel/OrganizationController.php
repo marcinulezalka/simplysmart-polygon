@@ -26,6 +26,10 @@ use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Organizations\OrganizationChangeRejected;
 use Simplysmart\Polygon\Organizations\OrganizationForm;
 use Simplysmart\Polygon\Organizations\OrganizationManagement;
+use Simplysmart\Polygon\Panel\ManagedAccounts;
+use Simplysmart\Polygon\Queries\Organizations\OrganizationUnitTypeList;
+use Simplysmart\Polygon\Organizations\OrganizationUnitTypeManagement;
+use Simplysmart\Polygon\Models\OrganizationUnitType;
 use Simplysmart\Polygon\Panel\PanelScreen;
 use Simplysmart\Polygon\Queries\Organizations\OrganizationList;
 use Simplysmart\Polygon\Queries\Organizations\OrganizationMembers;
@@ -45,11 +49,16 @@ final readonly class OrganizationController
 
     private const string PARENT = 'parent';
 
+    private const string UNIT_TYPE = 'unit_type';
+
     public function __construct(
         private PanelScreen $screen,
         private OrganizationList $organizations,
         private OrganizationManagement $management,
         private OrganizationMembers $members,
+        private ManagedAccounts $managed,
+        private OrganizationUnitTypeList $types,
+        private OrganizationUnitTypeManagement $unitTypes,
         private OrganizationForm $form,
         private ViewFactory $views,
         private Redirector $redirect,
@@ -74,9 +83,11 @@ final readonly class OrganizationController
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validated($request);
+        $type = $this->unitType($request, null);
 
         try {
             $organization = $this->management->create($this->form->data($validated), $this->parent($request));
+            $this->unitTypes->assign($organization, $type);
         } catch (OrganizationChangeRejected) {
             return $this->rejected();
         }
@@ -96,9 +107,11 @@ final readonly class OrganizationController
     {
         $found = $this->find($organization);
         $validated = $this->validated($request);
+        $type = $this->unitType($request, $found);
 
         try {
             $this->management->update($found, $this->form->data($validated), $this->parent($request));
+            $this->unitTypes->assign($found, $type);
         } catch (OrganizationChangeRejected) {
             return $this->rejected();
         }
@@ -127,7 +140,7 @@ final readonly class OrganizationController
      */
     private function validated(Request $request): array
     {
-        $rules = [...$this->form->rules(), self::PARENT => ['nullable', 'string', 'max:64']];
+        $rules = [...$this->form->rules(), self::PARENT => ['nullable', 'string', 'max:64'], self::UNIT_TYPE => ['nullable', 'string', 'max:64']];
 
         return $request->validate($rules, [], PackageText::attributes('panel.organizations.fields', array_keys($rules)));
     }
@@ -144,6 +157,8 @@ final readonly class OrganizationController
             'parents' => $this->organizations->placeable($organization),
             'countries' => $countries->get(),
             'members' => $organization !== null ? $this->members->of($organization) : [],
+            'memberZones' => $this->managed->zones(),
+            'unitTypes' => $this->types->active(),
             'canManage' => $this->screen->can(PolygonPermission::OrganizationsManage),
         ]);
     }
@@ -153,6 +168,21 @@ final readonly class OrganizationController
         $token = $request->string(self::PARENT)->toString();
 
         return $token === '' ? null : ($this->organizations->find($token) ?? throw new NotFoundHttpException());
+    }
+
+    /**
+     * Typ jednostki z formularza: włączony albo dotychczasowy typ organizacji; pusty — bez typu.
+     */
+    private function unitType(Request $request, ?Organization $organization): ?OrganizationUnitType
+    {
+        $token = $request->string(self::UNIT_TYPE)->toString();
+        $type = $token === '' ? null : ($this->types->find($token) ?? throw new NotFoundHttpException());
+
+        if ($type !== null && $type->is_active !== true && $type->id !== $organization?->getAttribute(Organization::UNIT_TYPE_ID)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $type;
     }
 
     private function find(string $token): Organization

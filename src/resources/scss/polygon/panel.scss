@@ -134,14 +134,14 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__result-label { font: var(--md-sys-typescale-body-large); }
 .pg-panel__results-more { margin: 0.5rem 0 0; }
 
-// —— Zadania konta (panel/tasks.blade.php) ———————————————————————————————————————————————————————————————————————————
+// —— Karty wpisów (zadania konta, typy jednostek) ———————————————————————————————————————————————————————————————————————————
 .pg-panel__heading { margin: 2.5rem 0 1rem; font: var(--md-sys-typescale-title-large); text-wrap: balance; }
-.pg-panel__tasks { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
-.pg-panel__task { display: grid; gap: 0.5rem; }
-.pg-panel__task > p, .pg-panel__task-text > *, .pg-panel__task form { margin: 0; }
-.pg-panel__task-head { display: flex; gap: 0.75rem; align-items: flex-start; }
-.pg-panel__task-text { display: grid; flex: 1 1 auto; gap: 0.25rem; min-width: 0; overflow-wrap: anywhere; }
-.pg-panel__task-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.pg-panel__entries { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.pg-panel__entry { display: grid; gap: 0.5rem; }
+.pg-panel__entry > p, .pg-panel__entry-text > *, .pg-panel__entry form { margin: 0; }
+.pg-panel__entry-head { display: flex; gap: 0.75rem; align-items: flex-start; }
+.pg-panel__entry-text { display: grid; flex: 1 1 auto; gap: 0.25rem; min-width: 0; overflow-wrap: anywhere; }
+.pg-panel__entry-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .pg-icon-button.pg-panel__task-toggle { border: 0.125rem solid var(--md-sys-color-outline); color: var(--md-sys-color-primary); }
 .pg-panel__task-toggle .pg-icon { opacity: 0; }
 .pg-panel__task-toggle:hover .pg-icon, .pg-panel__task-toggle:focus-visible .pg-icon { opacity: 0.6; }
@@ -150,11 +150,33 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__task-title { font: var(--md-sys-typescale-title-small); }
 .pg-panel__task-description { color: var(--md-sys-color-on-surface-variant); white-space: pre-line; overflow-wrap: anywhere; }
 .pg-panel__task-commits { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
-.pg-panel__task a { color: var(--md-sys-color-primary); }
+.pg-panel__entry a { color: var(--md-sys-color-primary); }
 .pg-panel__task-commits code { font: var(--md-sys-typescale-body-medium); font-family: ui-monospace, monospace; }
-.pg-panel__task-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; }
-.pg-panel__task-details > summary { list-style: none; width: fit-content; }
-.pg-panel__task-details > summary::-webkit-details-marker { display: none; }
-.pg-panel__task-details[open] { flex-basis: 100%; }
-.pg-panel__task-details[open] > summary { margin-bottom: 1rem; }
-.pg-panel__task-details > form + form { margin-top: 0.5rem; }
+.pg-panel__entry-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; }
+.pg-panel__entry-details > summary { list-style: none; width: fit-content; }
+.pg-panel__entry-details > summary::-webkit-details-marker { display: none; }
+.pg-panel__entry-details[open] { flex-basis: 100%; }
+.pg-panel__entry-details[open] > summary { margin-bottom: 1rem; }
+.pg-panel__entry-details > form + form { margin-top: 0.5rem; }
+.pg-panel__entry-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.pg-panel__icon-choice { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.pg-panel__icon-choice legend { margin-bottom: 0.5rem; padding: 0; color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-body-small); }
+.pg-panel__icon-choice label { display: inline-flex; position: relative; }
+.pg-panel__icon-choice input { position: absolute; opacity: 0; }
+.pg-panel__icon-choice span { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); color: var(--md-sys-color-on-surface-variant); cursor: pointer; }
+.pg-panel__icon-choice input:checked + span { border-color: transparent; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); box-shadow: inset 0 0 0 0.125rem var(--md-sys-color-primary); }
+.pg-panel__icon-choice input:focus-visible + span { outline: 0.1875rem solid var(--md-sys-color-primary); outline-offset: 0.125rem; }
+.pg-panel__checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+
+// —— Lista konfiguracji systemu na pulpicie (panel/dashboard.blade.php) ——————————————————————————————————————————————
+.pg-panel__setup { margin-bottom: 2rem; }
+.pg-panel__setup-summary { display: grid; gap: 0.5rem; list-style: none; cursor: pointer; }
+.pg-panel__setup-summary::-webkit-details-marker { display: none; }
+.pg-panel__setup-summary:focus-visible { outline: 0.1875rem solid var(--md-sys-color-primary); outline-offset: 0.25rem; border-radius: var(--md-sys-shape-corner-small); }
+.pg-panel__setup-list { display: grid; gap: 0.25rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.pg-panel__setup-step { display: flex; gap: 1rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.pg-panel__setup-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: 0.125rem solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full); color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-label-large); }
+.pg-panel__setup-step.is-done .pg-panel__setup-mark { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.pg-panel__setup-mark .pg-icon { width: 1.125rem; height: 1.125rem; }
+.pg-panel__setup-text { display: grid; flex: 1 1 auto; gap: 0.125rem; min-width: 0; }
+.pg-panel__setup-text a { color: var(--md-sys-color-primary); font: var(--md-sys-typescale-title-small); }

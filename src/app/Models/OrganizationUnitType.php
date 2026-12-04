@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 /**
  * Typ jednostki organizacyjnej ze słownika `organization_unit_types` (np. placówka, filia, poradnia, oddział,
  * departament, dział administracyjny). `code` — stały klucz typu; `number_prefix` — prefiks numeru jednostki
@@ -48,6 +50,16 @@ final class OrganizationUnitType extends DataModel
      * @var array<string, mixed>
      */
     protected $attributes = ['number_prefix' => '', 'icon' => Organization::ICONS[0], 'is_internal' => false, 'is_public' => true];
+
+    /**
+     * Jednostki (organizacje) tego typu.
+     *
+     * @return HasMany<Organization, $this>
+     */
+    public function units(): HasMany
+    {
+        return $this->hasMany(Organization::class, Organization::UNIT_TYPE_ID);
+    }
 
     /**
      * Ikona typu z Organization::ICONS (spoza listy — pierwsza ikona).

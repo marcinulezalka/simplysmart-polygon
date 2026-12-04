@@ -23,9 +23,11 @@ use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryUpdateController;
 use Simplysmart\Polygon\Http\Controllers\Panel\LegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationController;
+use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationMemberController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OwnerController;
 use Simplysmart\Polygon\Http\Controllers\Panel\SearchController;
 use Simplysmart\Polygon\Http\Controllers\Panel\TaskController;
+use Simplysmart\Polygon\Http\Controllers\Panel\UnitTypeController;
 use Simplysmart\Polygon\Http\Controllers\Panel\ZoneController;
 use Simplysmart\Polygon\Panel\AccountAction;
 use Simplysmart\Polygon\Panel\DictionaryTab;
@@ -64,6 +66,8 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::OrganizationsMa
     Route::post('organizations', [OrganizationController::class, 'store'])->middleware('throttle:30,1')->name('organizations.store');
     Route::put('organizations/{organization}', [OrganizationController::class, 'update'])->middleware('throttle:30,1')->name('organizations.update');
     Route::post('organizations/{organization}/active', [OrganizationController::class, 'activate'])->middleware('throttle:30,1')->name('organizations.active');
+    Route::post('organizations/{organization}/members', [OrganizationMemberController::class, 'store'])->middleware('throttle:30,1')->name('organizations.members.store');
+    Route::delete('organizations/{organization}/members/{managedZone}/{account}', [OrganizationMemberController::class, 'destroy'])->middleware('throttle:30,1')->name('organizations.members.destroy');
 });
 Route::get('organizations/{organization}', [OrganizationController::class, 'show'])->middleware(ZonePermission::middleware(PolygonPermission::OrganizationsView))->name(OrganizationController::SHOW);
 
@@ -75,6 +79,13 @@ Route::post('administrators', [AdministratorController::class, 'store'])->middle
 Route::middleware([ZonePermission::middleware(PolygonPermission::RolesManage), 'throttle:30,1'])->group(static function (): void {
     Route::post('administrators/{account}/roles', [AdministratorController::class, 'assign'])->name('administrators.roles.assign');
     Route::delete('administrators/{account}/roles/{role}', [AdministratorController::class, 'revoke'])->name('administrators.roles.revoke');
+});
+
+Route::get('settings/unit-types', [UnitTypeController::class, 'index'])->middleware(ZonePermission::middleware(PolygonPermission::SettingsView))->name(UnitTypeController::INDEX);
+Route::middleware([ZonePermission::middleware(PolygonPermission::SettingsManage), 'throttle:30,1'])->group(static function (): void {
+    Route::post('settings/unit-types', [UnitTypeController::class, 'store'])->name('unit-types.store');
+    Route::put('settings/unit-types/{unitType}', [UnitTypeController::class, 'update'])->name('unit-types.update');
+    Route::post('settings/unit-types/{unitType}/active', [UnitTypeController::class, 'activate'])->name('unit-types.active');
 });
 
 Route::get('settings/consents', ConsentController::class)->middleware(ZonePermission::middleware(PolygonPermission::SettingsView))->name(ConsentController::INDEX);
