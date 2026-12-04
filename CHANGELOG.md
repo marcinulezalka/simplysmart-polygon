@@ -38,6 +38,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   zmiana danych i miejsca w drzewie bez cykli, wyłączenie i włączenie — `Organizations\OrganizationManagement`,
   `OrganizationForm`, `OrganizationData`) i „Dziennik zdarzeń” (zdarzenia kont wszystkich stref z filtrami strefy,
   kanału, typu i dat — `Queries\EventLog\AuditEvents`; indeks `account_events_created_at_index`).
+- Sekcja panelu „Właściciele stref”: rejestr `Permissions\ZoneOwnerProvisioners`, kontrakt
+  `Contracts\ZoneOwnerProvisioner` i `Permissions\DefaultOwnerProvisioner` (istniejące albo nowe konto, rola `owner`
+  w organizacji albo w całej strefie, wpis `role_assigned` z aktorem); dziennik pokazuje etykietę roli zamiast klucza.
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`

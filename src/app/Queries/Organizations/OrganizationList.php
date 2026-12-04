@@ -69,6 +69,38 @@ final class OrganizationList
         return $rows;
     }
 
+    /**
+     * Organizacje w kolejności drzewa, pod którymi (albo w których) można coś umieścić: aktywne, bez departamentów;
+     * bez `$except` i jego gałęzi.
+     *
+     * @return list<array{organization: Organization, depth: int}>
+     */
+    public function placeable(?Organization $except = null): array
+    {
+        $rows = [];
+        $skipBelow = null;
+
+        foreach ($this->tree() as $row) {
+            if ($skipBelow !== null && $row['depth'] > $skipBelow) {
+                continue;
+            }
+
+            $skipBelow = null;
+
+            if ($except !== null && $row['organization']->is($except)) {
+                $skipBelow = $row['depth'];
+
+                continue;
+            }
+
+            if ($row['organization']->getAttribute(ColumnNames::IS_ACTIVE) === true && ! $row['organization']->isDepartment()) {
+                $rows[] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
     public function find(string $token): ?Organization
     {
         $query = Organization::query();

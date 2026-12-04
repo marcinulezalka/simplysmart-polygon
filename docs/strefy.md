@@ -40,6 +40,7 @@ W katalogu głównym: `composer.json`, `vite.config.js` (z `root: 'src'`), `phps
 ```php
 use Simplysmart\Polygon\Database\PackageSeeders;
 use Simplysmart\Polygon\Install\InstallFiles;
+use Simplysmart\Polygon\Permissions\ZoneOwnerProvisioners;
 use Simplysmart\Polygon\Zones\ZoneServiceProvider;
 
 final class ShopServiceProvider extends ZoneServiceProvider // src/app/Providers/
@@ -54,6 +55,7 @@ final class ShopServiceProvider extends ZoneServiceProvider // src/app/Providers
         $this->loadMigrationsFrom(self::ROOT . '/database/migrations');
         $this->callAfterResolving(InstallFiles::class, static fn(InstallFiles $files) => $files->add(self::ROOT . '/database/install/shop.json'));
         $this->callAfterResolving(PackageSeeders::class, static fn(PackageSeeders $seeders) => $seeders->add(ShopSeeder::class)); // opcjonalnie
+        $this->callAfterResolving(ZoneOwnerProvisioners::class, static fn(ZoneOwnerProvisioners $owners) => $owners->addDefault('shop')); // opcjonalnie
     }
 
     protected function routeNamePrefix(): string { return 'shop'; }          // stały: shop.dashboard
@@ -70,6 +72,10 @@ ekranów ani tras.
 Migracje paczki strefy (`src/database/migrations/`) tworzą tylko schemat; dane referencyjne strefy daje jej seeder
 (`src/database/seeders/`), dopisany do `Database\PackageSeeders` — `db:seed` uruchamia go po seederach bazowych polygon
 (docs/baza-danych.md §1). Seedera nie woła się z migracji.
+
+Strefa, której właścicieli zakłada panel (docs/panel.md → „Właściciele stref”), dopisuje się do
+`Permissions\ZoneOwnerProvisioners`: `addDefault('<strefa>')` (konto `Models\ZoneAccount` z rolą `owner` z pliku
+instalacji strefy) albo `add('<strefa>', fn () => …)` z własnym `Contracts\ZoneOwnerProvisioner`.
 
 ## Config strefy
 

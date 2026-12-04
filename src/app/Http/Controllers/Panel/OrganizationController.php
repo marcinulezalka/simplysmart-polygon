@@ -146,42 +146,11 @@ final readonly class OrganizationController
             ...$this->screen->data($request),
             'organization' => $organization,
             'parent' => $parent,
-            'parents' => $this->parents($organization),
+            'parents' => $this->organizations->placeable($organization),
             'countries' => $countries->get(),
             'members' => $organization !== null ? $this->members->of($organization) : [],
             'canManage' => $this->screen->can(PolygonPermission::OrganizationsManage),
         ]);
-    }
-
-    /**
-     * Organizacje, pod którymi można umieścić organizację: aktywne, bez departamentów, bez niej i jej gałęzi.
-     *
-     * @return list<array{organization: Organization, depth: int}>
-     */
-    private function parents(?Organization $organization): array
-    {
-        $rows = [];
-        $skipBelow = null;
-
-        foreach ($this->organizations->tree() as $row) {
-            if ($skipBelow !== null && $row['depth'] > $skipBelow) {
-                continue;
-            }
-
-            $skipBelow = null;
-
-            if ($organization !== null && $row['organization']->is($organization)) {
-                $skipBelow = $row['depth'];
-
-                continue;
-            }
-
-            if ($row['organization']->getAttribute(ColumnNames::IS_ACTIVE) === true && ! $row['organization']->isDepartment()) {
-                $rows[] = $row;
-            }
-        }
-
-        return $rows;
     }
 
     private function parent(Request $request): ?Organization

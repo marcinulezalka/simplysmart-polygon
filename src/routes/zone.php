@@ -22,6 +22,7 @@ use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryUpdateController;
 use Simplysmart\Polygon\Http\Controllers\Panel\LegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationController;
+use Simplysmart\Polygon\Http\Controllers\Panel\OwnerController;
 use Simplysmart\Polygon\Http\Controllers\Panel\ZoneController;
 use Simplysmart\Polygon\Panel\AccountAction;
 use Simplysmart\Polygon\Panel\DictionaryTab;
@@ -51,6 +52,9 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::OrganizationsMa
     Route::post('organizations/{organization}/active', [OrganizationController::class, 'activate'])->middleware('throttle:30,1')->name('organizations.active');
 });
 Route::get('organizations/{organization}', [OrganizationController::class, 'show'])->middleware(ZonePermission::middleware(PolygonPermission::OrganizationsView))->name(OrganizationController::SHOW);
+
+Route::get('owners', [OwnerController::class, 'index'])->middleware(ZonePermission::middleware(PolygonPermission::OwnersView))->name(OwnerController::INDEX);
+Route::post('owners', [OwnerController::class, 'store'])->middleware([ZonePermission::middleware(PolygonPermission::OwnersAssign), 'throttle:10,1'])->name('owners.store');
 
 Route::get('administrators', [AdministratorController::class, 'index'])->middleware(ZonePermission::middleware(PolygonPermission::AccountsView))->name(AdministratorController::INDEX);
 Route::post('administrators', [AdministratorController::class, 'store'])->middleware([ZonePermission::middleware(PolygonPermission::UsersManage), 'throttle:10,1'])->name('administrators.store');

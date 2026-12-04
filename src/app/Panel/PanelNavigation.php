@@ -36,6 +36,7 @@ final class PanelNavigation
         'dashboard' => [self::DASHBOARD, 'dashboard', PanelGroup::Overview],
         'zones' => ['zones.index', 'zones', PanelGroup::Management],
         'organizations' => ['organizations.index', 'organizations', PanelGroup::Management],
+        'owners' => ['owners.index', 'shield', PanelGroup::Management],
         'administrators' => ['administrators.index', 'people', PanelGroup::Management],
         'audit' => ['audit.index', 'history', PanelGroup::Management],
         'dictionaries' => ['dictionaries.index', 'globe', PanelGroup::Settings],

@@ -51,6 +51,17 @@ odblokowanie i wyłączenie — przycisk tylko, gdy akcja coś zmienia. Każda k
 a konto innego administratora (strefa `polygon`) — tylko z `users.manage` i kompletem jego uprawnień
 (`Panel\AdministratorGuard`, `Permissions\PermissionCoverage`).
 
+## Właściciele stref
+
+`/polygon/owners` (`owners.view`): strefy z rejestru `Permissions\ZoneOwnerProvisioners` (paczka strefy dopisuje się
+w providerze — docs/strefy.md) z właścicielami, czyli kontami z rolą `owner`, ich organizacją albo całą strefą i stanem
+konta (`Queries\Accounts\ZoneOwners`). Założenie właściciela (`owners.assign`) przechodzi przez
+`Contracts\ZoneOwnerProvisioner` strefy docelowej, więc panel nie zna jej klas. Domyślny
+`Permissions\DefaultOwnerProvisioner` bierze istniejące konto o tym adresie albo zakłada nowe (bez PIN-u), dopisuje je
+do organizacji i nadaje rolę `owner` w niej; bez organizacji — rolę w całej strefie, chyba że strefa pracuje
+w kontekstach organizacji (`role_contexts`), wtedy organizacja jest wymagana. Nadanie roli trafia do dziennika
+bezpieczeństwa konta (`role_assigned` z aktorem).
+
 ## Administratorzy
 
 `/polygon/administrators` (`accounts.view`): konta strefy `polygon` z rolami (etykiety `ZoneDefinition::roleLabel()`).

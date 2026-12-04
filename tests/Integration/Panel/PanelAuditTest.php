@@ -51,7 +51,7 @@ class PanelAuditTest extends ZoneTestCase
         CarbonImmutable::setTestNow();
         $this->signedIn($this->support(), 'polygon');
 
-        $this->get(route('polygon.audit.index'))->assertOk()->assertSee('Zdarzeń: 3')->assertSee('Jan Kowalski')->assertSee('#999999')->assertSee('Nadano rolę owner')->assertSee('Faktura wysłana')->assertSee('10.0.0.7');
+        $this->get(route('polygon.audit.index'))->assertOk()->assertSee('Zdarzeń: 3')->assertSee('Jan Kowalski')->assertSee('#999999')->assertSee('Nadano rolę Właściciel')->assertSee('Faktura wysłana')->assertSee('10.0.0.7');
         $this->get(route('polygon.audit.index', ['channel' => 'notification']))->assertSee('Zdarzeń: 1')->assertDontSee('Jan Kowalski');
         $this->get(route('polygon.audit.index', ['type' => 'sign_in']))->assertSee('Zdarzeń: 1')->assertSee('Zalogowano');
         $this->get(route('polygon.audit.index', ['from' => '2026-12-01', 'to' => '2026-12-31']))->assertSee('Zdarzeń: 2');

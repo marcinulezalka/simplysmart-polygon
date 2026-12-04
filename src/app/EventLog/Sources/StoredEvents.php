@@ -72,11 +72,22 @@ final readonly class StoredEvents implements EventLogSource
     }
 
     /**
-     * Opis wpisu: zapisana wiadomość albo tekst typu strefy (`event_log.types.<typ>`) z kontekstem wpisu.
+     * Opis wpisu: zapisana wiadomość albo tekst typu strefy (`event_log.types.<typ>`) z kontekstem wpisu; rola
+     * z kontekstu (`role`) jako etykieta roli strefy.
      */
     public static function label(ZoneDefinition $zone, string $type, mixed $message, mixed $context): string
     {
-        return is_string($message) && $message !== '' ? $message : text($zone->textKey('event_log.types.' . $type), self::context($context));
+        if (is_string($message) && $message !== '') {
+            return $message;
+        }
+
+        $replace = self::context($context);
+
+        if (isset($replace['role']) && is_string($replace['role'])) {
+            $replace['role'] = $zone->roleLabel($replace['role']);
+        }
+
+        return text($zone->textKey('event_log.types.' . $type), $replace);
     }
 
     /**
