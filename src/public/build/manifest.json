@@ -7,6 +7,10 @@
     "file": "assets/preferences-CU4HHPZv.js",
     "name": "preferences"
   },
+  "_rich-text-Dhym_RsD.js": {
+    "file": "assets/rich-text-Dhym_RsD.js",
+    "name": "rich-text"
+  },
   "resources/fonts/roboto-flex/roboto-flex-latin-ext-wght-normal.woff2": {
     "file": "assets/roboto-flex-latin-ext-wght-normal-gysdOMcS.woff2",
     "src": "resources/fonts/roboto-flex/roboto-flex-latin-ext-wght-normal.woff2"
@@ -16,12 +20,13 @@
     "src": "resources/fonts/roboto-flex/roboto-flex-latin-wght-normal.woff2"
   },
   "resources/js/documentation-example.js": {
-    "file": "assets/documentation-example-C-1n3Q04.js",
+    "file": "assets/documentation-example-4jOVDPuB.js",
     "name": "documentation-example",
     "src": "resources/js/documentation-example.js",
     "isEntry": true,
     "imports": [
-      "_pinpad-CBnlKVt5.js"
+      "_pinpad-CBnlKVt5.js",
+      "_rich-text-Dhym_RsD.js"
     ]
   },
   "resources/js/documentation.js": {
@@ -31,12 +36,13 @@
     "isEntry": true
   },
   "resources/js/panel.js": {
-    "file": "assets/panel-D_jbd3MF.js",
+    "file": "assets/panel-Cs9a61bp.js",
     "name": "panel",
     "src": "resources/js/panel.js",
     "isEntry": true,
     "imports": [
-      "_preferences-CU4HHPZv.js"
+      "_preferences-CU4HHPZv.js",
+      "_rich-text-Dhym_RsD.js"
     ]
   },
   "resources/js/prelaunch.js": {
@@ -103,7 +109,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/components.scss": {
-    "file": "assets/components-Dv7CYSC8.css",
+    "file": "assets/components-CxybgYu2.css",
     "name": "components",
     "names": [
       "components.css"
@@ -112,7 +118,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/panel.scss": {
-    "file": "assets/panel-B_-YUw6m.css",
+    "file": "assets/panel-BNOZRTa_.css",
     "name": "panel",
     "names": [
       "panel.css"

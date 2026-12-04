@@ -11,6 +11,7 @@
 - ## Komponenty
     - [Przyciski](buttons.md)
     - [Formularze](forms.md)
+    - [Edytor treści](rich-text.md)
     - [Listy](lists.md)
     - [Nawigacja](navigation.md)
     - [Okna, menu i postęp](dialogs.md)

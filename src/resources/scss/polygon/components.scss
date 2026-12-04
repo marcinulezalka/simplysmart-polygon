@@ -276,6 +276,34 @@ a.pg-list__item, button.pg-list__item { @include state-layer; width: 100%; borde
 .pg-pinpad__key { @include state-layer; width: 100%; max-width: 4.5rem; aspect-ratio: 1; min-height: 3rem; border: 1px solid var(--md-sys-elevation-edge); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-title-large); }
 .pg-pinpad__key--submit { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
 
+// —— Edytor treści (WYSIWYG) ————————————————————————————————————————————————————————————————————————————————————————————
+// components/rich-text.blade.php: pole z obrysem jak pole tekstowe, pasek formatowania z przyciskami-przełącznikami
+// (stan `aria-pressed` także tłem wskaźnika), treść w typografii M3. Bez JS — samo pole z Markdown.
+.pg-rich-text { display: grid; gap: 0.25rem; min-width: 0; }
+.pg-rich-text__label { color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-body-small); letter-spacing: var(--md-sys-typescale-body-tracking); }
+.pg-rich-text__box { overflow: hidden; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-extra-small); }
+.pg-rich-text__box:hover { border-color: var(--md-sys-color-on-surface); }
+.pg-rich-text__box:focus-within { border-color: var(--md-sys-color-primary); box-shadow: inset 0 0 0 1px var(--md-sys-color-primary); }
+.pg-rich-text__toolbar { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-low); }
+.pg-rich-text__toolbar[hidden], .pg-rich-text__editor[hidden], .pg-rich-text__source[hidden] { display: none; }
+.pg-rich-text__button { font: var(--md-sys-typescale-label-large); }
+.pg-rich-text__button[aria-pressed='true'] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.pg-rich-text__button:focus-visible { @include focus-ring; }
+.pg-rich-text__divider { width: 1px; height: 1.5rem; margin: 0 0.25rem; background: var(--md-sys-color-outline-variant); }
+.pg-rich-text__editor, .pg-rich-text__source { box-sizing: border-box; width: 100%; min-height: 16rem; max-height: 70dvh; margin: 0; padding: 1rem; overflow-y: auto; border: 0; background: transparent; color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-large); letter-spacing: var(--md-sys-typescale-body-tracking); caret-color: var(--md-sys-color-primary); }
+.pg-rich-text__source { display: block; resize: vertical; font-family: var(--md-ref-typeface-mono); }
+.pg-rich-text__editor:focus, .pg-rich-text__source:focus { outline: none; }
+.pg-rich-text__editor[aria-readonly='true'] { color: var(--md-sys-color-on-surface-variant); }
+.pg-rich-text__editor > :first-child { margin-top: 0; }
+.pg-rich-text__editor > :last-child { margin-bottom: 0; }
+.pg-rich-text__editor h2 { margin: 1.5rem 0 0.5rem; font: var(--md-sys-typescale-title-large); }
+.pg-rich-text__editor h3 { margin: 1.25rem 0 0.5rem; font: var(--md-sys-typescale-title-medium); letter-spacing: var(--md-sys-typescale-title-tracking); }
+.pg-rich-text__editor p, .pg-rich-text__editor ul, .pg-rich-text__editor ol { margin: 0 0 0.75rem; }
+.pg-rich-text__editor ul, .pg-rich-text__editor ol { padding-left: 1.5rem; }
+.pg-rich-text__editor blockquote { margin: 0 0 0.75rem; padding: 0.25rem 0 0.25rem 1rem; border-left: 4px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); }
+.pg-rich-text__editor a { color: var(--md-sys-color-primary); text-decoration: underline; }
+.pg-rich-text__hint { margin: 0 1rem; color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-body-small); letter-spacing: var(--md-sys-typescale-body-tracking); }
+
 // —— Pasek nawigacji (navigation rail) ————————————————————————————————————————————————————————————————————————————————
 // components/sidebar-nav-icon.blade.php: kolumna 80 px na powierzchni, ikony 24 px we wskaźniku 56 × 32 px; aktywna pozycja
 // ma wskaźnik `secondary-container` (przy `--action-slide` przesuwa się suwak `__thumb`, resources/js/sidebar-nav-icon.js).
@@ -317,9 +345,10 @@ a.pg-list__item, button.pg-list__item { @include state-layer; width: 100%; borde
 
 // —— Tryb wymuszonych kolorów systemu i ograniczony ruch ———————————————————————————————————————————————————————————————————
 @media (forced-colors: active) {
+    .pg-rich-text__box,
     .pg-button, .pg-icon-button, .pg-chip, .pg-fab, .pg-card, .pg-menu, .pg-dialog, .pg-toast, .pg-badge, .pg-alert, .pg-segmented__label { border: 1px solid ButtonText; }
     .pg-button:disabled, .pg-icon-button:disabled { border-color: GrayText; color: GrayText; }
-    .pg-nav-drawer__item[aria-current], .pg-sidebar-nav-icon__item[aria-current] .pg-sidebar-nav-icon__icon, .pg-nav-bar__item[aria-current] .pg-nav-bar__indicator, .pg-chip[aria-pressed='true'], .pg-segmented__option input:checked + .pg-segmented__label, .pg-tabs__tab[aria-current]::after { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .pg-nav-drawer__item[aria-current], .pg-sidebar-nav-icon__item[aria-current] .pg-sidebar-nav-icon__icon, .pg-nav-bar__item[aria-current] .pg-nav-bar__indicator, .pg-chip[aria-pressed='true'], .pg-segmented__option input:checked + .pg-segmented__label, .pg-tabs__tab[aria-current]::after, .pg-rich-text__button[aria-pressed='true'] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
     .pg-checkbox, .pg-radio, .pg-switch { forced-color-adjust: auto; appearance: auto; }
 }
 

@@ -23,7 +23,7 @@ return [
         'tabs' => 'Dokumenty prawne',
         'draft' => 'Szkic nowej wersji',
         'new_draft' => 'Bieżąca wersja — zmiany zapiszą się jako szkic',
-        'markdown_hint' => 'Treść w Markdown. Publikacja wymaga tytułu i treści w języku :locale.',
+        'content_hint' => 'Publikacja wymaga tytułu i treści w języku :locale.',
         'field_title' => 'Tytuł (:locale)',
         'field_body' => 'Treść (:locale)',
         'save' => 'Zapisz szkic',

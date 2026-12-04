@@ -23,7 +23,7 @@ return [
         'tabs' => 'Legal documents',
         'draft' => 'Draft of a new version',
         'new_draft' => 'Current version — changes are saved as a draft',
-        'markdown_hint' => 'Content in Markdown. Publishing needs a title and content in :locale.',
+        'content_hint' => 'Publishing needs a title and content in :locale.',
         'field_title' => 'Title (:locale)',
         'field_body' => 'Content (:locale)',
         'save' => 'Save draft',

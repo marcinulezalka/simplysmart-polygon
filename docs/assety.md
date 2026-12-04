@@ -84,6 +84,24 @@ dzwonek, panel akcji) maluje sama.
   w `preview/`, w swojej grupie spisu (podstawy, komponenty, cały motyw); opis wspólny dla wielu stron trafia do
   „Zasad globalnych” na jego końcu.
 
+## Edytor treści
+
+`<x-polygon::rich-text id name label value hint>` (`resources/views/components/rich-text.blade.php`, teksty
+`polygon::rich_text.*`) to edytor WYSIWYG dłuższych treści: pasek formatowania M3 (zwykły tekst, nagłówek, podtytuł,
+pogrubienie, kursywa, listy, cytat, odnośnik, cofnij, ponów) i pole edycji. Podgląd: Preview → Edytor treści.
+
+- **Zapis w Markdown:** formularz wysyła pole `name` z Markdown, więc model, walidacja i wersje się nie zmieniają.
+  Skrypt (`resources/js/rich-text.js`, w wejściu panelu) po każdej zmianie zamienia treść edytora na Markdown — tylko
+  obsługiwany zestaw (nagłówki `##` i `###`, akapity, pogrubienie, kursywa, listy, cytat, odnośniki, łamanie wiersza);
+  znaki specjalne wpisane jako tekst dostają ucieczkę. Niezmieniona treść zostaje w polu bez przeformatowania.
+- **Wyświetlanie:** `View\RichText::html($markdown)` (GFM; surowy HTML z treści jako tekst, bez odnośników
+  `javascript:` i `data:`) — ten sam HTML dostaje edytor i strona z treścią.
+- **Wklejanie:** HTML ze schowka jest zawężany do obsługiwanych znaczników bez atrybutów (odnośnik tylko `https://`,
+  `http://`, `mailto:`, ścieżka od `/` albo `#`); przeciąganie treści jest wyłączone.
+- **Dostępność:** pole edycji ma `role="textbox"`, `aria-multiline` i etykietę; pasek to `role="toolbar"` z jednym
+  przystankiem Tab (strzałki, Home, End), przełączniki z `aria-pressed`, skróty Ctrl+B, Ctrl+I, Ctrl+K. Bez JS zostaje
+  pole z Markdown; pole wyłączone (np. `<fieldset disabled>`) pokazuje treść bez paska (`aria-readonly`).
+
 ## Rozmiar czcionki
 
 `Enums\FontSize`: `a` (standardowy), `aa` (powiększony) i `aaa` (znacznie powiększony) — ten sam mechanizm co tryb

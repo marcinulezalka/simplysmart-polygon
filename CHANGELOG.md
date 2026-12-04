@@ -27,6 +27,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   ręcznym i pobraniem z NBP, święta z dniem wolnym ręcznym i pobraniem z Nager.Date, stawki VAT z dodaniem
   i zakończeniem), „Prośby o aktualizację” słowników (zatwierdzenie i odrzucenie) i „Dokumenty prawne” (szkic
   w każdym języku, publikacja wersji, lista wersji); komunikaty akcji i błędy walidacji w layoucie panelu.
+- Edytor treści WYSIWYG `<x-polygon::rich-text>` (pasek formatowania M3, zapis w Markdown, oczyszczanie wklejanego
+  HTML, pasek narzędzi WAI-ARIA, bez JS pole z Markdown) i `View\RichText::html()` — bezpieczny HTML z Markdown;
+  treść dokumentów prawnych w panelu edytuje się w nim zamiast w polu Markdown.
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`

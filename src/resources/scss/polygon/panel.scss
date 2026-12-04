@@ -65,7 +65,6 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__section > h2 { margin: 0 0 1rem; }
 .pg-panel__fields { display: grid; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; border: 0; }
 .pg-panel__fields .pg-text-field { max-width: none; }
-.pg-panel__body { min-height: 16rem; font-family: var(--md-ref-typeface-mono); }
 .pg-panel__empty { color: var(--md-sys-color-on-surface-variant); }
 .pg-panel__actions-cell { white-space: nowrap; }
 .pg-panel__actions-cell form { display: inline-block; margin: 0; }

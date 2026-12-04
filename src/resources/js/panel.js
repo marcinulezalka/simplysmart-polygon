@@ -8,6 +8,7 @@
  */
 
 import { savePreference } from './preferences.js';
+import './rich-text.js';
 
 /**
  * Layout panelu zarządzania: tryb koloru i rozmiar tekstu (ciasteczka wspólne ze strefami), szuflada nawigacji modalna

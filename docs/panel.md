@@ -67,5 +67,6 @@ prośbę. Decyzję podejmuje się raz.
 
 `/polygon/settings/legal/{dokument}` (`settings.view`, zmiany `settings.manage`), zakładki według
 `Enums\LegalDocumentType` (polityka cookies, polityka prywatności, RODO). Formularz zapisuje szkic tytułu i treści
-(Markdown) w każdym języku aplikacji; „Opublikuj” zamienia szkic w kolejną wersję, gdy ma tytuł i treść w języku
+w każdym języku aplikacji (treść w edytorze WYSIWYG `<x-polygon::rich-text>`, zapis w Markdown — docs/assety.md →
+„Edytor treści”); „Opublikuj” zamienia szkic w kolejną wersję, gdy ma tytuł i treść w języku
 domyślnym. Pod formularzem lista opublikowanych wersji z oznaczeniem bieżącej (docs/baza-danych.md §23).

@@ -1,5 +1,5 @@
 {{-- Sekcja „Dokumenty prawne” (Http\Controllers\Panel\LegalDocumentController): zakładki dokumentów, formularz szkicu (tytuł i treść
-Markdown w każdym języku interfejsu; bez `settings.manage` tylko do odczytu), publikacja szkicu i lista opublikowanych wersji.
+w edytorze WYSIWYG, zapisywana jako Markdown, w każdym języku interfejsu; bez `settings.manage` tylko do odczytu), publikacja szkicu i lista opublikowanych wersji.
 $document: Enums\LegalDocumentType, $content: ?Models\LegalDocument (szkic albo bieżąca wersja), $isDraft, $versions, $locales,
 $defaultLocale, $canManage. --}}
 @extends('polygon::layouts.panel')
@@ -18,7 +18,7 @@ $defaultLocale, $canManage. --}}
         @csrf
         @method('PUT')
         <h2 class="pg-card__title">{{ $isDraft ? text('polygon::panel.legal.draft') : text('polygon::panel.legal.new_draft') }}</h2>
-        <p class="pg-card__text">{{ text('polygon::panel.legal.markdown_hint', ['locale' => strtoupper($defaultLocale)]) }}</p>
+        <p class="pg-card__text">{{ text('polygon::panel.legal.content_hint', ['locale' => strtoupper($defaultLocale)]) }}</p>
         <fieldset class="pg-panel__fields" @disabled(! $canManage)>
             <legend class="pg-visually-hidden">{{ $document->label() }}</legend>
             @foreach ($locales as $locale)
@@ -27,10 +27,7 @@ $defaultLocale, $canManage. --}}
                     <input class="pg-text-field__input" id="title-{{ $locale }}" name="title[{{ $locale }}]" value="{{ old('title.' . $locale, $text['title']) }}" maxlength="255" placeholder=" ">
                     <label class="pg-text-field__label" for="title-{{ $locale }}">{{ text('polygon::panel.legal.field_title', ['locale' => strtoupper($locale)]) }}</label>
                 </div>
-                <div class="pg-text-field">
-                    <textarea class="pg-text-field__input pg-panel__body" id="body-{{ $locale }}" name="body[{{ $locale }}]" rows="14" placeholder=" ">{{ old('body.' . $locale, $text['body']) }}</textarea>
-                    <label class="pg-text-field__label" for="body-{{ $locale }}">{{ text('polygon::panel.legal.field_body', ['locale' => strtoupper($locale)]) }}</label>
-                </div>
+                <x-polygon::rich-text :id="'body-' . $locale" :name="'body[' . $locale . ']'" :label="text('polygon::panel.legal.field_body', ['locale' => strtoupper($locale)])" :value="old('body.' . $locale, $text['body'])" />
             @endforeach
         </fieldset>
         @if ($canManage)
