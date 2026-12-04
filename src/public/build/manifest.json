@@ -3,8 +3,8 @@
     "file": "assets/pinpad-CBnlKVt5.js",
     "name": "pinpad"
   },
-  "_preferences-CU4HHPZv.js": {
-    "file": "assets/preferences-CU4HHPZv.js",
+  "_preferences-B0IBJWAO.js": {
+    "file": "assets/preferences-B0IBJWAO.js",
     "name": "preferences"
   },
   "_rich-text-Dhym_RsD.js": {
@@ -30,28 +30,31 @@
     ]
   },
   "resources/js/documentation.js": {
-    "file": "assets/documentation-BKxhcign.js",
+    "file": "assets/documentation-DTPyT5wP.js",
     "name": "documentation",
     "src": "resources/js/documentation.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_preferences-B0IBJWAO.js"
+    ]
   },
   "resources/js/panel.js": {
-    "file": "assets/panel-Cs9a61bp.js",
+    "file": "assets/panel-BIWyvIM5.js",
     "name": "panel",
     "src": "resources/js/panel.js",
     "isEntry": true,
     "imports": [
-      "_preferences-CU4HHPZv.js",
+      "_preferences-B0IBJWAO.js",
       "_rich-text-Dhym_RsD.js"
     ]
   },
   "resources/js/prelaunch.js": {
-    "file": "assets/prelaunch-aNy1QyhF.js",
+    "file": "assets/prelaunch-C6hC3AgB.js",
     "name": "prelaunch",
     "src": "resources/js/prelaunch.js",
     "isEntry": true,
     "imports": [
-      "_preferences-CU4HHPZv.js"
+      "_preferences-B0IBJWAO.js"
     ]
   },
   "resources/js/sign-in.js": {
@@ -127,7 +130,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/panel.scss": {
-    "file": "assets/panel-C_dtsHQ5.css",
+    "file": "assets/panel-CI6qhavp.css",
     "name": "panel",
     "names": [
       "panel.css"

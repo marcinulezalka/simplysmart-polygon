@@ -86,6 +86,16 @@ return [
         'saved' => 'Panel akcji: :position.',
     ],
 
+    'appearance' => [
+        'title' => 'Wygląd',
+        'lead' => 'Tryb kolorów i rozmiar tekstu zapisują się na koncie, więc widzisz je na każdym urządzeniu po zalogowaniu.',
+        'theme' => 'Tryb kolorów',
+        'font_size' => 'Rozmiar tekstu',
+        'save' => 'Zapisz wygląd',
+        'saved' => 'Wygląd zapisany.',
+        'reset' => 'Przywróć ustawienia przeglądarki',
+        'reset_done' => 'Wygląd konta usunięty — obowiązują ustawienia tej przeglądarki.',
+    ],
     'profile' => [
         'title' => 'Profil',
         'lead' => 'Twoje imię, awatar i język interfejsu. Adres e-mail służy do logowania i zmienia go administrator.',

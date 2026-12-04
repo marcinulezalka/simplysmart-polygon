@@ -24,15 +24,18 @@ use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Http\AccountRoutes;
 use Simplysmart\Polygon\Http\StatusMessage;
 use Simplysmart\Polygon\Localization\PackageText;
+use Simplysmart\Polygon\Profile\AccountAppearance;
 use Simplysmart\Polygon\Profile\AccountAvatar;
 use Simplysmart\Polygon\Profile\AccountLocale;
 use Simplysmart\Polygon\Profile\AccountProfile;
 use Simplysmart\Polygon\Profile\AvatarColor;
+use Simplysmart\Polygon\View\ColorThemePreference;
+use Simplysmart\Polygon\View\FontSizePreference;
 use Simplysmart\Polygon\Zones\ZoneView;
 
 /**
  * Profil zalogowanego konta (ekran ZoneView::Profile strefy): imię i nazwisko, adres e-mail (tylko do odczytu), kolor
- * i zdjęcie awatara (AvatarController) oraz język interfejsu, gdy włączonych jest kilka. Zapis z nowym językiem wraca
+ * i zdjęcie awatara (AvatarController), wygląd konta (AppearanceController) oraz język interfejsu, gdy włączonych jest kilka. Zapis z nowym językiem wraca
  * na profil już w tym języku (Http\Middleware\ApplyAccountLocale).
  */
 final readonly class ProfileController
@@ -54,7 +57,7 @@ final readonly class ProfileController
         private Redirector $redirect,
     ) {}
 
-    public function show(AccountAvatar $avatars): View
+    public function show(AccountAvatar $avatars, AccountAppearance $appearance, ColorThemePreference $theme, FontSizePreference $fontSize): View
     {
         $zone = $this->zone->get();
         $account = $this->account->require();
@@ -69,6 +72,9 @@ final readonly class ProfileController
             'locales' => $this->locale->isSelectable() ? $this->locale->choices() : [],
             'currentLocale' => $this->locale->of($account),
             'defaultLocale' => $this->locale->defaultName(),
+            'theme' => $theme->current(),
+            'fontSize' => $fontSize->current(),
+            'hasAppearance' => $appearance->theme($account) !== null || $appearance->fontSize($account) !== null,
         ]);
     }
 

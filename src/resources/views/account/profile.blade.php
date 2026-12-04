@@ -1,7 +1,8 @@
 {{-- Profil konta strefy `polygon` w panelu (ekran ZoneView::Profile, Http\Controllers\Account\ProfileController): zdjęcie awatara
 (wysłanie, usunięcie) i dane konta — imię i nazwisko, adres e-mail tylko do odczytu, kolor awatara (radio z podglądem inicjałów)
 i język interfejsu, gdy włączonych jest kilka. $zone, $account, $avatar: Profile\AvatarData, $hasPhoto, $color: Profile\AvatarColor,
-$colors, $locales: array<kod, nazwa>, $currentLocale, $defaultLocale (nazwa domyślnego języka). --}}
+$colors, $locales: array<kod, nazwa>, $currentLocale, $defaultLocale (nazwa domyślnego języka), wygląd konta (tryb kolorów
+i rozmiar tekstu, Profile\AccountAppearance): $theme, $fontSize, $hasAppearance. --}}
 @extends('polygon::layouts.panel')
 
 @section('title', text('account.profile.title'))
@@ -31,7 +32,44 @@ $colors, $locales: array<kod, nazwa>, $currentLocale, $defaultLocale (nazwa domy
             @endif
         </section>
 
-        <form class="pg-panel__section pg-card pg-card--outlined" method="POST" action="{{ route($zone->routeName('account.profile.update')) }}" aria-labelledby="profile-details">
+        <form class="pg-panel__section pg-card pg-card--outlined pg-profile__appearance" method="POST" action="{{ route($zone->routeName('account.appearance')) }}" aria-labelledby="profile-appearance">
+            @csrf
+            @method('PUT')
+            <h2 class="pg-card__title" id="profile-appearance">{{ text('account.appearance.title') }}</h2>
+            <p class="pg-panel__muted pg-body-small">{{ text('account.appearance.lead') }}</p>
+            <div class="pg-panel__fields">
+                <div class="pg-text-field">
+                    <select class="pg-text-field__input" id="profile-theme" name="theme">
+                        @foreach (\Simplysmart\Polygon\Enums\ColorTheme::cases() as $option)
+                            <option value="{{ $option->value }}" @selected($option === $theme)>{{ $option->label() }}</option>
+                        @endforeach
+                    </select>
+                    <label class="pg-text-field__label" for="profile-theme">{{ text('account.appearance.theme') }}</label>
+                </div>
+                <div class="pg-text-field">
+                    <select class="pg-text-field__input" id="profile-font-size" name="font_size">
+                        @foreach (\Simplysmart\Polygon\Enums\FontSize::cases() as $option)
+                            <option value="{{ $option->value }}" @selected($option === $fontSize)>{{ $option->label() }}</option>
+                        @endforeach
+                    </select>
+                    <label class="pg-text-field__label" for="profile-font-size">{{ text('account.appearance.font_size') }}</label>
+                </div>
+            </div>
+            <p class="pg-profile__actions">
+                <button class="pg-button pg-button--tonal" type="submit"><x-polygon::icon name="save" />{{ text('account.appearance.save') }}</button>
+                @if ($hasAppearance)
+                    <button class="pg-button pg-button--text" type="submit" form="profile-appearance-reset">{{ text('account.appearance.reset') }}</button>
+                @endif
+            </p>
+        </form>
+        @if ($hasAppearance)
+            <form id="profile-appearance-reset" method="POST" action="{{ route($zone->routeName('account.appearance.reset')) }}" hidden>
+                @csrf
+                @method('DELETE')
+            </form>
+        @endif
+
+        <form class="pg-panel__section pg-card pg-card--outlined pg-profile__details" method="POST" action="{{ route($zone->routeName('account.profile.update')) }}" aria-labelledby="profile-details">
             @csrf
             @method('PUT')
             <h2 class="pg-card__title" id="profile-details">{{ text('account.profile.details') }}</h2>

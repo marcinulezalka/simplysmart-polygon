@@ -86,6 +86,16 @@ return [
         'saved' => 'Action panel: :position.',
     ],
 
+    'appearance' => [
+        'title' => 'Appearance',
+        'lead' => 'The colour mode and text size are saved on your account, so you see them on every device after signing in.',
+        'theme' => 'Colour mode',
+        'font_size' => 'Text size',
+        'save' => 'Save appearance',
+        'saved' => 'Appearance saved.',
+        'reset' => 'Use browser settings',
+        'reset_done' => 'Account appearance removed — this browser\'s settings apply.',
+    ],
     'profile' => [
         'title' => 'Profile',
         'lead' => 'Your name, avatar and interface language. The e-mail address is used to sign in and is changed by an administrator.',

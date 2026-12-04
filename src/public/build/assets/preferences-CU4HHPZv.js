@@ -1,1 +1,0 @@
-function e(e,t){if(!e)return;let n=window.location.protocol===`https:`?`; secure`:``;document.cookie=`${e}=${encodeURIComponent(t)}; path=/; max-age=31536000; samesite=lax${n}`}function t(t,n){document.documentElement.dataset.theme=n,e(t,n),document.dispatchEvent(new CustomEvent(`polygon:theme`,{detail:n}))}export{e as n,t};

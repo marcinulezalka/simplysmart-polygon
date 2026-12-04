@@ -194,7 +194,7 @@ a urządzenie wybrane do zapamiętania staje się zaufane dopiero wtedy. Taka st
 | `forgot_pin` | `codePending`, `codeLength` |
 | `unlock` | `name`, `pinLength` |
 | `security` | `account`, `currentPinLength`, `pinLength`, `codeLength`, `devices`, `currentSelector`, `recoveryEmail`, `pendingRecoveryEmail` |
-| `profile` (opcjonalny) | `account`, `avatar`, `hasPhoto`, `color`, `colors`, `locales`, `currentLocale`, `defaultLocale` — bez widoku strefa nie ma tras profilu (docs/panel.md → „Profil konta”) |
+| `profile` (opcjonalny) | `account`, `avatar`, `hasPhoto`, `color`, `colors`, `locales`, `currentLocale`, `defaultLocale`, `theme`, `fontSize`, `hasAppearance` — bez widoku strefa nie ma tras profilu (docs/panel.md → „Profil konta”) |
 
 Komunikaty: `session(\Simplysmart\Polygon\Http\StatusMessage::KEY)` (kontrolery zapisują je pod tym kluczem)
 i błędy walidacji (`$errors`). Teksty domyślne: `src/lang/<locale>/sign_in.php`,

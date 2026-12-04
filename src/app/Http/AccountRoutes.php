@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Http;
 
 use Illuminate\Routing\Router;
+use Simplysmart\Polygon\Http\Controllers\Account\AppearanceController;
 use Simplysmart\Polygon\Http\Controllers\Account\AvatarController;
 use Simplysmart\Polygon\Http\Controllers\Account\FloatingPanelController;
 use Simplysmart\Polygon\Http\Controllers\Account\OrganizationDefaultController;
@@ -97,6 +98,11 @@ final readonly class AccountRoutes
 
     public const string AVATAR_DESTROY = 'account.avatar.destroy';
 
+    /** Wygląd zapisany na koncie: tryb kolorów i rozmiar tekstu (PUT, JSON albo formularz; DELETE — powrót do ciasteczek). */
+    public const string APPEARANCE = 'account.appearance';
+
+    public const string APPEARANCE_RESET = 'account.appearance.reset';
+
     /** Kotwice sekcji strony bezpieczeństwa (`#pin`, `#devices`, `#recovery`, `#lock`). */
     public const string SECTION_PIN = 'pin';
 
@@ -128,6 +134,8 @@ final readonly class AccountRoutes
             $this->router->post('organization', OrganizationSwitchController::class)->name(self::ORGANIZATION_SWITCH);
             $this->router->post('organization/default', OrganizationDefaultController::class)->name(self::ORGANIZATION_DEFAULT);
             $this->router->put('floating-panel', FloatingPanelController::class)->name(self::FLOATING_PANEL);
+            $this->router->put('appearance', [AppearanceController::class, 'update'])->name(self::APPEARANCE);
+            $this->router->delete('appearance', [AppearanceController::class, 'destroy'])->name(self::APPEARANCE_RESET);
             $this->router->get($securityPath, [SecurityController::class, 'show'])->name(self::SECURITY);
             $this->router->delete($securityPath . '/sessions', [SecurityController::class, 'signOutEverywhere'])->middleware($throttle)->name(self::SIGN_OUT_EVERYWHERE);
             $this->router->get('pin', [SecurityController::class, 'section'])->defaults('section', self::SECTION_PIN)->name(self::PIN);

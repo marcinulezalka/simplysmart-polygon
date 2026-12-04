@@ -7,6 +7,8 @@
  * See the LICENSE file distributed with this source code.
  */
 
+import { saveAccountPreference } from './preferences.js';
+
 /**
  * Layout dokumentacji: tryb koloru i rozmiar tekstu (ciasteczka wspólne ze strefami), wysuwany spis na wąskim ekranie,
  * bieżący nagłówek w spisie treści, kopiowanie kodu i wysokość ramek przykładów. Bez JS strona zostaje czytelna.
@@ -40,6 +42,7 @@ window.addEventListener('resize', () => examples.forEach(fitExample));
 document.querySelectorAll('[data-pg-doc-preference]').forEach((select) => select.addEventListener('change', () => {
     root.dataset[select.dataset.pgDocPreference] = select.value;
     document.cookie = `${select.dataset.pgDocCookie}=${encodeURIComponent(select.value)}; path=/; max-age=${YEAR}; samesite=lax`;
+    saveAccountPreference(select.closest('[data-pg-doc-settings]'), select.dataset.pgDocPreference, select.value);
     examples.forEach(syncExample);
 }));
 document.querySelector('[data-pg-doc-settings]')?.removeAttribute('hidden');

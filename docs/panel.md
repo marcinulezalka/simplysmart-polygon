@@ -94,10 +94,15 @@ z zawartości pliku), na dysku `POLYGON_AVATAR_DISK` (domyślnie `local`, poza k
 (`account.avatar`, z wersją pliku w adresie) widzi tylko zalogowany właściciel, bez cache i z `nosniff`. Inicjały:
 pierwsza litera pierwszego i ostatniego słowa nazwy, bez nazwy — adresu e-mail (`Profile\AccountProfile::initials()`).
 
+Wygląd konta (`Http\Controllers\Account\AppearanceController`, trasy `account.appearance` i `account.appearance.reset`
+każdej strefy z logowaniem): tryb kolorów i rozmiar tekstu z przełączników w górnym pasku (JSON) albo z karty „Wygląd”
+na profilu (bez JS i na wąskim ekranie, gdzie przełączników w pasku nie ma). Zapisany na koncie wygląd ma po zalogowaniu
+pierwszeństwo przed ciasteczkami (docs/assety.md → „Tryby kolorystyczne”); „Przywróć ustawienia przeglądarki” go usuwa.
+
 Trasy profilu (`account.profile`, `account.profile.update`, `account.avatar`, `account.avatar.store`,
 `account.avatar.destroy`) ma każda strefa, która poda widok `profile` (ekran opcjonalny — `ZoneDefinition::hasView()`);
 widok dostaje `zone`, `account`, `avatar` (`Profile\AvatarData`), `hasPhoto`, `color`, `colors`, `locales` (kod → nazwa;
-puste przy jednym języku), `currentLocale`, `defaultLocale`.
+puste przy jednym języku), `currentLocale`, `defaultLocale`, `theme`, `fontSize`, `hasAppearance`.
 
 ## Strefy i konta
 

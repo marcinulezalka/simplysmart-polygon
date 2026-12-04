@@ -7,11 +7,11 @@
  * See the LICENSE file distributed with this source code.
  */
 
-import { savePreference } from './preferences.js';
+import { saveAccountPreference, savePreference } from './preferences.js';
 import './rich-text.js';
 
 /**
- * Layout panelu zarządzania: tryb koloru i rozmiar tekstu (ciasteczka wspólne ze strefami), szuflada nawigacji modalna
+ * Layout panelu zarządzania: tryb koloru i rozmiar tekstu (ciasteczka wspólne ze strefami i wygląd konta), szuflada nawigacji modalna
  * na wąskim ekranie i tło górnego paska po przewinięciu. Bez JS panel zostaje używalny (szuflada nad treścią).
  */
 const root = document.documentElement;
@@ -20,6 +20,7 @@ const body = document.body;
 document.querySelectorAll('[data-pg-panel-preference]').forEach((select) => select.addEventListener('change', () => {
     root.dataset[select.dataset.pgPanelPreference] = select.value;
     savePreference(select.dataset.pgPanelCookie, select.value);
+    saveAccountPreference(select.closest('[data-pg-panel-settings]'), select.dataset.pgPanelPreference, select.value);
 }));
 document.querySelector('[data-pg-panel-settings]')?.removeAttribute('hidden');
 

@@ -14,12 +14,16 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\View;
 
 use Illuminate\Http\Request;
+use Simplysmart\Polygon\Contracts\CurrentAccount;
+use Simplysmart\Polygon\Models\ZoneAccount;
+use Simplysmart\Polygon\Profile\AccountAppearance;
 use Simplysmart\Polygon\Enums\ColorTheme;
 
 /**
  * Tryb kolorystyczny wybrany w przeglądarce: ciasteczko `polygon_theme` (wspólne dla stref, bez szyfrowania — zapisuje
  * je skrypt przełącznika strefy, więc Providers\AssetsServiceProvider wyłącza je z EncryptCookies); nieznana wartość
- * albo brak ciasteczka to ColorTheme::Auto. Widok strefy wstawia current() w `data-theme` na `<html>`.
+ * albo brak ciasteczka to ColorTheme::Auto. Tryb zapisany na zalogowanym koncie (Profile\AccountAppearance) ma
+ * pierwszeństwo przed ciasteczkiem. Widok strefy wstawia current() w `data-theme` na `<html>`.
  */
 final readonly class ColorThemePreference
 {
@@ -28,10 +32,19 @@ final readonly class ColorThemePreference
 
     public function __construct(
         private Request $request,
+        private CurrentAccount $account,
+        private AccountAppearance $appearance,
     ) {}
 
     public function current(): ColorTheme
     {
+        $account = $this->account->get();
+        $chosen = $account instanceof ZoneAccount ? $this->appearance->theme($account) : null;
+
+        if ($chosen !== null) {
+            return $chosen;
+        }
+
         $value = $this->request->cookie(self::COOKIE);
 
         return is_string($value) ? ColorTheme::tryFrom($value) ?? ColorTheme::Auto : ColorTheme::Auto;

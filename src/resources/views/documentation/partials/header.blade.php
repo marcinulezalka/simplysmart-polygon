@@ -8,7 +8,7 @@ systemów ($tabs, M3 primary tabs), konto, wylogowanie, tryb koloru i rozmiar te
             <a class="pg-doc__tab pg-tabs__tab" href="{{ $tabs[$tab->value] }}" @if ($tab === $system) aria-current="true" @endif>{{ $tab->label() }}</a>
         @endforeach
     </nav>
-    <div class="pg-doc__settings" data-pg-doc-settings hidden>
+    <div class="pg-doc__settings" data-pg-doc-settings @if (Route::has('polygon.account.appearance')) data-pg-appearance-url="{{ route('polygon.account.appearance') }}" data-pg-appearance-token="{{ csrf_token() }}" @endif hidden>
         <label class="pg-doc__select">
             <span class="pg-visually-hidden">{{ text('polygon::documentation.theme') }}</span>
             <select data-pg-doc-preference="theme" data-pg-doc-cookie="{{ \Simplysmart\Polygon\View\ColorThemePreference::COOKIE }}">

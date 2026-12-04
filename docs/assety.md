@@ -39,6 +39,11 @@ Skrypty projektu wołają orkiestrator `node vendor/simplysmart/polygon/bin/asse
 - Wybór zapisuje skrypt przełącznika strefy w ciasteczku `polygon_theme` (wspólne dla stref, bez szyfrowania —
   `Providers\AssetsServiceProvider` wyłącza je z `EncryptCookies`); serwer czyta je przez `View\ColorThemePreference`
   (nieznana wartość to `auto`) i wstawia w `data-theme` na `<html>`, więc strona nie miga po załadowaniu.
+- Po zalogowaniu tryb i rozmiar tekstu zapisane na koncie (`Profile\AccountAppearance`, `json_attributes.appearance`) mają
+  pierwszeństwo przed ciasteczkami, więc konto widzi swój wygląd na każdym urządzeniu. Przełącznik zapisuje je na koncie,
+  gdy jego kontener ma `data-pg-appearance-url` (trasa `<strefa>.account.appearance`, PUT JSON `theme` / `font_size`)
+  i `data-pg-appearance-token` (CSRF) — `saveAccountPreference()` z `resources/js/preferences.js`; robią to panel
+  i dokumentacja.
 - Każda strefa z widokami ma własne arkusze tokenów: `src/resources/scss/<strefa>/theme.scss` (jasny i ciemny, `auto`
   przez media query), `<strefa>/wcag/theme.scss` i `<strefa>/wcag-contrast/theme.scss`, ładowane w tej kolejności po
   arkuszu komponentów. Komponenty używają tylko tokenów strefy.

@@ -25,6 +25,33 @@ export function savePreference(cookie, value) {
     document.cookie = `${cookie}=${encodeURIComponent(value)}; path=/; max-age=${YEAR_SECONDS}; samesite=lax${secure}`;
 }
 
+/** Pola wyglądu konta (Http\Controllers\Account\AppearanceController) dla kluczy `data-*` przełączników. */
+const ACCOUNT_FIELDS = { theme: 'theme', fontSize: 'font_size' };
+
+/**
+ * Zapisuje preferencję wyglądu także na zalogowanym koncie, gdy kontener przełączników ma adres
+ * `data-pg-appearance-url` i token CSRF `data-pg-appearance-token` — po zalogowaniu wygląd konta ma pierwszeństwo przed
+ * ciasteczkiem, więc wraca na każdym urządzeniu. Błąd sieci nie przeszkadza: ciasteczko już jest zapisane.
+ *
+ * @param {HTMLElement | null} container
+ * @param {string} key `theme` albo `fontSize`
+ * @param {string} value
+ */
+export function saveAccountPreference(container, key, value) {
+    const url = container?.dataset.pgAppearanceUrl;
+    const field = ACCOUNT_FIELDS[key];
+    if (!url || !field) {
+        return;
+    }
+
+    fetch(url, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': container.dataset.pgAppearanceToken ?? '' },
+        body: JSON.stringify({ [field]: value }),
+    }).catch(() => {});
+}
+
 /**
  * Ustawia tryb kolorów (Enums\ColorTheme) w `data-theme` na `<html>`, zapisuje go i ogłasza zdarzeniem `polygon:theme`
  * na `document` (`detail` — nowy tryb): przełącznik trybów i okno „Dostępność” synchronizują na nie swoje zaznaczenia,

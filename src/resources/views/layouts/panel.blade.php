@@ -34,7 +34,7 @@ w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje
             </form>
         @endif
         <div class="pg-top-app-bar__actions pg-panel__actions">
-            <div class="pg-panel__settings" data-pg-panel-settings hidden>
+            <div class="pg-panel__settings" data-pg-panel-settings @if (Route::has('polygon.account.appearance')) data-pg-appearance-url="{{ route('polygon.account.appearance') }}" data-pg-appearance-token="{{ csrf_token() }}" @endif hidden>
                 <label class="pg-panel__select">
                     <span class="pg-visually-hidden">{{ text('polygon::documentation.theme') }}</span>
                     <select data-pg-panel-preference="theme" data-pg-panel-cookie="{{ \Simplysmart\Polygon\View\ColorThemePreference::COOKIE }}">
