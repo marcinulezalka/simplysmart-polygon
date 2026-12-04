@@ -60,6 +60,34 @@ uprawnienia ma nadający (rolę hero nada tylko konto z kompletem), nigdy na wł
 Zmiany ról trafiają do dziennika bezpieczeństwa konta (`role_assigned`, `role_revoked` z aktorem,
 `Permissions\Events\ZoneRoleChanged`).
 
+## Organizacje
+
+`/polygon/organizations` (`organizations.view`): drzewo wszystkich organizacji, także wyłączonych
+(`Queries\Organizations\OrganizationList::tree()`), z NIP-em, miejscowością, liczbą członków i stanem. Karta organizacji
+`/polygon/organizations/{token}` pokazuje dane w grupach (podstawowe z organizacją nadrzędną i kolorem, identyfikatory,
+kontakt, adres) i członków ze wszystkich stref (`Queries\Organizations\OrganizationMembers`). Bez
+`organizations.manage` pola są tylko do odczytu.
+
+Zmiany (`organizations.manage`) przechodzą przez `Organizations\OrganizationManagement`; walidacja to
+`Organizations\OrganizationForm` (NIP z sumą kontrolną i normalizacją, REGON 9 albo 14 cyfr, KRS 10 cyfr, kod pocztowy
+00-000, kraj spośród aktywnych krajów słownika, kolor `#RRGGBB`):
+
+- założenie organizacji, także pod wskazaną (bez e-maila do faktur dostaje e-mail organizacji);
+- zmiana danych i miejsca w drzewie: organizacja nadrzędna musi być aktywna i nie może być departamentem ani częścią
+  gałęzi zmienianej organizacji; departament zostaje pod swoją jednostką;
+- wyłączenie i włączenie (`RecordStatus::Blocked` i z powrotem `Active`); organizacji operatora (`Organization::HERO_ID`)
+  nie można wyłączyć ani przenieść.
+
+Organizacji się nie usuwa. Odrzuconą zmianę (`OrganizationChangeRejected`) panel pokazuje jako błąd formularza.
+
+## Dziennik zdarzeń
+
+`/polygon/audit` (`audit.view`): zdarzenia kont wszystkich stref z tabeli dziennika (kanały bezpieczeństwa, powiadomień
+i API; bez historii wierszy), od najnowszych po 50 (`Queries\EventLog\AuditEvents`). Filtry: strefa, kanał, typ
+zdarzenia i zakres dat (`Queries\EventLog\AuditFilters`, błędna data jest pomijana). Wiersz pokazuje konto (także
+usunięte; nieznane jako `#id`), opis zdarzenia (`StoredEvents::label()`), kanał i adres IP. Filtr dat korzysta z indeksu
+`account_events_created_at_index`.
+
 ## Słowniki
 
 `/polygon/settings/dictionaries/{zakładka}` (`dictionaries.view`, zmiany `dictionaries.manage`), zakładki w

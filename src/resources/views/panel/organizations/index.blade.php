@@ -56,7 +56,7 @@ depth: int}>, $canManage. --}}
                         </td>
                         <td class="pg-panel__actions-cell">
                             @if ($canManage && $active && ! $organization->isDepartment())
-                                <a class="pg-button pg-button--text" href="{{ route('polygon.organizations.create', ['parent' => $organization->token]) }}">{{ text('polygon::panel.organizations.add_below') }}<span class="pg-visually-hidden">: {{ $organization->name }}</span></a>
+                                <a class="pg-icon-button" href="{{ route('polygon.organizations.create', ['parent' => $organization->token]) }}" aria-label="{{ text('polygon::panel.organizations.add_below', ['name' => $organization->name]) }}" title="{{ text('polygon::panel.organizations.add_below', ['name' => $organization->name]) }}"><x-polygon::icon name="add" /></a>
                             @endif
                             @if ($canManage && ! $organization->isHero())
                                 <form method="POST" action="{{ route('polygon.organizations.active', ['organization' => $organization->token]) }}">

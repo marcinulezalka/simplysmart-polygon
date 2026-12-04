@@ -64,7 +64,7 @@ return [
         'lead' => 'Drzewo organizacji: firmy, ich oddziały i departamenty z danymi do faktur i kontaktu. Organizacji się nie usuwa — wyłączona znika z wyboru kont.',
         'create' => 'Nowa organizacja',
         'create_action' => 'Załóż organizację',
-        'add_below' => 'Dodaj pod',
+        'add_below' => 'Dodaj organizację pod: :name',
         'count' => 'Organizacji: :count',
         'name' => 'Organizacja',
         'members' => 'Członkowie',

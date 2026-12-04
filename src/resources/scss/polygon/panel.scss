@@ -71,6 +71,7 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0 0 1.5rem; }
 .pg-panel__filters .pg-text-field { flex: 1 1 16rem; max-width: 28rem; }
 .pg-panel__year.pg-text-field { flex: 0 1 8rem; }
+.pg-panel__date-field.pg-text-field { flex: 0 1 11rem; }
 .pg-panel__filter-field.pg-text-field { flex: 0 1 18rem; }
 .pg-panel__fields > .pg-text-field + .pg-text-field, .pg-panel__filters > .pg-text-field + .pg-text-field { margin: 0; }
 .pg-panel__select { display: inline-flex; flex-direction: column; gap: 0.25rem; }
@@ -100,6 +101,8 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__tree-mark { flex: none; inline-size: 0.75rem; block-size: 0.75rem; margin-block-start: 0.125rem; border-inline-start: 2px solid var(--md-sys-color-outline-variant); border-block-end: 2px solid var(--md-sys-color-outline-variant); border-end-start-radius: 4px; }
 .pg-panel__groups { display: grid; gap: 1rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .pg-panel__group { min-inline-size: 0; margin: 0; }
-.pg-panel__group > legend { float: left; inline-size: 100%; padding: 0; }
+.pg-panel__group > legend { float: left; inline-size: 100%; margin: 0 0 1.25rem; padding: 0; }
 .pg-panel__group > legend + * { clear: both; }
 .pg-panel__form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 1rem 0 2rem; }
+.pg-panel__tree a { color: var(--md-sys-color-primary); font-weight: 500; text-decoration: none; }
+.pg-panel__tree a:hover { text-decoration: underline; }

@@ -35,11 +35,11 @@ LengthAwarePaginator<array{zone, account, channel, type, label, ip, at}>, $zones
             </select>
             <label class="pg-text-field__label" for="audit-type">{{ text('polygon::panel.audit.type') }}</label>
         </div>
-        <div class="pg-text-field pg-panel__year">
+        <div class="pg-text-field pg-panel__date-field">
             <input class="pg-text-field__input" id="audit-from" type="date" name="from" value="{{ $filters->from?->toDateString() }}" placeholder=" ">
             <label class="pg-text-field__label" for="audit-from">{{ text('polygon::panel.audit.from') }}</label>
         </div>
-        <div class="pg-text-field pg-panel__year">
+        <div class="pg-text-field pg-panel__date-field">
             <input class="pg-text-field__input" id="audit-to" type="date" name="to" value="{{ $filters->to?->toDateString() }}" placeholder=" ">
             <label class="pg-text-field__label" for="audit-to">{{ text('polygon::panel.audit.to') }}</label>
         </div>

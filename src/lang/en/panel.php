@@ -64,7 +64,7 @@ return [
         'lead' => 'The organization tree: companies, their branches and departments with invoicing and contact details. Organizations are never deleted — a disabled one disappears from account choices.',
         'create' => 'New organization',
         'create_action' => 'Create organization',
-        'add_below' => 'Add below',
+        'add_below' => 'Add an organization below: :name',
         'count' => 'Organizations: :count',
         'name' => 'Organization',
         'members' => 'Members',

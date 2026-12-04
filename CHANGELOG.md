@@ -34,6 +34,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   i wyłączenie konta — `Auth\AccountAdministration`) i „Administratorzy” (nowe konto z rolą, nadanie i odebranie roli
   przez `Permissions\RoleAssignment` bez eskalacji uprawnień, wpisy `role_assigned` i `role_revoked` w dzienniku
   bezpieczeństwa konta); `Zones\AccountZone`, `Permissions\PermissionCoverage`, wspólne stronicowanie list panelu.
+- Sekcje panelu „Organizacje” (drzewo z liczbą członków, karta z danymi firmy i członkami wszystkich stref, zakładanie,
+  zmiana danych i miejsca w drzewie bez cykli, wyłączenie i włączenie — `Organizations\OrganizationManagement`,
+  `OrganizationForm`, `OrganizationData`) i „Dziennik zdarzeń” (zdarzenia kont wszystkich stref z filtrami strefy,
+  kanału, typu i dat — `Queries\EventLog\AuditEvents`; indeks `account_events_created_at_index`).
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`
