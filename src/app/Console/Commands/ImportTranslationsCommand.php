@@ -14,12 +14,14 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Console\Commands;
 
 use Illuminate\Console\Command;
-use JsonException;
+use Simplysmart\Polygon\Translation\TranslationDocuments;
+use Simplysmart\Polygon\Translation\TranslationFileRejected;
 use Simplysmart\Polygon\Translation\TranslationImport;
 
 /**
  * Import wypełnionego szablonu tłumaczeń (TranslationImport): `polygon:translations:import {file}` zapisuje
- * tłumaczenia do nadpisań projektu `lang/vendor/<przestrzeń>/<język>/<plik>.php` (tylko klucze szablonu, niepuste).
+ * tłumaczenia do nadpisań projektu `lang/vendor/<przestrzeń>/<język>/<plik>.php` (tylko klucze szablonu, niepuste);
+ * plik z wieloma językami (eksport z panelu, TranslationDocuments) — każdy język po kolei.
  */
 final class ImportTranslationsCommand extends Command
 {
@@ -27,7 +29,7 @@ final class ImportTranslationsCommand extends Command
 
     protected $description = 'Importuje tłumaczenia z pliku JSON do lang/vendor projektu';
 
-    public function handle(TranslationImport $import): int
+    public function handle(TranslationImport $import, TranslationDocuments $documents): int
     {
         $path = $this->argument('file');
         $path = is_string($path) ? $path : '';
@@ -40,25 +42,17 @@ final class ImportTranslationsCommand extends Command
         }
 
         try {
-            $data = json_decode($json, true, 16, JSON_THROW_ON_ERROR);
-        } catch (JsonException $exception) {
-            $this->error('Nieprawidłowy JSON: ' . $exception->getMessage());
+            $parsed = $documents->parse($json);
+        } catch (TranslationFileRejected) {
+            $this->error('Plik musi być poprawnym JSON-em z polami "language", "source" i "texts" (albo listą "languages").');
 
             return self::FAILURE;
         }
 
-        $language = is_array($data) ? ($data['language'] ?? null) : null;
-        $source = is_array($data) ? ($data['source'] ?? null) : null;
-        $texts = is_array($data) ? ($data['texts'] ?? null) : null;
-
-        if (! is_string($language) || $language === '' || ! is_string($source) || $source === '' || ! is_array($texts)) {
-            $this->error('Plik musi mieć pola "language", "source" i "texts".');
-
-            return self::FAILURE;
+        foreach ($parsed as $document) {
+            $count = $import->import($document['language'], $document['source'], $document['texts']);
+            $this->info("Zapisano tłumaczeń: {$count} (język {$document['language']}).");
         }
-
-        $count = $import->import($language, $source, $texts);
-        $this->info("Zapisano tłumaczeń: {$count} (język {$language}).");
 
         return self::SUCCESS;
     }

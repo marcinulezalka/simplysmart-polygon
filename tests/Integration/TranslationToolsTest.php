@@ -77,6 +77,27 @@ class TranslationToolsTest extends TestCase
         $this->assertSame('Speichern', text_action('polygon::save'));
     }
 
+    public function test_import_accepts_the_all_languages_export(): void
+    {
+        $file = $this->root . '/all.json';
+        file_put_contents($file, json_encode(['source' => 'pl', 'languages' => [
+            ['language' => 'de', 'source' => 'pl', 'texts' => ['polygon::actions.save' => ['source' => 'Zapisz', 'translation' => 'Speichern']]],
+            ['language' => 'fr', 'texts' => ['polygon::actions.save' => ['source' => 'Zapisz', 'translation' => 'Enregistrer']]],
+        ]], JSON_THROW_ON_ERROR));
+
+        $this->command('polygon:translations:import', ['file' => $file])
+            ->expectsOutput('Zapisano tłumaczeń: 1 (język de).')->expectsOutput('Zapisano tłumaczeń: 1 (język fr).')->assertSuccessful();
+        $this->assertSame(['save' => 'Enregistrer'], require $this->root . '/lang/vendor/polygon/fr/actions.php');
+    }
+
+    public function test_import_rejects_a_language_code_outside_the_pattern(): void
+    {
+        $file = $this->root . '/evil.json';
+        file_put_contents($file, json_encode(['language' => '../x', 'source' => 'pl', 'texts' => []], JSON_THROW_ON_ERROR));
+
+        $this->command('polygon:translations:import', ['file' => $file])->assertFailed();
+    }
+
     public function test_import_rejects_a_file_without_the_template_fields(): void
     {
         $file = $this->root . '/bad.json';
@@ -84,5 +105,4 @@ class TranslationToolsTest extends TestCase
 
         $this->command('polygon:translations:import', ['file' => $file])->assertFailed();
     }
-
 }

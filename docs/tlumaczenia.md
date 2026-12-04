@@ -41,7 +41,13 @@ php artisan polygon:translations:import en.json                           # do l
 
 Szablon (`Translation\TranslationTemplate`) ma klucze `przestrzeń::plik.klucz` z tekstem źródłowym i tłumaczeniem.
 Import (`Translation\TranslationImport`) przyjmuje tylko klucze szablonu z niepustym tłumaczeniem (ścieżki są więc
-bezpieczne), zachowuje istniejące nadpisania i zapisuje pliki atomowo; najwyżej 5 MB na plik.
+bezpieczne), zachowuje istniejące nadpisania i zapisuje pliki atomowo; najwyżej 5 MB na plik. Plik może też zawierać
+wiele języków (`source` i lista `languages` szablonów, eksport z panelu) — `Translation\TranslationDocuments` rozpoznaje
+oba formaty i przyjmuje tylko kody języków pasujące do `LOCALE_PATTERN`.
+
+W panelu to samo daje zakładka „Tłumaczenia” w słownikach (docs/panel.md → „Słowniki”). Import z panelu zapisuje pliki
+w `lang/vendor/` instalacji, na której działa; żeby tłumaczenia przetrwały kolejne wdrożenia z czystego klonu, dołącz je
+do repozytorium projektu.
 
 ## Współistnienie z inną warstwą tłumaczeń
 

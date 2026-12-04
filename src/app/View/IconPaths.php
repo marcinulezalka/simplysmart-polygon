@@ -43,6 +43,7 @@ final class IconPaths
         'save' => 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7',
         'publish' => 'M12 16V4M7 9l5-5 5 5M5 20h14',
         'upload' => 'M12 15V4M8 8l4-4 4 4M4 15v5h16v-5',
+        'download' => 'M12 4v11M8 11l4 4 4-4M4 15v5h16v-5',
         'delete' => 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
         'user' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1-3.8 4-6 7.5-6s6.5 2.2 7.5 6',
         'cookie' => 'M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5zM8.5 11.5h.01M12 16h.01M15.5 14h.01',

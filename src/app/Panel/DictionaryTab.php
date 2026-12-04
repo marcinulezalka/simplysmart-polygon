@@ -19,7 +19,7 @@ use Simplysmart\Polygon\Localization\PackageText;
 
 /**
  * Zakładka sekcji „Słowniki” panelu (wartość = segment adresu): kraje, języki i waluty (włączanie wpisów), kursy walut,
- * święta, stawki VAT i jednostki miar (podgląd jednostek kraju).
+ * święta, stawki VAT, jednostki miar (podgląd jednostek kraju) i tłumaczenia (pobranie i przesłanie plików JSON).
  */
 enum DictionaryTab: string implements HasLabel
 {
@@ -30,6 +30,7 @@ enum DictionaryTab: string implements HasLabel
     case Holidays = 'holidays';
     case TaxRates = 'tax-rates';
     case MeasureUnits = 'measure-units';
+    case Translations = 'translations';
 
     /**
      * Słownik wpisów włączanych przez administratora; null — zakładka innego rodzaju.

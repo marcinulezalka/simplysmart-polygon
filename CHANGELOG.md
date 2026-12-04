@@ -73,6 +73,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   modeli z `Contracts\HasJsonAttributes`); w panelu na karcie organizacji.
 - Zakładka „Jednostki miar” w słownikach panelu: jednostki wybranego kraju z symbolem, nazwą, rodzajem, kodem UN/ECE
   i stanem (`Panel\DictionaryTab::MeasureUnits`).
+- Zakładka „Tłumaczenia” w słownikach panelu: postęp i pobranie szablonów włączonych języków, eksport wszystkich języków
+  w jednym pliku, pusty szablon nowego języka i przesłanie plików JSON (`Panel\TranslationController`).
+  `polygon:translations:import` przyjmuje też plik wielu języków (`Translation\TranslationDocuments`) i odrzuca kody
+  języków spoza wzoru.
 - Pułapki na boty (`polygon.honeypot`, domyślnie wyłączone, `Security\Honeypot`): fałszywe logowanie M3 pod adresami
   sprawdzanymi przez boty (bez sesji, prawdziwe trasy wygrywają), ukryte pole i zaszyfrowany czas wyświetlenia
   w formularzu logowania (`<x-polygon::honeypot />`), ban IP w cache (tylko hash adresu, biała lista CIDR, globalny

@@ -206,6 +206,10 @@ usunięte; nieznane jako `#id`), opis zdarzenia (`StoredEvents::label()`), kana�
   kończy się datą „Obowiązuje do”.
 - **Jednostki miar** — podgląd jednostek kraju (`Queries\Dictionaries\MeasureUnits`, dane z `MeasureUnitsSeeder`):
   symbol na dokumentach, nazwa w języku interfejsu, rodzaj (`Enums\MeasureUnitKind`), kod UN/ECE Recommendation 20 i stan.
+- **Tłumaczenia** (`Panel\TranslationController`, języki z `Translation\TranslationLanguages`) — włączone języki poza
+  źródłowym (domyślnym) z postępem uzupełnienia i pobraniem szablonu JSON, eksport wszystkich języków w jednym pliku,
+  pusty szablon nowego języka (pobrania z `dictionaries.view`); przesłanie do 10 plików JSON (`dictionaries.manage`) —
+  każdy język w pliku musi być włączony, inaczej nic nie jest zapisywane (docs/tlumaczenia.md).
 
 Widoki zakładek: `polygon::panel.dictionaries.<zakładka>`; kontrolery `Panel\DictionaryController` (odczyt)
 i `Panel\DictionaryActionController` (zmiany).

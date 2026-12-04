@@ -56,6 +56,19 @@ final readonly class TranslationTemplate
     }
 
     /**
+     * Szablony wielu języków w jednym pliku (`source` i lista `languages` w formacie for()), który import przyjmuje
+     * bez zmian (TranslationDocuments).
+     *
+     * @param list<string> $languages
+     *
+     * @return array{source: string, languages: list<array{language: string, source: string, texts: array<string, array{source: string, translation: string}>}>}
+     */
+    public function all(array $languages, string $source): array
+    {
+        return ['source' => $source, 'languages' => array_map(fn(string $language): array => $this->for($language, $source), $languages)];
+    }
+
+    /**
      * Pusty szablon do uzupełnienia nowym językiem: teksty języka źródłowego z pustymi tłumaczeniami i puste pole
      * `language` (użytkownik wpisuje kod włączonego języka, uzupełnia `translation` i wgrywa plik).
      *

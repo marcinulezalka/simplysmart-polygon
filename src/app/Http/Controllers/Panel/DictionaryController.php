@@ -29,12 +29,15 @@ use Simplysmart\Polygon\Queries\Dictionaries\DictionaryList;
 use Simplysmart\Polygon\Queries\Dictionaries\ExchangeRatesOn;
 use Simplysmart\Polygon\Queries\Dictionaries\HolidaysIn;
 use Simplysmart\Polygon\Queries\Dictionaries\MeasureUnits;
+use Simplysmart\Polygon\Translation\TranslationLanguages;
+use Simplysmart\Polygon\Translation\TranslationTemplate;
 use Simplysmart\Polygon\Zones\PolygonPermission;
 
 /**
  * Sekcja „Słowniki” panelu (`dictionaries.view`), zakładka z adresu (Panel\DictionaryTab, nieznana — 404): kraje, języki
  * i waluty z wyszukiwaniem (`q`, nazwa albo kod) i stanem wpisów; kursy walut z filtrem waluty, stronicowane; święta kraju
- * w roku; stawki VAT kraju; jednostki miar kraju (symbol, nazwa, rodzaj, kod UN/ECE, stan). Kraj świąt, stawek i jednostek z `country` (aktywny), domyślnie kraj aplikacji. Zmiany —
+ * w roku; stawki VAT kraju; tłumaczenia (włączone języki z uzupełnieniem względem języka źródłowego, TranslationController);
+ * jednostki miar kraju (symbol, nazwa, rodzaj, kod UN/ECE, stan). Kraj świąt, stawek i jednostek z `country` (aktywny), domyślnie kraj aplikacji. Zmiany —
  * DictionaryActionController (`dictionaries.manage`).
  */
 final readonly class DictionaryController
@@ -50,7 +53,7 @@ final readonly class DictionaryController
         private ViewFactory $views,
     ) {}
 
-    public function __invoke(Request $request, ExchangeRatesOn $rates, HolidaysIn $holidays, MeasureUnits $units, ?DictionaryTab $tab = null): View
+    public function __invoke(Request $request, ExchangeRatesOn $rates, HolidaysIn $holidays, MeasureUnits $units, TranslationLanguages $languages, TranslationTemplate $template, ?DictionaryTab $tab = null): View
     {
         $tab ??= DictionaryTab::Countries;
         $data = [...$this->screen->data($request), 'tab' => $tab, 'canManage' => $this->screen->can(PolygonPermission::DictionariesManage)];
@@ -66,6 +69,13 @@ final readonly class DictionaryController
             }
 
             return $this->views->make('polygon::panel.dictionaries', [...$data, 'entries' => $entries->values(), 'codeColumn' => $dictionary->model()::codeColumn(), 'search' => $search]);
+        }
+
+        if ($tab === DictionaryTab::Translations) {
+            $source = $languages->source();
+            $targets = array_map(static fn(Language $language): array => ['language' => $language, 'counts' => $template->counts($language->code, $source)], $languages->targets());
+
+            return $this->views->make('polygon::panel.dictionaries', [...$data, 'translationLanguages' => $targets, 'source' => $source]);
         }
 
         if ($tab === DictionaryTab::ExchangeRates) {

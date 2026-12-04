@@ -28,6 +28,7 @@ use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationMemberController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OwnerController;
 use Simplysmart\Polygon\Http\Controllers\Panel\SearchController;
 use Simplysmart\Polygon\Http\Controllers\Panel\TaskController;
+use Simplysmart\Polygon\Http\Controllers\Panel\TranslationController;
 use Simplysmart\Polygon\Http\Controllers\Panel\UnitTypeController;
 use Simplysmart\Polygon\Http\Controllers\Panel\ZoneController;
 use Simplysmart\Polygon\Panel\AccountAction;
@@ -110,6 +111,11 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesMan
 });
 
 Route::get('settings/dictionaries/{tab?}', DictionaryController::class)->whereIn('tab', array_column(DictionaryTab::cases(), 'value'))->middleware(ZonePermission::middleware(PolygonPermission::DictionariesView))->name(DictionaryController::INDEX);
+Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesView), 'throttle:60,1'])->prefix('settings/dictionaries/translations')->name('dictionaries.translations.')->group(static function (): void {
+    Route::get('download/{language}', [TranslationController::class, 'download'])->where('language', '[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?')->name('download');
+    Route::get('template', [TranslationController::class, 'template'])->name('template');
+    Route::get('export', [TranslationController::class, 'export'])->name('export');
+});
 Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesManage), 'throttle:60,1'])->prefix('settings/dictionaries')->name('dictionaries.')->group(static function (): void {
     Route::post('entries/{dictionary}/{code}/toggle', [DictionaryActionController::class, 'toggle'])->whereIn('dictionary', ['countries', 'languages', 'currencies'])->name('toggle');
     Route::post('exchange-rates', [DictionaryActionController::class, 'addRate'])->name('exchange-rates.store');
@@ -119,5 +125,6 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesMan
     Route::post('holidays/sync', [DictionaryActionController::class, 'syncHolidays'])->middleware('throttle:6,1')->name('holidays.sync');
     Route::delete('holidays/{country}/{holiday}', [DictionaryActionController::class, 'removeHoliday'])->where('country', '[A-Za-z]{2}')->name('holidays.destroy');
     Route::post('tax-rates', [DictionaryActionController::class, 'addTaxRate'])->name('tax-rates.store');
+    Route::post('translations', [TranslationController::class, 'import'])->name('translations.import');
     Route::put('tax-rates/{country}/{rate}', [DictionaryActionController::class, 'endTaxRate'])->where('country', '[A-Za-z]{2}')->name('tax-rates.end');
 });
