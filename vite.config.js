@@ -13,7 +13,8 @@
  * konfiguracji Vite, bez importu `vite` — zależności są w projekcie; `root: 'src'` — wejścia i klucze manifestu liczą się
  * od `src/`. `resources/js/notifications.js` nie jest
  * wejściem — strefy importują z niego `initNotifications()` we własnym wejściu JS (NotificationAssets); tak samo `pinpad.js` i `sidebar-nav-icon.js`. Wejścia
- * `documentation*` to layout Wiki, Docs i Preview (Documentation\DocumentationAssets).
+ * `documentation*` to layout Wiki, Docs i Preview (Documentation\DocumentationAssets), a `panel*` — layout panelu zarządzania
+ * strefy `polygon` (Panel\PanelAssets).
  */
 export default {
     root: 'src',
@@ -36,6 +37,8 @@ export default {
                 'resources/js/documentation-example.js',
                 'resources/js/sign-in.js',
                 'resources/js/prelaunch.js',
+                'resources/scss/polygon/panel.scss',
+                'resources/js/panel.js',
             ],
         },
     },

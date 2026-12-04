@@ -19,6 +19,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   dotyku 24 px (przyciski 48 px), `forced-colors`, `prefers-reduced-motion`, odnośnik „Przejdź do treści” i układ według
   klas okna M3 (Preview → Responsywność, WCAG 2.2).
 
+- Panel zarządzania strefy `polygon` w Material Design 3 (docs/panel.md): layout `polygon::layouts.panel` z górnym
+  paskiem i szufladą nawigacji (modalną poniżej 840 px), pulpit z kartami sekcji jako strona startowa po zalogowaniu
+  (`Panel\PanelZoneHome` zamiast Docs), nawigacja według uprawnień tras (`Navigation\ZoneNavigation`, także dla stref
+  paczek) i ikony `<x-polygon::icon>`.
+
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`
   i `HolidayProvider`), kursy i dni wolne wpisywane ręcznie, prośby stref o aktualizację słowników

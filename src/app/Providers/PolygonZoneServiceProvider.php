@@ -22,7 +22,8 @@ use Simplysmart\Polygon\Zones\ZoneServiceProvider;
 
 /**
  * Strefa `polygon` (config `polygon.zone`): guard i provider kont `polygon_accounts` dopisane do config/auth przez
- * mechanizm stref, jak każda strefa paczki. Bez widoków i plików tras — tylko konta, role i guard.
+ * mechanizm stref, jak każda strefa paczki; trasy w `routes/` — strona startowa przed premierą (`public.php`) i panel
+ * zarządzania (`zone.php`, docs/panel.md).
  */
 final class PolygonZoneServiceProvider extends ZoneServiceProvider
 {

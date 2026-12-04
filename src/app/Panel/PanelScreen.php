@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/polygon.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+namespace Simplysmart\Polygon\Panel;
+
+use Illuminate\Http\Request;
+use Simplysmart\Polygon\Contracts\CurrentAccount;
+use Simplysmart\Polygon\Contracts\CurrentZone;
+use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
+use Simplysmart\Polygon\Navigation\ZoneNavigation;
+
+/**
+ * Dane layoutu panelu (`polygon::layouts.panel`) dla bieżącego konta: widoczne sekcje pogrupowane do szuflady
+ * nawigacji. Kontroler ekranu panelu dokłada je do widoku (`...$screen->data($request)`).
+ */
+final readonly class PanelScreen
+{
+    public function __construct(
+        private CurrentZone $zone,
+        private CurrentAccount $account,
+        private ZoneNavigation $navigation,
+        private PanelNavigation $sections,
+    ) {}
+
+    /**
+     * @return array{navigation: array<string, list<VisibleNavigationItem>>, sections: list<VisibleNavigationItem>}
+     */
+    public function data(Request $request): array
+    {
+        $sections = $this->navigation->visible($this->zone->get(), $this->account->require(), $this->sections->items(), $request);
+        $groups = [];
+
+        foreach (PanelGroup::cases() as $group) {
+            $items = array_values(array_filter($sections, static fn(VisibleNavigationItem $section): bool => $section->item->group === $group->value));
+
+            if ($items !== []) {
+                $groups[$group->label()] = $items;
+            }
+        }
+
+        return ['navigation' => $groups, 'sections' => $sections];
+    }
+}

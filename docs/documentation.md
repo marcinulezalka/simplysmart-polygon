@@ -38,6 +38,8 @@
     - [Najem zasobów](baza-danych.md#20-najem-zasobów-i-kooperacja)
     - [Faktury](baza-danych.md#21-faktury-i-integracja-z-fakturownią)
     - [Nadawca „noreply”](baza-danych.md#22-nadawca-noreply-organizacji)
+    - [Dokumenty prawne](baza-danych.md#23-dokumenty-prawne)
+    - [Panel zarządzania](panel.md)
 - ## Frontend
     - [Assety paczek](assety.md)
     - [Tryby kolorystyczne](assety.md#tryby-kolorystyczne)

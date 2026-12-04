@@ -1,0 +1,59 @@
+// Layout panelu zarządzania strefy `polygon` w Material Design 3 (layouts/panel.blade.php): górny pasek aplikacji, szuflada
+// nawigacji i treść. Tylko tokeny `--md-sys-*`; komponenty (`.pg-top-app-bar`, `.pg-nav-drawer`, `.pg-icon-button`, `.pg-card`)
+// — components.scss. Klasy okna M3: compact i medium (< 840 px) — szuflada modalna z przycisku w pasku (z JS; bez JS stoi nad
+// treścią), expanded i szerzej (≥ 840 px) — szuflada stała obok treści. Odstępy w rem: powiększenie tekstu i zoom 400% (1.4.4, 1.4.10).
+$expanded: 52.5rem;
+$header: 4rem;
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: $header + 1rem; }
+.pg-panel { min-height: 100dvh; background: var(--md-sys-color-surface-container); }
+.pg-panel__main:focus { outline: none; }
+
+.pg-panel__bar { border-bottom: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container); }
+.pg-panel__brand { padding: 0 0.5rem; color: var(--md-sys-color-on-surface); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-panel__actions form { margin: 0; }
+.pg-panel__settings { display: flex; gap: 0.5rem; align-items: center; }
+.pg-panel__settings[hidden], .pg-panel__menu[hidden] { display: none; }
+.pg-panel__select select { min-height: 2.5rem; padding: 0 2rem 0 1rem; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-small); background: transparent; color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-label-large); cursor: pointer; }
+.pg-panel__select select option { background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
+
+.pg-panel__columns { display: grid; grid-template-columns: 18rem minmax(0, 1fr); max-width: 100rem; margin: 0 auto; }
+.pg-panel__nav { position: sticky; top: $header; align-self: start; max-height: calc(100dvh - #{$header}); overflow-y: auto; scrollbar-width: thin; }
+.pg-panel__nav .pg-nav-drawer__item { color: var(--md-sys-color-on-surface-variant); text-decoration: none; }
+.pg-panel__nav .pg-nav-drawer__item[aria-current] { color: var(--md-sys-color-on-secondary-container); }
+.pg-panel__nav .pg-icon { flex: none; }
+
+.pg-panel__main { min-width: 0; min-height: calc(100dvh - #{$header} - 1rem); margin: 0 1rem 1rem 0; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface); --pg-field-surface: var(--md-sys-color-surface); }
+.pg-panel__title { margin: 0 0 0.5rem; color: var(--md-sys-color-on-surface); }
+.pg-panel__lead { margin: 0 0 2rem; color: var(--md-sys-color-on-surface-variant); }
+
+.pg-panel__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.pg-panel__card { position: relative; display: flex; flex-direction: column; gap: 0.5rem; height: 100%; color: inherit; text-decoration: none; }
+.pg-panel__card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--md-sys-color-on-surface); opacity: 0; transition: opacity var(--md-sys-motion-duration-short); pointer-events: none; }
+.pg-panel__card:hover::after { opacity: var(--md-sys-state-hover-opacity); }
+.pg-panel__card:focus-visible::after { opacity: var(--md-sys-state-focus-opacity); }
+.pg-panel__card-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+// Compact i medium: jedna kolumna, szuflada modalna z tłem przyciemniającym (z JS) albo nad treścią (bez JS).
+@media (max-width: #{$expanded - 0.01rem}) {
+    .pg-panel__columns { display: block; }
+    .pg-panel__main { min-height: 0; margin: 0; border-radius: 0; }
+    .pg-panel__nav { position: static; max-height: none; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+    .pg-panel.has-menu .pg-panel__nav { position: fixed; z-index: 25; top: 0; bottom: 0; left: 0; align-self: stretch; width: min(22.5rem, 88vw); max-height: none; border: 0; border-radius: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0; background: var(--md-sys-color-surface-container-low); box-shadow: var(--md-sys-elevation-level1); visibility: hidden; transform: translateX(-100%); transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized-decelerate), visibility var(--md-sys-motion-duration-medium); }
+    .pg-panel.has-menu.is-menu-open .pg-panel__nav { visibility: visible; transform: none; }
+    .pg-panel.has-menu.is-menu-open::after { content: ''; position: fixed; z-index: 24; inset: 0; background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent); }
+}
+
+@media (min-width: $expanded) {
+    .pg-panel .pg-panel__menu { display: none; }
+}
+
+// Compact: ustawienia wyglądu ustępują miejsca (zostają w ekranie bezpieczeństwa konta i oknie dostępności stref).
+@media (max-width: 37.49rem) {
+    .pg-panel__settings { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pg-panel.has-menu .pg-panel__nav, .pg-panel__card::after { transition: none; }
+}

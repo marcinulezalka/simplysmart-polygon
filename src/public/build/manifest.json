@@ -3,6 +3,10 @@
     "file": "assets/pinpad-CBnlKVt5.js",
     "name": "pinpad"
   },
+  "_preferences-CU4HHPZv.js": {
+    "file": "assets/preferences-CU4HHPZv.js",
+    "name": "preferences"
+  },
   "resources/fonts/roboto-flex/roboto-flex-latin-ext-wght-normal.woff2": {
     "file": "assets/roboto-flex-latin-ext-wght-normal-gysdOMcS.woff2",
     "src": "resources/fonts/roboto-flex/roboto-flex-latin-ext-wght-normal.woff2"
@@ -26,11 +30,23 @@
     "src": "resources/js/documentation.js",
     "isEntry": true
   },
+  "resources/js/panel.js": {
+    "file": "assets/panel-D_jbd3MF.js",
+    "name": "panel",
+    "src": "resources/js/panel.js",
+    "isEntry": true,
+    "imports": [
+      "_preferences-CU4HHPZv.js"
+    ]
+  },
   "resources/js/prelaunch.js": {
-    "file": "assets/prelaunch-CTkiHVVS.js",
+    "file": "assets/prelaunch-cVc9LEeD.js",
     "name": "prelaunch",
     "src": "resources/js/prelaunch.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_preferences-CU4HHPZv.js"
+    ]
   },
   "resources/js/sign-in.js": {
     "file": "assets/sign-in-BjOiJz25.js",
@@ -42,7 +58,7 @@
     ]
   },
   "resources/scss/documentation/app.scss": {
-    "file": "assets/app-6djg7IyA.css",
+    "file": "assets/app-CXPIyfkb.css",
     "name": "app",
     "names": [
       "app.css"
@@ -93,6 +109,15 @@
       "components.css"
     ],
     "src": "resources/scss/polygon/components.scss",
+    "isEntry": true
+  },
+  "resources/scss/polygon/panel.scss": {
+    "file": "assets/panel-DKu7yo2f.css",
+    "name": "panel",
+    "names": [
+      "panel.css"
+    ],
+    "src": "resources/scss/polygon/panel.scss",
     "isEntry": true
   },
   "resources/scss/polygon/prelaunch.scss": {

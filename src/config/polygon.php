@@ -140,14 +140,14 @@ return [
 
     /*
      * Strefa `polygon` (konta w `polygon_accounts`, Providers\PolygonZoneServiceProvider): guard, provider kont i
-     * jedyne ekrany logowania, które polygon dostarcza sam sobie (`views`, layout `polygon::layouts.sign-in`) — strona
-     * startowa po zalogowaniu to Docs (`home`, Documentation\DocumentationZoneHome).
+     * ekrany logowania i konta, które polygon dostarcza sam sobie (`views`, layout `polygon::layouts.sign-in`) — strona
+     * startowa po zalogowaniu to pulpit panelu zarządzania (`home`, Panel\PanelZoneHome; trasy w `routes/zone.php`).
      */
     'zone' => [
         'name' => 'polygon',
         'slug' => $envString('POLYGON_SLUG', 'polygon'),
         'model' => Simplysmart\Polygon\Models\PolygonAccount::class,
-        'home' => Simplysmart\Polygon\Documentation\DocumentationZoneHome::class,
+        'home' => Simplysmart\Polygon\Panel\PanelZoneHome::class,
         'views' => [
             'login' => 'polygon::auth.login',
             'code' => 'polygon::auth.code',

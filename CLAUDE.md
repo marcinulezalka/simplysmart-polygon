@@ -9,8 +9,9 @@ wdrożeń. Opis: `README.md`, tematy: `docs/README.md`.
   (`InstallFiles`, `PackageSeeders`, `PackageAssets`, `ZoneServiceProvider`, kontrakty w `Contracts\`).
 - **Bez widoków stref:** ekrany i szablony maili dostarcza paczka strefy; polygon ma własne assety (powiadomienia, opcjonalny motyw Material Design 3),
   widoki dokumentacji, opcjonalny layout logowania w M3 (`polygon::layouts.sign-in`) i bazowe komponenty Blade
-  (`resources/views/components/`, np. `<x-polygon::pinpad>` bez palety). Wyjątek: ekrany logowania, konta i maile
-  własnej strefy `polygon` oraz publiczna strona startowa przed premierą (`polygon.home`, docs/strefy.md).
+  (`resources/views/components/`, np. `<x-polygon::pinpad>` bez palety). Wyjątek: ekrany logowania, konta, maile
+  i panel zarządzania własnej strefy `polygon` (`polygon::layouts.panel`, docs/panel.md) oraz publiczna strona startowa przed
+  premierą (`polygon.home`, docs/strefy.md).
 - **Dokumentacja** (`docs/dokumentacja.md`): `wiki/` (biznesowa, użytkownik), `docs/` (techniczna, programista), `preview/`
   (design system). Nowa strona trafia do spisu `documentation.md`. Wszystkie trzy
   są w strefie po zalogowaniu.

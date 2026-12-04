@@ -89,14 +89,14 @@ html { scroll-padding-top: $header + 1rem; }
     .pg-doc__columns { display: block; }
     .pg-doc__main { margin: 0; border-radius: 0; }
     .pg-doc__index { position: static; max-height: none; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
-    .pg-doc.has-menu .pg-doc__index { position: fixed; z-index: 25; top: 0; bottom: 0; left: 0; width: min(22.5rem, 88vw); max-height: none; border: 0; border-radius: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0; background: var(--md-sys-color-surface-container-low); box-shadow: var(--md-sys-elevation-level1); visibility: hidden; transform: translateX(-100%); transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized-decelerate), visibility var(--md-sys-motion-duration-medium); }
+    .pg-doc.has-menu .pg-doc__index { position: fixed; z-index: 25; top: 0; bottom: 0; left: 0; align-self: stretch; width: min(22.5rem, 88vw); max-height: none; border: 0; border-radius: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0; background: var(--md-sys-color-surface-container-low); box-shadow: var(--md-sys-elevation-level1); visibility: hidden; transform: translateX(-100%); transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized-decelerate), visibility var(--md-sys-motion-duration-medium); }
     .pg-doc.has-menu.is-menu-open .pg-doc__index { visibility: visible; transform: none; }
     .pg-doc.has-menu.is-menu-open::after { content: ''; position: fixed; z-index: 24; inset: 0; background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent); }
     .pg-doc__tabs { order: 3; width: 100%; }
 }
 
 @media (min-width: $expanded) {
-    .pg-doc__menu { display: none; }
+    .pg-doc .pg-doc__menu { display: none; }
 }
 
 // Compact: nazwa aplikacji ustępuje miejsca, ustawienia w osobnym wierszu.
