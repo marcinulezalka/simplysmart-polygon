@@ -3,7 +3,8 @@ identyfikatory, kontakt i adres w grupach pól; bez `organizations.manage` pola 
 organizacji także wyłączenie albo włączenie i lista członków ze wszystkich stref z rolami w organizacji, z dołączaniem
 istniejącego konta i odłączaniem (Http\Controllers\Panel\OrganizationMemberController; poza organizacją operatora). $organization: ?Models\Organization,
 $parent: ?Models\Organization, $parents: list<array{organization, depth}>, $countries, $memberZones: list<ZoneDefinition>, $unitTypes: Collection<OrganizationUnitType> (włączone), $members: list<array{zone, account, roles,
-since}>, $canManage. --}}
+since}>, $canManage, logo organizacji (Organizations\OrganizationLogo, Http\Controllers\Panel\OrganizationLogoController):
+$logoVersion (null — brak własnego), $inheritedLogo (organizacja nadrzędna, której logo idzie w mailach, albo null). --}}
 @extends('polygon::layouts.panel')
 
 @php($title = $organization?->name ?? text('polygon::panel.organizations.create'))
@@ -117,6 +118,40 @@ since}>, $canManage. --}}
     </form>
 
     @if ($organization !== null)
+        <section class="pg-panel__section pg-card pg-card--outlined pg-panel__logo" aria-labelledby="org-logo-title" id="org-logo">
+            <h2 class="pg-card__title" id="org-logo-title">{{ text('polygon::panel.organizations.logo.title') }}</h2>
+            <p class="pg-card__text">{{ text('polygon::panel.organizations.logo.lead') }}</p>
+            @if ($logoVersion !== null)
+                <img class="pg-panel__logo-image" src="{{ route('polygon.organizations.logo', ['organization' => $organization->token, 'v' => $logoVersion]) }}" alt="{{ text('polygon::panel.organizations.logo.alt', ['name' => $organization->name]) }}">
+            @elseif ($inheritedLogo !== null)
+                <p class="pg-panel__muted">{{ text('polygon::panel.organizations.logo.inherited', ['name' => $inheritedLogo->name]) }}</p>
+            @else
+                <p class="pg-panel__muted">{{ text('polygon::panel.organizations.logo.none') }}</p>
+            @endif
+            @if ($canManage)
+                <form method="POST" action="{{ route('polygon.organizations.logo.store', ['organization' => $organization->token]) }}" enctype="multipart/form-data" class="pg-panel__logo-upload">
+                    @csrf
+                    <label class="pg-panel__file">
+                        <span>{{ text('polygon::panel.organizations.logo.file') }}</span>
+                        <input type="file" name="logo" accept="image/png,image/jpeg" required aria-describedby="org-logo-hint" @if ($errors->has('logo')) aria-invalid="true" @endif>
+                    </label>
+                    <p class="pg-panel__muted pg-body-small" id="org-logo-hint">{{ text('polygon::panel.organizations.logo.hint', ['size' => local_number(\Simplysmart\Polygon\Organizations\OrganizationLogo::MAX_KILOBYTES)]) }}</p>
+                    <p class="pg-panel__button-row">
+                        <button class="pg-button pg-button--tonal" type="submit"><x-polygon::icon name="upload" />{{ text('polygon::panel.organizations.logo.upload') }}</button>
+                        @if ($logoVersion !== null)
+                            <button class="pg-button pg-button--text pg-panel__danger" type="submit" form="org-logo-remove"><x-polygon::icon name="delete" />{{ text('polygon::panel.organizations.logo.remove') }}</button>
+                        @endif
+                    </p>
+                </form>
+                @if ($logoVersion !== null)
+                    <form id="org-logo-remove" method="POST" action="{{ route('polygon.organizations.logo.destroy', ['organization' => $organization->token]) }}" hidden>
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endif
+            @endif
+        </section>
+
         @php($changeMembers = $canManage && ! $organization->isHero())
         <section class="pg-panel__section" aria-labelledby="org-members" id="org-members-section">
             <h2 class="pg-title-large" id="org-members">{{ text('polygon::panel.organizations.members_title', ['count' => local_number(count($members))]) }}</h2>

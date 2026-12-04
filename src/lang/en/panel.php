@@ -68,6 +68,23 @@ return [
         'count' => 'Organizations: :count',
         'name' => 'Organization',
         'members' => 'Members',
+        'logo' => [
+            'title' => 'Logo in e-mails',
+            'lead' => 'The logo appears at the top of e-mails sent on behalf of this organisation. Units without their own logo use the parent organisation\'s logo.',
+            'alt' => ':name logo',
+            'none' => 'The organisation has no logo — e-mails show the application name.',
+            'inherited' => 'No own logo — e-mails show the logo of :name.',
+            'file' => 'Logo file',
+            'hint' => 'PNG or JPEG, up to :size KB; 48 px high in e-mails.',
+            'upload' => 'Upload logo',
+            'remove' => 'Remove logo',
+            'saved' => 'Logo of :name saved.',
+            'removed' => 'Logo of :name removed.',
+            'rejected' => 'This file cannot be used as a logo. Choose a PNG or JPEG image.',
+            'fields' => [
+                'logo' => 'logo',
+            ],
+        ],
         'member' => [
             'add' => 'Add member',
             'add_lead' => 'An existing account of the chosen zone joins the organization; its owner or the zone administrator grants roles in it.',

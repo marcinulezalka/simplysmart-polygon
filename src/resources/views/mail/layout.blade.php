@@ -1,5 +1,6 @@
-{{-- Layout maili strefy `polygon` (zone.mail.views): tabela ze stylami inline (klienty poczty nie czytają <style>),
-nazwa aplikacji tekstem (polygon nie ma logo maila) i stopka „wysłano automatycznie”. Treść w @section('content'). --}}
+{{-- Layout maili strefy `polygon` (zone.mail.views): tabela ze stylami inline (klienty poczty nie czytają <style>), logo
+organizacji, w której imieniu idzie mail ($mailLogo: Mail\MailLogo, osadzone w mailu), a bez niego nazwa aplikacji tekstem,
+i stopka „wysłano automatycznie”. Treść w @section('content'). --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -12,7 +13,11 @@ nazwa aplikacji tekstem (polygon nie ma logo maila) i stopka „wysłano automat
             <td align="center">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
                     <tr>
-                        <td style="padding:0 0 16px;text-align:center;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#111827;">{{ config('app.name') }}</td>
+                        @if (($mailLogo ?? null) instanceof \Simplysmart\Polygon\Mail\MailLogo)
+                            <td style="padding:0 0 16px;text-align:center;"><img src="{{ $mailLogo->source($message ?? null) }}" alt="{{ $mailLogo->name }}" height="48" style="display:inline-block;max-width:240px;height:48px;width:auto;border:0;"></td>
+                        @else
+                            <td style="padding:0 0 16px;text-align:center;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#111827;">{{ config('app.name') }}</td>
+                        @endif
                     </tr>
                     <tr>
                         <td style="padding:28px;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;font-size:15px;">

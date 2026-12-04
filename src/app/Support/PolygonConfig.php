@@ -81,6 +81,9 @@ final class PolygonConfig
     /** Dysk zdjęć awatarów kont (Profile\AccountAvatar). */
     public const string AVATAR_DISK = self::KEY . '.zones.avatar_disk';
 
+    /** Dysk logo organizacji (Organizations\OrganizationLogo). */
+    public const string ORGANIZATION_LOGO_DISK = self::KEY . '.organizations.logo_disk';
+
     /** Config strefy `polygon` (Providers\PolygonZoneServiceProvider). */
     public const string ZONE = self::KEY . '.zone';
 

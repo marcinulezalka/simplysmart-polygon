@@ -68,6 +68,23 @@ return [
         'count' => 'Organizacji: :count',
         'name' => 'Organizacja',
         'members' => 'Członkowie',
+        'logo' => [
+            'title' => 'Logo w mailach',
+            'lead' => 'Logo stoi na górze maili wysyłanych w imieniu tej organizacji. Jednostki bez własnego logo używają logo organizacji nadrzędnej.',
+            'alt' => 'Logo :name',
+            'none' => 'Organizacja nie ma logo — maile pokazują nazwę aplikacji.',
+            'inherited' => 'Brak własnego logo — maile pokazują logo organizacji :name.',
+            'file' => 'Plik logo',
+            'hint' => 'PNG albo JPEG, najwyżej :size KB; w mailu wysokość 48 px.',
+            'upload' => 'Wyślij logo',
+            'remove' => 'Usuń logo',
+            'saved' => 'Logo organizacji :name zapisane.',
+            'removed' => 'Logo organizacji :name usunięte.',
+            'rejected' => 'Tego pliku nie da się użyć jako logo. Wybierz obraz PNG albo JPEG.',
+            'fields' => [
+                'logo' => 'logo',
+            ],
+        ],
         'member' => [
             'add' => 'Dodaj członka',
             'add_lead' => 'Istniejące konto ze wskazanej strefy dołącza do organizacji; role w organizacji nadaje jej właściciel albo administrator strefy.',

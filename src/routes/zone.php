@@ -23,6 +23,7 @@ use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryUpdateController;
 use Simplysmart\Polygon\Http\Controllers\Panel\LegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationController;
+use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationLogoController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationMemberController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OwnerController;
 use Simplysmart\Polygon\Http\Controllers\Panel\SearchController;
@@ -68,7 +69,10 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::OrganizationsMa
     Route::post('organizations/{organization}/active', [OrganizationController::class, 'activate'])->middleware('throttle:30,1')->name('organizations.active');
     Route::post('organizations/{organization}/members', [OrganizationMemberController::class, 'store'])->middleware('throttle:30,1')->name('organizations.members.store');
     Route::delete('organizations/{organization}/members/{managedZone}/{account}', [OrganizationMemberController::class, 'destroy'])->middleware('throttle:30,1')->name('organizations.members.destroy');
+    Route::post('organizations/{organization}/logo', [OrganizationLogoController::class, 'store'])->middleware('throttle:30,1')->name('organizations.logo.store');
+    Route::delete('organizations/{organization}/logo', [OrganizationLogoController::class, 'destroy'])->middleware('throttle:30,1')->name('organizations.logo.destroy');
 });
+Route::get('organizations/{organization}/logo', [OrganizationLogoController::class, 'show'])->middleware(ZonePermission::middleware(PolygonPermission::OrganizationsView))->name('organizations.logo');
 Route::get('organizations/{organization}', [OrganizationController::class, 'show'])->middleware(ZonePermission::middleware(PolygonPermission::OrganizationsView))->name(OrganizationController::SHOW);
 
 Route::get('owners', [OwnerController::class, 'index'])->middleware(ZonePermission::middleware(PolygonPermission::OwnersView))->name(OwnerController::INDEX);

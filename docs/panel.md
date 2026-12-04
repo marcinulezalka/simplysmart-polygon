@@ -165,6 +165,12 @@ bezpieczeństwa konta) i kończy jego sesje. Własnego konta i konta innego admi
 panel nie odłącza (`Panel\AdministratorGuard`). Członków organizacji operatora wyznacza rola hero, więc jej lista jest
 tylko do odczytu.
 
+Logo w mailach (`#org-logo` na karcie, `Http\Controllers\Panel\OrganizationLogoController`,
+`Organizations\OrganizationLogo`): PNG albo JPEG do 512 KB (`organizations.manage`), na dysku
+`POLYGON_ORGANIZATION_LOGO_DISK` (domyślnie `local`) w `organizations/<token>/`, ścieżka w `json_attributes.logo`;
+podgląd `organizations.logo` z `organizations.view`. Jednostka bez własnego logo używa logo najbliższej organizacji
+nadrzędnej — karta mówi której. Logo trafia do maili wysyłanych w imieniu organizacji (docs/strefy.md → „Maile”).
+
 ## Typy jednostek
 
 `/polygon/settings/unit-types` (`settings.view`, zmiany `settings.manage`): słownik `organization_unit_types` —

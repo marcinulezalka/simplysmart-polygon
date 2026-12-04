@@ -62,6 +62,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   i nazwisko, kolor awatara, zdjęcie awatara (prywatny dysk `POLYGON_AVATAR_DISK`, podgląd tylko dla właściciela) i język
   interfejsu stosowany na ekranach po zalogowaniu (`Http\Middleware\ApplyAccountLocale`); awatar konta w górnym pasku
   panelu (`Profile\AccountProfile`, `Profile\AccountAvatar`, `Profile\AccountLocale`).
+- Logo organizacji w mailach: wysłanie i podgląd na karcie organizacji w panelu (`Organizations\OrganizationLogo`,
+  dziedziczone przez jednostki bez własnego logo) i `$mailLogo` w layoucie maila wysyłanego w imieniu organizacji
+  (`ZoneMailable::forOrganization()`, `Mail\MailLogos`). Obrazy na prywatnym dysku przez wspólne `Files\PrivateImages`
+  (także awatar konta).
 - Wygląd zapisany na koncie (`account.appearance`, `Profile\AccountAppearance`): tryb kolorów i rozmiar tekstu
   z przełączników panelu i dokumentacji albo z karty „Wygląd” profilu mają po zalogowaniu pierwszeństwo przed ciasteczkami.
 - Pułapki na boty (`polygon.honeypot`, domyślnie wyłączone, `Security\Honeypot`): fałszywe logowanie M3 pod adresami

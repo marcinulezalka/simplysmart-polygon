@@ -229,6 +229,12 @@ Szablony `<prefiks>.<szablon>` (HTML, wymagany) i opcjonalnie `<prefiks>.text.<s
 | `new-trusted-device` | `accountName`, `deviceName`, `registeredAt`, `devicesUrl` |
 | `device-token-reused` | `accountName` |
 
+Mail wysyłany w imieniu organizacji (`$mail->forOrganization($organization)` na `Mail\ZoneMailable`, np. razem
+z `Mail\OrganizationMailer`) dostaje w widokach `$mailLogo` (`Mail\MailLogo`: logo organizacji albo najbliższej nadrzędnej,
+`Organizations\OrganizationLogo`; bez organizacji albo logo — null). Layout osadza je w mailu:
+`<img src="{{ $mailLogo->source($message ?? null) }}" alt="{{ $mailLogo->name }}">` (w podglądzie bez `$message` — data URI).
+Layout strefy `polygon` robi to sam, a bez logo pokazuje nazwę aplikacji.
+
 ## Kontekst organizacji
 
 Konto zalogowane w strefie pracuje w kontekście jednej organizacji (docs/baza-danych.md §16). Odczyt i wybór daje

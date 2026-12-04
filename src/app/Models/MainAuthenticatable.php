@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Models;
 
+use Simplysmart\Polygon\Contracts\HasJsonAttributes;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
@@ -26,7 +27,7 @@ use Simplysmart\Polygon\Models\Concerns\HasStandardColumns;
  * tabel danych (Database\ZoneTables), więc model dostaje to samo co DataModel: casty kolumn standardowych,
  * checksum, soft delete, scope'y active() i default() oraz defaultSetting().
  */
-abstract class MainAuthenticatable extends MainModel implements AuthenticatableContract, AuthorizableContract
+abstract class MainAuthenticatable extends MainModel implements AuthenticatableContract, AuthorizableContract, HasJsonAttributes
 {
     use Authenticatable;
     use Authorizable;

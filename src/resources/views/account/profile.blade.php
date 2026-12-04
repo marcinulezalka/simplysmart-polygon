@@ -16,7 +16,7 @@ i rozmiar tekstu, Profile\AccountAppearance): $theme, $fontSize, $hasAppearance.
             <x-polygon::avatar class="size-24" :initials="$avatar->initials" :photo="$avatar->photo" :color="$avatar->color" :label="$account->displayName()" />
             <form method="POST" action="{{ route($zone->routeName('account.avatar.store')) }}" enctype="multipart/form-data" class="pg-profile__upload">
                 @csrf
-                <label class="pg-profile__file">
+                <label class="pg-panel__file">
                     <span>{{ text('account.profile.photo_file') }}</span>
                     <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required aria-describedby="profile-photo-hint" @if ($errors->has('avatar')) aria-invalid="true" @endif>
                 </label>
@@ -55,7 +55,7 @@ i rozmiar tekstu, Profile\AccountAppearance): $theme, $fontSize, $hasAppearance.
                     <label class="pg-text-field__label" for="profile-font-size">{{ text('account.appearance.font_size') }}</label>
                 </div>
             </div>
-            <p class="pg-profile__actions">
+            <p class="pg-panel__button-row">
                 <button class="pg-button pg-button--tonal" type="submit"><x-polygon::icon name="save" />{{ text('account.appearance.save') }}</button>
                 @if ($hasAppearance)
                     <button class="pg-button pg-button--text" type="submit" form="profile-appearance-reset">{{ text('account.appearance.reset') }}</button>

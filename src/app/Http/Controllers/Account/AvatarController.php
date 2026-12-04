@@ -60,7 +60,7 @@ final readonly class AvatarController
     public function store(Request $request): RedirectResponse
     {
         $file = $request->validate([
-            self::FILE => ['required', 'file', 'image', 'mimes:' . implode(',', array_keys(AccountAvatar::TYPES)), 'max:' . AccountAvatar::MAX_KILOBYTES],
+            self::FILE => ['required', 'file', 'image', 'mimes:' . implode(',', AccountAvatar::EXTENSIONS), 'max:' . AccountAvatar::MAX_KILOBYTES],
         ], [], PackageText::attributes('account.profile.fields', [self::FILE]))[self::FILE];
 
         try {

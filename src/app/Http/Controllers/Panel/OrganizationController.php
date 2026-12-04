@@ -25,6 +25,7 @@ use Simplysmart\Polygon\Models\Dictionaries\Country;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Organizations\OrganizationChangeRejected;
 use Simplysmart\Polygon\Organizations\OrganizationForm;
+use Simplysmart\Polygon\Organizations\OrganizationLogo;
 use Simplysmart\Polygon\Organizations\OrganizationManagement;
 use Simplysmart\Polygon\Panel\ManagedAccounts;
 use Simplysmart\Polygon\Queries\Organizations\OrganizationUnitTypeList;
@@ -60,6 +61,7 @@ final readonly class OrganizationController
         private OrganizationUnitTypeList $types,
         private OrganizationUnitTypeManagement $unitTypes,
         private OrganizationForm $form,
+        private OrganizationLogo $logos,
         private ViewFactory $views,
         private Redirector $redirect,
     ) {}
@@ -157,6 +159,8 @@ final readonly class OrganizationController
             'parents' => $this->organizations->placeable($organization),
             'countries' => $countries->get(),
             'members' => $organization !== null ? $this->members->of($organization) : [],
+            'logoVersion' => $organization !== null ? $this->logos->version($organization) : null,
+            'inheritedLogo' => $organization !== null && $this->logos->version($organization) === null ? $this->logos->inherited($organization)['organization'] ?? null : null,
             'memberZones' => $this->managed->zones(),
             'unitTypes' => $this->types->active(),
             'canManage' => $this->screen->can(PolygonPermission::OrganizationsManage),

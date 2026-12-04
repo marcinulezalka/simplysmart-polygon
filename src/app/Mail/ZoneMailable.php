@@ -24,6 +24,7 @@ use Illuminate\Mail\SentMessage;
 use LogicException;
 use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Zones\ZoneDefinition;
 
 /**
@@ -32,11 +33,15 @@ use Simplysmart\Polygon\Zones\ZoneDefinition;
  * `<prefiks>.<szablon>` (HTML, wymagany) i `<prefiks>.text.<szablon>` (gdy istnieje). Widoki dostają `$mailZone`.
  *
  * Mail niesie nazwę strefy i język, a wysyłka i podgląd działają wewnątrz strefy (CurrentZone::within), więc wynik jest
- * ten sam w żądaniu i w workerze kolejki.
+ * ten sam w żądaniu i w workerze kolejki. Mail wysyłany w imieniu organizacji (forOrganization()) dostaje w widokach
+ * `$mailLogo` (Mail\MailLogo: logo organizacji albo nadrzędnej; null — bez logo).
  */
 abstract class ZoneMailable extends Mailable
 {
     private const string ZONE_TEXT = '.text.';
+
+    /** Organizacja, w której imieniu idzie mail (jej logo w layoucie); null — bez logo. */
+    public ?int $mailOrganizationId = null;
 
     /**
      * @param string $zoneName Strefa, z której idzie mail (jej widoki i teksty).
@@ -45,6 +50,16 @@ abstract class ZoneMailable extends Mailable
         public readonly string $zoneName,
     ) {
         $this->locale(Container::getInstance()->make(Translator::class)->getLocale());
+    }
+
+    /**
+     * Mail w imieniu organizacji: jej logo (albo nadrzędnej) w layoucie.
+     */
+    public function forOrganization(Organization|int|null $organization): static
+    {
+        $this->mailOrganizationId = $organization instanceof Organization ? $organization->id : $organization;
+
+        return $this;
     }
 
     /**
@@ -79,7 +94,7 @@ abstract class ZoneMailable extends Mailable
         return new Content(
             html: $html,
             text: $this->views()->exists($text) ? $text : null,
-            with: ['mailZone' => $zone],
+            with: ['mailZone' => $zone, 'mailLogo' => Container::getInstance()->make(MailLogos::class)->for($this->mailOrganizationId)],
         );
     }
 

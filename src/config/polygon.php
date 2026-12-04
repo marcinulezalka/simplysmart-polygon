@@ -117,6 +117,16 @@ return [
 
     ],
 
+    'organizations' => [
+
+        /*
+         * Dysk logo organizacji (Organizations\OrganizationLogo; logo w mailach wysyłanych w imieniu organizacji).
+         * Puste — domyślny dysk aplikacji.
+         */
+        'logo_disk' => $envString('POLYGON_ORGANIZATION_LOGO_DISK', 'local'),
+
+    ],
+
     'invoicing' => [
 
         /*

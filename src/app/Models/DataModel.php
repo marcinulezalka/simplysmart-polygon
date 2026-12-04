@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Simplysmart\Polygon\Contracts\HasJsonAttributes;
 use Simplysmart\Polygon\Models\Concerns\HasChecksum;
 use Simplysmart\Polygon\Models\Concerns\HasStandardColumns;
 
@@ -41,7 +42,7 @@ use Simplysmart\Polygon\Models\Concerns\HasStandardColumns;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  */
-abstract class DataModel extends MainModel
+abstract class DataModel extends MainModel implements HasJsonAttributes
 {
     use HasChecksum;
     use HasStandardColumns;
