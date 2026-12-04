@@ -21,6 +21,33 @@ final class PolygonConfig
 {
     public const string KEY = 'polygon';
 
+    /** Administrator danych w pierwszych wersjach dokumentów prawnych (`LEGAL_CONTROLLER_NAME`). */
+    public const string LEGAL_CONTROLLER_NAME = self::KEY . '.legal.controller.name';
+
+    /** E-mail administratora danych w pierwszych wersjach dokumentów prawnych (`LEGAL_CONTROLLER_EMAIL`). */
+    public const string LEGAL_CONTROLLER_EMAIL = self::KEY . '.legal.controller.email';
+
+    /** Adres Web API NBP (`NBP_API_URL`; ExchangeRates\NbpTableA). */
+    public const string NBP_URL = self::KEY . '.exchange_rates.nbp_url';
+
+    /** Limit czasu zapytania do NBP w sekundach (`NBP_API_TIMEOUT`). */
+    public const string EXCHANGE_RATES_TIMEOUT = self::KEY . '.exchange_rates.timeout_seconds';
+
+    /** Ile dni wstecz uzupełnia synchronizacja kursów (`EXCHANGE_RATES_DAYS_BACK`). */
+    public const string EXCHANGE_RATES_DAYS_BACK = self::KEY . '.exchange_rates.days_back';
+
+    /** Godzina synchronizacji kursów w dni robocze (`HH:MM`, `EXCHANGE_RATES_SCHEDULE_AT`; pusta — bez harmonogramu). */
+    public const string EXCHANGE_RATES_SCHEDULE_AT = self::KEY . '.exchange_rates.schedule_at';
+
+    /** Adres API Nager.Date (`HOLIDAYS_API_URL`; Holidays\NagerDate). */
+    public const string NAGER_URL = self::KEY . '.holidays.nager_url';
+
+    /** Limit czasu zapytania do Nager.Date w sekundach (`HOLIDAYS_API_TIMEOUT`). */
+    public const string HOLIDAYS_TIMEOUT = self::KEY . '.holidays.timeout_seconds';
+
+    /** Comiesięczna synchronizacja świąt w harmonogramie (`HOLIDAYS_SCHEDULE`). */
+    public const string HOLIDAYS_SCHEDULE = self::KEY . '.holidays.schedule';
+
     /** Godzina nocnej synchronizacji z systemem fakturowym (`HH:MM`, `INVOICING_SYNC_AT`). */
     public const string INVOICING_SYNC_AT = self::KEY . '.invoicing.sync_at';
 

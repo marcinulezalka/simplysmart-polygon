@@ -24,6 +24,7 @@ use Simplysmart\Polygon\Console\Commands\InstallCommand;
 use Simplysmart\Polygon\Console\Commands\RepairOverflowQueue;
 use Simplysmart\Polygon\Console\Commands\SubsetIconsCommand;
 use Simplysmart\Polygon\Console\Commands\SeedLocalization;
+use Simplysmart\Polygon\Console\Commands\SeedLegalDocuments;
 use Simplysmart\Polygon\Console\Commands\SeedOrganizations;
 
 /**
@@ -56,6 +57,8 @@ final class PolygonServiceProvider extends ServiceProvider
         PolygonZoneServiceProvider::class,
         OrganizationsServiceProvider::class,
         AssetsServiceProvider::class,
+        DictionarySyncServiceProvider::class,
+        DictionaryUpdatesServiceProvider::class,
         InvoicingServiceProvider::class,
         MailServiceProvider::class,
         EventLogServiceProvider::class,
@@ -68,6 +71,7 @@ final class PolygonServiceProvider extends ServiceProvider
     private const array COMMANDS = [
         SeedLocalization::class,
         SeedOrganizations::class,
+        SeedLegalDocuments::class,
         CreateAccountCommand::class,
         InstallCommand::class,
         ExportTranslationsCommand::class,

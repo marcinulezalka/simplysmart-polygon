@@ -19,7 +19,7 @@ use Simplysmart\Polygon\Database\PackageSeeders;
 /**
  * Seeder główny projektu (`php artisan db:seed`, `migrate --seed`): PolygonServiceProvider rejestruje go pod nazwą
  * `DatabaseSeeder`, więc projekt nie potrzebuje własnego `database/seeders/`. Migracje nie wstawiają danych — wszystkie
- * dane referencyjne dają seedery: bazowe polygon (słowniki lokalizacji, typy jednostek i organizacja hero, pliki
+ * dane referencyjne dają seedery: bazowe polygon (słowniki lokalizacji, pierwsze wersje dokumentów prawnych, typy jednostek i organizacja hero, pliki
  * instalacji: uprawnienia, role, konta startowe), potem seedery paczek (Database\PackageSeeders). Wszystkie są
  * referencyjne i idempotentne, także na produkcji; paczka nie tworzy danych demo.
  */
@@ -35,7 +35,7 @@ final class DatabaseSeeder extends Seeder
      *
      * @var list<class-string<Seeder>>
      */
-    public const array BASE = [LocalizationSeeder::class, OrganizationsSeeder::class, InstallSeeder::class];
+    public const array BASE = [LocalizationSeeder::class, LegalDocumentsSeeder::class, OrganizationsSeeder::class, InstallSeeder::class];
 
     public function __construct(
         private readonly PackageSeeders $packages,

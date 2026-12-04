@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/polygon.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+namespace Simplysmart\Polygon\Providers;
+
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Config\Repository as Config;
+use Illuminate\Support\ServiceProvider;
+use Simplysmart\Polygon\Console\Commands\SyncExchangeRates;
+use Simplysmart\Polygon\Console\Commands\SyncHolidays;
+use Simplysmart\Polygon\Contracts\ExchangeRateProvider;
+use Simplysmart\Polygon\Contracts\HolidayProvider;
+use Simplysmart\Polygon\ExchangeRates\NbpTableA;
+use Simplysmart\Polygon\Holidays\NagerDate;
+use Simplysmart\Polygon\Support\PolygonConfig;
+
+/**
+ * Synchronizacja słowników z zewnętrznych źródeł (docs/baza-danych.md): kursy walut z tabeli A NBP i święta z Nager.Date.
+ * Dostawców projekt podmienia własnym wiązaniem kontraktu (`bindIf`). Harmonogram: kursy w dni robocze o godzinie
+ * `polygon.exchange_rates.schedule_at` (pusta — bez harmonogramu), święta raz w miesiącu (`polygon.holidays.schedule`).
+ */
+final class DictionarySyncServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bindIf(ExchangeRateProvider::class, NbpTableA::class);
+        $this->app->bindIf(HolidayProvider::class, NagerDate::class);
+    }
+
+    public function boot(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->commands([SyncExchangeRates::class, SyncHolidays::class]);
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $config = $this->app->make(Config::class);
+            $at = $config->get(PolygonConfig::EXCHANGE_RATES_SCHEDULE_AT);
+
+            if (is_string($at) && $at !== '') {
+                $schedule->command(SyncExchangeRates::class)->weekdays()->at($at)->withoutOverlapping();
+            }
+
+            if ((bool) $config->get(PolygonConfig::HOLIDAYS_SCHEDULE)) {
+                $schedule->command(SyncHolidays::class)->monthly()->withoutOverlapping();
+            }
+        });
+    }
+}

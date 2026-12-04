@@ -12,6 +12,15 @@ declare(strict_types=1);
  */
 
 return [
+
+    'dictionary_update_status' => [
+        'pending' => 'Czeka na administratora',
+        'approved' => 'Zatwierdzona, w kolejce',
+        'done' => 'Wykonana',
+        'failed' => 'Nieudana',
+        'rejected' => 'Odrzucona',
+    ],
+
     'tax_rate_exempt_short' => 'zw',
     'record_status' => [
         'draft' => 'Szkic',

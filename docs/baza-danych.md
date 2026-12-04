@@ -265,8 +265,25 @@ liczy go `DataModel` przy zapisie.
 - Kursy walut: `ExchangeRatesSeeder` (w `LocalizationSeeder`) dopisuje kursy tabeli A NBP walut CHF, EUR, GBP i USD
   z dni publikacji 2026-10-29 – 2026-11-05 (`source` = `nbp`, numer tabeli) tylko brakującym parom waluta + dzień —
   kursu wpisanego ręcznie nie nadpisuje. Kolejne dni dopisuje się w `ExchangeRatesSeeder::RATES`.
-- Kursy walut i dni wolne mają tabele, modele i odczyty; ich synchronizacja z NBP i Nager.Date
-  nie jest jeszcze częścią paczki.
+- **Synchronizacja** (`Providers\DictionarySyncServiceProvider`): kursy z tabeli A NBP (`ExchangeRates\ExchangeRateSync`,
+  dostawca `Contracts\ExchangeRateProvider` — domyślnie `ExchangeRates\NbpTableA`, okres dzielony po 93 dni) dla
+  aktywnych walut bez PLN, komenda `polygon:exchange-rates:sync [--from= --to=]` (domyślnie `EXCHANGE_RATES_DAYS_BACK`
+  dni wstecz, harmonogram w dni robocze o `EXCHANGE_RATES_SCHEDULE_AT`, domyślnie 12:30; pusta — bez harmonogramu);
+  święta z Nager.Date (`Holidays\HolidaySync`, dostawca `Contracts\HolidayProvider` — domyślnie `Holidays\NagerDate`,
+  tylko ogólnokrajowe dni wolne typu „Public”, dwa święta jednego dnia we wspólnym wpisie) dla aktywnych krajów,
+  komenda `polygon:holidays:sync [--year=* --country=*]` (domyślnie bieżący i następny rok, harmonogram raz w miesiącu,
+  `HOLIDAYS_SCHEDULE`). Obie idempotentne i bez nadpisywania wpisów ręcznych; adresy i limity czasu: `NBP_API_URL`,
+  `NBP_API_TIMEOUT`, `HOLIDAYS_API_URL`, `HOLIDAYS_API_TIMEOUT`. Brak odpowiedzi to `ExchangeRatesUnavailable`
+  / `HolidaysUnavailable`.
+- **Wpisy ręczne**: `ExchangeRates\ManualExchangeRates` (kurs dodatni z dnia bez kursu; usunąć można tylko kurs ręczny)
+  i `Holidays\ManualHolidays` (dzień wolny z nazwą na dzień bez wpisu; usunąć można tylko wpis ręczny); odmowa to
+  `ExchangeRatesRejected` / `HolidaysRejected`.
+- **Prośby o aktualizację słowników** (`dictionary_update_requests`, `Models\DictionaryUpdateRequest`, stan
+  `Enums\DictionaryUpdateStatus`): strefa nie pobiera danych z zewnątrz sama — konto strefy prosi
+  (`DictionaryUpdates\DictionaryUpdateRequests::request()`, jedna otwarta prośba na słownik), administrator zatwierdza
+  (zadanie `RunDictionaryUpdate` w kolejce, jedna próba) albo odrzuca, a wynik albo błąd trafia do prośby. Słownik
+  paczki to `Contracts\DictionaryUpdater` zarejestrowany w `DictionaryUpdates\DictionaryUpdaters` (singleton) w providerze
+  paczki; odczyty: `Queries\DictionaryUpdates\DictionaryUpdateRequestList`.
 - Dane startowe: `php artisan polygon:localization:seed`. Ponowne uruchomienie dopisuje tylko brakujące wpisy, a wybory
   administratora (włączenie, domyślny, usunięte stawki) zostają.
 
@@ -567,3 +584,19 @@ z `.env` (`config('mail.default')`).
   wywołujący wraca do mailera domyślnego). Poczta systemowa konta strefy (reset PIN, zablokowane konto —
   `Mail\PinResetMail` i pokrewne) nie przechodzi przez ten resolver — nie jest związana z żadną organizacją.
 - **Uprawnienie i interfejs**: ekran ustawień i jego uprawnienie daje paczka strefy, jak integracja Fakturowni.
+
+## 23. Dokumenty prawne
+
+| Tabela | Model | Kolumny domenowe |
+| --- | --- | --- |
+| `legal_documents` | `Models\LegalDocument` | `document` (`Enums\LegalDocumentType`: `cookies`, `privacy`, `gdpr`), `version` (null — szkic), `published_at`; tytuł i treść Markdown w `json_i18n` jako `{język: {title, body}}` |
+
+- **Zmiany** (`Legal\LegalDocuments`): jeden szkic dokumentu (zaczyna się od treści bieżącej wersji), zapis tytułu
+  i treści w językach interfejsu i publikacja szkicu jako kolejnej wersji — tylko z tytułem i treścią w języku
+  domyślnym (inaczej `LegalDocumentRejected`). Opublikowanej wersji się nie zmienia.
+- **Odczyty** (`Queries\Legal\LegalDocumentVersions`): bieżąca wersja, szkic, opublikowane od najnowszej i dokumenty
+  z opublikowaną wersją.
+- **Pierwsze wersje**: `LegalDocumentsSeeder` (w `DatabaseSeeder`, komenda `polygon:legal:seed`) publikuje szablony
+  `database/seeders/legal/<język>/<dokument>.md` (pierwszy wiersz `# Tytuł`) w każdym włączonym języku interfejsu,
+  który ma plik, z administratorem danych `LEGAL_CONTROLLER_NAME` i `LEGAL_CONTROLLER_EMAIL`; dokument z wersją albo
+  szkicem zostaje bez zmian, a każda publikacja szablonu trafia do logu jako ostrzeżenie do sprawdzenia treści.

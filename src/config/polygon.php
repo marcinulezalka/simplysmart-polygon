@@ -56,6 +56,46 @@ return [
 
     ],
 
+    'legal' => [
+
+        /*
+         * Administrator danych wpisywany do treści pierwszych wersji dokumentów prawnych (polityka prywatności,
+         * klauzula RODO, polityka cookies) przez seeder `polygon:legal:seed` — imię i nazwisko albo nazwa i e-mail
+         * kontaktowy. Kolejne wersje publikuje się w aplikacji (Legal\LegalDocuments), nie w configu.
+         */
+        'controller' => [
+            'name' => $envString('LEGAL_CONTROLLER_NAME', 'Marcin Ulężałka'),
+            'email' => $envString('LEGAL_CONTROLLER_EMAIL', 'support@simplysmart.pl'),
+        ],
+
+    ],
+
+    'exchange_rates' => [
+
+        /*
+         * Kursy walut z tabeli A NBP (ExchangeRates\NbpTableA, komenda `polygon:exchange-rates:sync`): adres Web API,
+         * limit czasu zapytania, ile dni wstecz uzupełnia synchronizacja i godzina w dni robocze (NBP publikuje tabelę
+         * ok. 11:45–12:15; pusta wartość wyłącza harmonogram).
+         */
+        'nbp_url' => $envString('NBP_API_URL', 'https://api.nbp.pl/api'),
+        'timeout_seconds' => $envInt('NBP_API_TIMEOUT', 15),
+        'days_back' => $envInt('EXCHANGE_RATES_DAYS_BACK', 7),
+        'schedule_at' => $envString('EXCHANGE_RATES_SCHEDULE_AT', '12:30'),
+
+    ],
+
+    'holidays' => [
+
+        /*
+         * Święta i dni wolne krajów z publicznego API Nager.Date (Holidays\NagerDate, komenda `polygon:holidays:sync`):
+         * adres, limit czasu zapytania i comiesięczna synchronizacja aktywnych krajów na bieżący i następny rok.
+         */
+        'nager_url' => $envString('HOLIDAYS_API_URL', 'https://date.nager.at/api/v3'),
+        'timeout_seconds' => $envInt('HOLIDAYS_API_TIMEOUT', 15),
+        'schedule' => (bool) env('HOLIDAYS_SCHEDULE', true),
+
+    ],
+
     'zones' => [
 
         /*

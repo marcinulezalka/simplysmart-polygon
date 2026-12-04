@@ -19,6 +19,14 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   dotyku 24 px (przyciski 48 px), `forced-colors`, `prefers-reduced-motion`, odnośnik „Przejdź do treści” i układ według
   klas okna M3 (Preview → Responsywność, WCAG 2.2).
 
+- Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
+  `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`
+  i `HolidayProvider`), kursy i dni wolne wpisywane ręcznie, prośby stref o aktualizację słowników
+  (`dictionary_update_requests`, `Contracts\DictionaryUpdater`, zadanie w kolejce po zatwierdzeniu) i dokumenty
+  prawne w wersjach (`legal_documents`, szkic i publikacja, pierwsze wersje polityki cookies, polityki prywatności
+  i klauzuli RODO z szablonów — `polygon:legal:seed`, także w `DatabaseSeeder`) (docs/baza-danych.md §14, §23).
+  Wymaga migracji; nowe zmienne `.env` są opcjonalne.
+
 - `FreeSlots::blocksFrom()`: bloki grafiku ze slotami wykonawcy w jednostce obowiązujące od danego dnia, we wszystkich
   dniach tygodnia — do stałej zmiany długości slotu od wybranego dnia.
 - Długość slotu w jednym dniu i przeliczenie kolejki (`Calendar\QueueRetiming`, tabela `resource_schedule_days`,

@@ -12,6 +12,15 @@ declare(strict_types=1);
  */
 
 return [
+
+    'dictionary_update_status' => [
+        'pending' => 'Waiting for an administrator',
+        'approved' => 'Approved, queued',
+        'done' => 'Done',
+        'failed' => 'Failed',
+        'rejected' => 'Rejected',
+    ],
+
     'tax_rate_exempt_short' => 'exempt',
     'record_status' => [
         'draft' => 'Draft',
