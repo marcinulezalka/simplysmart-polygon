@@ -40,6 +40,26 @@ walidacji (alert z pierwszym błędem, pole oznaczone przy formularzu). Przycisk
 `*.manage` (`PanelScreen::can()`); trasy zmian są dodatkowo chronione middleware i limitem żądań (`throttle:60,1`,
 pobieranie z serwisów zewnętrznych `throttle:6,1`).
 
+## Strefy i konta
+
+`/polygon/zones` (`zones.view`): strefy z logowaniem (`Panel\ManagedAccounts`) z adresem i liczbą kont.
+`/polygon/zones/{strefa}/accounts` (`accounts.view`): konta strefy po 25 od najnowszych, wyszukiwanie po fragmencie nazwy
+albo całym adresie e-mail (adres jest szyfrowany — tylko przez `email_hash`), stan konta (aktywne, bez PIN-u,
+zablokowane, wyłączone) i ostatnie logowanie. Akcje (`accounts.manage`, `Panel\AccountAction`): usunięcie PIN-u,
+odblokowanie i wyłączenie — przycisk tylko, gdy akcja coś zmienia. Każda kończy sesje konta i zapisuje
+`access_revoked` w jego dzienniku bezpieczeństwa (`Auth\AccountAdministration`). Własnego konta panel nie zmienia,
+a konto innego administratora (strefa `polygon`) — tylko z `users.manage` i kompletem jego uprawnień
+(`Panel\AdministratorGuard`, `Permissions\PermissionCoverage`).
+
+## Administratorzy
+
+`/polygon/administrators` (`accounts.view`): konta strefy `polygon` z rolami (etykiety `ZoneDefinition::roleLabel()`).
+Nowe konto z rolą (`users.manage`) loguje się kodem z e-maila i ustawia PIN przy pierwszym logowaniu. Nadanie
+i odebranie roli (`roles.manage`) przechodzi przez `Permissions\RoleAssignment`: tylko role, których wszystkie
+uprawnienia ma nadający (rolę hero nada tylko konto z kompletem), nigdy na własnym koncie; odebranie kończy sesje konta.
+Zmiany ról trafiają do dziennika bezpieczeństwa konta (`role_assigned`, `role_revoked` z aktorem,
+`Permissions\Events\ZoneRoleChanged`).
+
 ## Słowniki
 
 `/polygon/settings/dictionaries/{zakładka}` (`dictionaries.view`, zmiany `dictionaries.manage`), zakładki w

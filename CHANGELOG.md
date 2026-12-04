@@ -30,6 +30,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Edytor treści WYSIWYG `<x-polygon::rich-text>` (pasek formatowania M3, zapis w Markdown, oczyszczanie wklejanego
   HTML, pasek narzędzi WAI-ARIA, bez JS pole z Markdown) i `View\RichText::html()` — bezpieczny HTML z Markdown;
   treść dokumentów prawnych w panelu edytuje się w nim zamiast w polu Markdown.
+- Sekcje panelu „Strefy i konta” (strefy z liczbą kont, konta strefy z wyszukiwaniem, usunięcie PIN-u, odblokowanie
+  i wyłączenie konta — `Auth\AccountAdministration`) i „Administratorzy” (nowe konto z rolą, nadanie i odebranie roli
+  przez `Permissions\RoleAssignment` bez eskalacji uprawnień, wpisy `role_assigned` i `role_revoked` w dzienniku
+  bezpieczeństwa konta); `Zones\AccountZone`, `Permissions\PermissionCoverage`, wspólne stronicowanie list panelu.
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`
@@ -69,6 +73,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- Seeder stawek VAT zakłada stawki wszystkich państw UE (wcześniej tylko kraju aplikacji); kraje, które mają już
+  stawki, zostają bez zmian.
 - Logowanie, konto, dokumentacja (Wiki, Docs, Preview) i strona przed premierą w Material Design 3: pola logowania
   jako M3 outlined text field (`<x-polygon::sign-in.field>`), przycisk „dalej” wypełniony, karta logowania na całe okno
   na wąskim ekranie, dokumentacja z górnym paskiem, zakładkami, szufladą nawigacji (modalną poniżej 840 px, z fokusem

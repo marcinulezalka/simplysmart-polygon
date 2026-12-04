@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Auth;
 
+use Illuminate\Contracts\Auth\Authenticatable;
+use Simplysmart\Polygon\Zones\ZoneDefinition;
+
 /**
  * Kto wykonał akcję (zdarzenia, np. Events\RecordStatusChanged): konto ze swoją strefą (guard, np. `polygon`); brak aktora (null) to system lub konsola.
  */
@@ -22,6 +25,11 @@ final readonly class AccountActor
         public string $zone,
         public int|string $accountId,
     ) {}
+
+    public static function of(ZoneDefinition $zone, Authenticatable $account): self
+    {
+        return new self($zone->name, AccountKey::of($account));
+    }
 
     /**
      * @return array{zone: string, account_id: int|string}

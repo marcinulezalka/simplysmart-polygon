@@ -13,11 +13,15 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Simplysmart\Polygon\Enums\LegalDocumentType;
+use Simplysmart\Polygon\Http\Controllers\Panel\AccountActionController;
+use Simplysmart\Polygon\Http\Controllers\Panel\AdministratorController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DashboardController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryActionController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryUpdateController;
 use Simplysmart\Polygon\Http\Controllers\Panel\LegalDocumentController;
+use Simplysmart\Polygon\Http\Controllers\Panel\ZoneController;
+use Simplysmart\Polygon\Panel\AccountAction;
 use Simplysmart\Polygon\Panel\DictionaryTab;
 use Simplysmart\Polygon\Panel\PanelNavigation;
 use Simplysmart\Polygon\Zones\PolygonPermission;
@@ -29,6 +33,20 @@ use Simplysmart\Polygon\Zones\ZonePermission;
  * pokazuje ją tylko kontom, które mogą ją otworzyć (Panel\PanelNavigation).
  */
 Route::get('dashboard', DashboardController::class)->name(PanelNavigation::DASHBOARD);
+
+Route::get('zones', [ZoneController::class, 'index'])->middleware(ZonePermission::middleware(PolygonPermission::ZonesView))->name(ZoneController::INDEX);
+Route::get('zones/{managedZone}/accounts', [ZoneController::class, 'accounts'])->middleware(ZonePermission::middleware(PolygonPermission::AccountsView))->name(ZoneController::ACCOUNTS);
+Route::post('zones/{managedZone}/accounts/{account}/{action}', AccountActionController::class)
+    ->whereIn('action', array_column(AccountAction::cases(), 'value'))
+    ->middleware([ZonePermission::middleware(PolygonPermission::AccountsManage), 'throttle:30,1'])
+    ->name('zones.accounts.action');
+
+Route::get('administrators', [AdministratorController::class, 'index'])->middleware(ZonePermission::middleware(PolygonPermission::AccountsView))->name(AdministratorController::INDEX);
+Route::post('administrators', [AdministratorController::class, 'store'])->middleware([ZonePermission::middleware(PolygonPermission::UsersManage), 'throttle:10,1'])->name('administrators.store');
+Route::middleware([ZonePermission::middleware(PolygonPermission::RolesManage), 'throttle:30,1'])->group(static function (): void {
+    Route::post('administrators/{account}/roles', [AdministratorController::class, 'assign'])->name('administrators.roles.assign');
+    Route::delete('administrators/{account}/roles/{role}', [AdministratorController::class, 'revoke'])->name('administrators.roles.revoke');
+});
 
 $documents = array_column(LegalDocumentType::cases(), 'value');
 

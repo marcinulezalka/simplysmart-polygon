@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Database\Seeders;
 
-use Simplysmart\Polygon\Support\PolygonConfig;
 use Illuminate\Config\Repository;
 use Simplysmart\Polygon\Database\IdSlots;
 use Simplysmart\Polygon\Enums\TaxRateType;
@@ -23,10 +22,9 @@ use Simplysmart\Polygon\Models\Dictionaries\Country;
 use Simplysmart\Polygon\Models\Dictionaries\TaxRate;
 
 /**
- * Stawki VAT kraju aplikacji (`polygon.localization.country`, domyślnie Polska w całości z „zw”) z danych państw UE
- * (LocalizationData::VAT_RATES) — tylko gdy kraj istnieje i nie ma jeszcze żadnej stawki, więc zmiany administratora
- * zostają. Stawki się zmieniają: poza Polską mają notę o weryfikacji w bazie TEDB. Stawki innych krajów dodaje
- * administrator.
+ * Stawki VAT wszystkich państw UE (LocalizationData::VAT_RATES: podstawowa, obniżone, zerowe; Polska w całości z „zw”)
+ * — tylko krajom, które istnieją i nie mają jeszcze żadnej stawki, więc zmiany administratora zostają. Stawki się
+ * zmieniają: poza Polską mają notę o weryfikacji w bazie TEDB. Stawki krajów spoza UE dodaje administrator.
  */
 final class TaxRatesSeeder extends DictionarySeeder
 {
@@ -43,7 +41,6 @@ final class TaxRatesSeeder extends DictionarySeeder
     {
         $withRates = TaxRate::withTrashed()->get()->map(static fn(TaxRate $rate): ?int => $rate->country_id)->all();
         $query = Country::query();
-        $query->where(Country::codeColumn(), strtoupper($this->config->string(PolygonConfig::COUNTRY)));
         $query->whereIn(Country::codeColumn(), array_keys(LocalizationData::VAT_RATES));
         $countries = $query->get();
 

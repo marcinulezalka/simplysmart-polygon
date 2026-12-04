@@ -34,7 +34,7 @@ use Tests\TestCase;
 
 /**
  * Komenda polygon:localization:seed: słowniki z ICU, wartości domyślne z configu, powiązania krajów,
- * stawki VAT kraju aplikacji, dni wolne Polski, kursy NBP, ponowne uruchomienie bez zmian i z zachowaniem wyborów administratora.
+ * stawki VAT państw UE, dni wolne Polski, kursy NBP, ponowne uruchomienie bez zmian i z zachowaniem wyborów administratora.
  */
 class LocalizationSeederTest extends TestCase
 {
@@ -139,7 +139,10 @@ class LocalizationSeederTest extends TestCase
         $this->assertSame([TaxRateType::Standard, TaxRateType::Reduced, TaxRateType::Reduced, TaxRateType::Zero, TaxRateType::Exempt], $rates->pluck('type')->all());
         $this->assertNull($rates->last()?->rate);
         $this->assertSame('exempt', $rates->last()?->translatedName('en'));
-        $this->assertSame(['PL'], Country::query()->whereIn('id', TaxRate::query()->select('country_id'))->pluck('alpha_code_2')->all(), 'Stawki VAT ma tylko kraj aplikacji.');
+        $withRates = Country::query()->whereIn('id', TaxRate::query()->select('country_id'))->orderBy('alpha_code_2')->pluck('alpha_code_2')->all();
+        $this->assertSame(27, count($withRates), 'Stawki VAT mają wszystkie państwa UE.');
+        $this->assertContains('DE', $withRates);
+        $this->assertNotContains('US', $withRates);
     }
 
     public function test_polish_days_off_are_seeded_and_manual_entries_are_kept(): void

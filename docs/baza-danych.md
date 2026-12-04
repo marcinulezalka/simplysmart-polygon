@@ -243,8 +243,8 @@ liczy go `DataModel` przy zapisie.
 - `is_default` — kraj, język i waluta aplikacji (po jednym, przy pierwszym seedowaniu z `APP_COUNTRY`,
   `APP_LOCALE`, `APP_CURRENCY`; domyślnie Polska, polski, złoty). Nowa instalacja włącza walutę aplikacji z `LocalizationData::ACTIVE_CURRENCIES`
   i tylko języki interfejsu.
-- Dane krajów, języków i walut pochodzą z ICU (rozszerzenie `intl`); stawki VAT tylko kraju aplikacji (dane państw UE na 2025 r.;
-  Polska w całości z „zw”, pozostałe do weryfikacji w TEDB; stawki innych krajów dodaje administrator); jednostki miar Polski, Wielkiej Brytanii i USA dopisuje
+- Dane krajów, języków i walut pochodzą z ICU (rozszerzenie `intl`); stawki VAT wszystkich państw UE (dane na 2025 r.;
+  Polska w całości z „zw”, pozostałe do weryfikacji w TEDB; stawki krajów spoza UE dodaje administrator); jednostki miar Polski, Wielkiej Brytanii i USA dopisuje
   `MeasureUnitsSeeder` (w `LocalizationSeeder`).
 - **Odczyty** (`Queries\Dictionaries`): `DefaultEntries` (wpis `is_default`, a bez niego wpis o kodzie z configu:
   `APP_COUNTRY`, `APP_LOCALE`, `APP_CURRENCY`), `DictionaryList` (pełne słowniki, także wyłączone wpisy, i stawki VAT

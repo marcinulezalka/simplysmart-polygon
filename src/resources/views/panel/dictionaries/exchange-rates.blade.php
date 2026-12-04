@@ -85,10 +85,4 @@ z usunięciem kursu ręcznego. $currencies, $currency: ?Currency, $rates: Length
         </tbody>
     </table>
 </div>
-@if ($rates->hasPages())
-    <nav class="pg-panel__pager" aria-label="{{ text('polygon::panel.dictionaries.pages') }}">
-        @if ($rates->previousPageUrl())<a class="pg-button pg-button--outlined" href="{{ $rates->previousPageUrl() }}" rel="prev">{{ text('polygon::panel.dictionaries.previous') }}</a>@endif
-        <span class="pg-body-medium">{{ text('polygon::panel.dictionaries.page', ['page' => $rates->currentPage(), 'pages' => $rates->lastPage()]) }}</span>
-        @if ($rates->nextPageUrl())<a class="pg-button pg-button--outlined" href="{{ $rates->nextPageUrl() }}" rel="next">{{ text('polygon::panel.dictionaries.next') }}</a>@endif
-    </nav>
-@endif
+@include('polygon::panel.pager', ['paginator' => $rates])
