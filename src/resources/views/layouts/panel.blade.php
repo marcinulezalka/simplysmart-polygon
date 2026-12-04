@@ -1,10 +1,15 @@
 {{-- Layout panelu zarządzania strefy `polygon` w Material Design 3 (resources/scss/polygon/panel.scss): górny pasek aplikacji
 (przycisk szuflady, nazwa aplikacji, tryb koloru i rozmiar tekstu, bezpieczeństwo konta, wylogowanie) i szuflada nawigacji
-z sekcjami, które konto może otworzyć (Panel\PanelScreen: $navigation). Klasy okna M3: do 840 px szuflada modalna z przycisku
+z sekcjami, które konto może otworzyć (Panel\PanelScreen: $navigation; ekran konta bez tych danych, np. profil, dostaje je
+z PanelScreen tutaj), awatar konta z odnośnikiem do profilu. Klasy okna M3: do 840 px szuflada modalna z przycisku
 w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje: `title` (nagłówek strony i <title>), `content`; komunikat wyniku
 (Http\StatusMessage) i pierwszy błąd walidacji nad treścią. --}}
 @inject('themePreference', \Simplysmart\Polygon\View\ColorThemePreference::class)
 @inject('fontSizePreference', \Simplysmart\Polygon\View\FontSizePreference::class)
+@inject('panelScreen', \Simplysmart\Polygon\Panel\PanelScreen::class)
+@php($navigation ??= $panelScreen->data(request())['navigation'])
+@php($panelAvatar = $panelScreen->avatar())
+@php($panelAccountName = $panelScreen->accountName())
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $themePreference->current()->value }}" data-font-size="{{ $fontSizePreference->current()->value }}">
 <head>
@@ -48,6 +53,9 @@ w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje
                 </label>
             </div>
             <a class="pg-icon-button" href="{{ route('polygon.account.security') }}" aria-label="{{ text('account.security_title') }}" title="{{ text('account.security_title') }}"><x-polygon::icon name="shield" /></a>
+            @if (Route::has('polygon.account.profile'))
+                <a class="pg-panel__account" href="{{ route('polygon.account.profile') }}" title="{{ text('account.profile.title') }}" @if (request()->routeIs('polygon.account.profile')) aria-current="page" @endif><x-polygon::avatar :initials="$panelAvatar->initials" :photo="$panelAvatar->photo" :color="$panelAvatar->color" :label="text('account.profile.title') . ': ' . $panelAccountName" /></a>
+            @endif
             <form method="POST" action="{{ route('polygon.auth.logout') }}">
                 @csrf
                 <button class="pg-icon-button" type="submit" aria-label="{{ text('sign_in.sign_out') }}" title="{{ text('sign_in.sign_out') }}"><x-polygon::icon name="logout" /></button>

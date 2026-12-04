@@ -85,4 +85,38 @@ return [
     'floating_panel' => [
         'saved' => 'Panel akcji: :position.',
     ],
+
+    'profile' => [
+        'title' => 'Profil',
+        'lead' => 'Twoje imię, awatar i język interfejsu. Adres e-mail służy do logowania i zmienia go administrator.',
+        'details' => 'Dane konta',
+        'photo' => 'Zdjęcie',
+        'photo_hint' => 'PNG, JPEG albo WebP, najwyżej :size MB. Bez zdjęcia awatar pokazuje inicjały na wybranym kolorze.',
+        'photo_file' => 'Plik zdjęcia',
+        'photo_upload' => 'Wyślij zdjęcie',
+        'photo_remove' => 'Usuń zdjęcie',
+        'photo_saved' => 'Zdjęcie zapisane.',
+        'photo_removed' => 'Zdjęcie usunięte.',
+        'photo_rejected' => 'Tego pliku nie da się użyć jako zdjęcia. Wybierz obraz PNG, JPEG albo WebP.',
+        'default_locale' => 'Domyślny (:name)',
+        'save' => 'Zapisz profil',
+        'saved' => 'Profil zapisany.',
+        'fields' => [
+            'name' => 'Imię i nazwisko',
+            'email' => 'Adres e-mail',
+            'avatar_color' => 'Kolor awatara',
+            'locale' => 'Język interfejsu',
+            'avatar' => 'zdjęcie',
+        ],
+        'colors' => [
+            'slate' => 'Grafitowy',
+            'red' => 'Czerwony',
+            'amber' => 'Bursztynowy',
+            'green' => 'Zielony',
+            'teal' => 'Morski',
+            'blue' => 'Niebieski',
+            'violet' => 'Fioletowy',
+            'pink' => 'Różowy',
+        ],
+    ],
 ];

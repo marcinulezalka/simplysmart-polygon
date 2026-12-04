@@ -111,7 +111,8 @@ final readonly class ZoneDefinition
     }
 
     /**
-     * Czy strefa ma ekrany logowania i konta (komplet widoków ZoneView); bez nich trasy logowania się nie rejestrują.
+     * Czy strefa ma ekrany logowania i konta (komplet widoków ZoneView poza opcjonalnym profilem); bez nich trasy logowania
+     * się nie rejestrują.
      */
     public function hasScreens(): bool
     {
@@ -119,9 +120,17 @@ final readonly class ZoneDefinition
             return false;
         }
 
-        $required = array_filter(ZoneView::cases(), fn(ZoneView $view): bool => $view !== ZoneView::PinSetup || ! $this->auth()->definesPinInAccount());
+        $required = array_filter(ZoneView::cases(), fn(ZoneView $view): bool => $view !== ZoneView::Profile && ($view !== ZoneView::PinSetup || ! $this->auth()->definesPinInAccount()));
 
         return array_diff(array_column($required, 'value'), array_keys($this->views)) === [];
+    }
+
+    /**
+     * Czy strefa ma widok ekranu (ekrany opcjonalne, np. ZoneView::Profile).
+     */
+    public function hasView(ZoneView $screen): bool
+    {
+        return isset($this->views[$screen->value]);
     }
 
     /**

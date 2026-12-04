@@ -8,14 +8,16 @@ Design 3 (docs/assety.md → „Motyw Material Design”), layout `polygon::layo
 ## Layout
 
 - Górny pasek aplikacji: przycisk szuflady (tylko poniżej 840 px i z JS), nazwa aplikacji (od 600 px), pole wyszukiwania
-  (gdy jest trasa `polygon.search`), tryb koloru i rozmiar tekstu (z JS, od 600 px), bezpieczeństwo konta i wylogowanie.
+  (gdy jest trasa `polygon.search`), tryb koloru i rozmiar tekstu (z JS, od 600 px), bezpieczeństwo konta, awatar konta
+  z odnośnikiem do profilu (`Panel\PanelScreen::avatar()`) i wylogowanie.
 - Szuflada nawigacji z grupami sekcji (`Panel\PanelGroup`). Klasy okna M3: poniżej 840 px szuflada modalna z tłem
   przyciemniającym (Escape i kliknięcie poza nią zamykają, fokus na bieżącej sekcji), bez JS stoi nad treścią; od 840 px
   stoi obok treści.
 - Treść: `@section('title')` (nagłówek h1 i `<title>`) i `@section('content')`. Odnośnik „Przejdź do treści” prowadzi do
   `#pg-panel-content`.
 - Kontroler ekranu dokłada dane layoutu: `...$screen->data($request)` (`Panel\PanelScreen`: `navigation` — sekcje
-  pogrupowane, `sections` — lista widocznych sekcji).
+  pogrupowane, `sections` — lista widocznych sekcji). Ekran konta wspólny dla stref (np. profil) ich nie przekazuje —
+  layout bierze wtedy `navigation` z `PanelScreen` sam.
 
 ## Sekcje i uprawnienia
 
@@ -76,6 +78,26 @@ i 20 ostatnio wykonanych.
 Strefa paczki może dać swoim kontom tę samą listę we własnym ekranie: `AccountTasks` i `Queries\Tasks\AccountTaskList`
 z właścicielem `Tasks\TaskOwner::of($zone, $account)` (konto z identyfikatorem liczbowym); `AccountTasks::add()` przyjmuje
 też adres strony, z której zadanie zapisano.
+
+## Profil konta
+
+`/polygon/account/profile` (`Http\Controllers\Account\ProfileController`, ekran `ZoneView::Profile`, widok
+`polygon::account.profile`, każde konto panelu): imię i nazwisko, adres e-mail tylko do odczytu (zmienia go administrator),
+kolor awatara (`Profile\AvatarColor`, osiem kolorów z podglądem inicjałów; bez wyboru kolor wyliczony z adresu e-mail)
+i język interfejsu, gdy włączonych jest kilka (`Profile\AccountLocale`; „Domyślny” — język aplikacji). Wybrany język
+stosuje na kolejnych ekranach `Http\Middleware\ApplyAccountLocale` (część `AccessTier::Authenticated`, także daty Carbon
+i maile wysyłane w żądaniu).
+
+Zdjęcie (`Http\Controllers\Account\AvatarController`, `Profile\AccountAvatar`): PNG, JPEG albo WebP do 2 MB (typ
+z zawartości pliku), na dysku `POLYGON_AVATAR_DISK` (domyślnie `local`, poza katalogiem publicznym) w
+`accounts/<strefa>/<token konta>/`, ścieżka w `json_attributes.avatar`; nowe zdjęcie usuwa poprzednie. Podgląd
+(`account.avatar`, z wersją pliku w adresie) widzi tylko zalogowany właściciel, bez cache i z `nosniff`. Inicjały:
+pierwsza litera pierwszego i ostatniego słowa nazwy, bez nazwy — adresu e-mail (`Profile\AccountProfile::initials()`).
+
+Trasy profilu (`account.profile`, `account.profile.update`, `account.avatar`, `account.avatar.store`,
+`account.avatar.destroy`) ma każda strefa, która poda widok `profile` (ekran opcjonalny — `ZoneDefinition::hasView()`);
+widok dostaje `zone`, `account`, `avatar` (`Profile\AvatarData`), `hasPhoto`, `color`, `colors`, `locales` (kod → nazwa;
+puste przy jednym języku), `currentLocale`, `defaultLocale`.
 
 ## Strefy i konta
 

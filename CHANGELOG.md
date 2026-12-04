@@ -58,6 +58,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   `Organizations\OrganizationUnitTypeManagement`, `OrganizationUnitTypeData`, `Queries\Organizations\OrganizationUnitTypeList`),
   typ jednostki w formularzu organizacji i ikony organizacji w `View\IconPaths`.
 - Lista konfiguracji systemu na pulpicie panelu ze stanem zadań wyliczanym z danych (`Panel\Setup`).
+- Profil konta (`account.profile`, ekran opcjonalny `ZoneView::Profile`, w panelu `polygon::account.profile`): imię
+  i nazwisko, kolor awatara, zdjęcie awatara (prywatny dysk `POLYGON_AVATAR_DISK`, podgląd tylko dla właściciela) i język
+  interfejsu stosowany na ekranach po zalogowaniu (`Http\Middleware\ApplyAccountLocale`); awatar konta w górnym pasku
+  panelu (`Profile\AccountProfile`, `Profile\AccountAvatar`, `Profile\AccountLocale`).
 - Pułapki na boty (`polygon.honeypot`, domyślnie wyłączone, `Security\Honeypot`): fałszywe logowanie M3 pod adresami
   sprawdzanymi przez boty (bez sesji, prawdziwe trasy wygrywają), ukryte pole i zaszyfrowany czas wyświetlenia
   w formularzu logowania (`<x-polygon::honeypot />`), ban IP w cache (tylko hash adresu, biała lista CIDR, globalny

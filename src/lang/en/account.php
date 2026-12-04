@@ -85,4 +85,38 @@ return [
     'floating_panel' => [
         'saved' => 'Action panel: :position.',
     ],
+
+    'profile' => [
+        'title' => 'Profile',
+        'lead' => 'Your name, avatar and interface language. The e-mail address is used to sign in and is changed by an administrator.',
+        'details' => 'Account details',
+        'photo' => 'Photo',
+        'photo_hint' => 'PNG, JPEG or WebP, up to :size MB. Without a photo the avatar shows your initials on the chosen colour.',
+        'photo_file' => 'Photo file',
+        'photo_upload' => 'Upload photo',
+        'photo_remove' => 'Remove photo',
+        'photo_saved' => 'Photo saved.',
+        'photo_removed' => 'Photo removed.',
+        'photo_rejected' => 'This file cannot be used as a photo. Choose a PNG, JPEG or WebP image.',
+        'default_locale' => 'Default (:name)',
+        'save' => 'Save profile',
+        'saved' => 'Profile saved.',
+        'fields' => [
+            'name' => 'Full name',
+            'email' => 'E-mail address',
+            'avatar_color' => 'Avatar colour',
+            'locale' => 'Interface language',
+            'avatar' => 'photo',
+        ],
+        'colors' => [
+            'slate' => 'Slate',
+            'red' => 'Red',
+            'amber' => 'Amber',
+            'green' => 'Green',
+            'teal' => 'Teal',
+            'blue' => 'Blue',
+            'violet' => 'Violet',
+            'pink' => 'Pink',
+        ],
+    ],
 ];

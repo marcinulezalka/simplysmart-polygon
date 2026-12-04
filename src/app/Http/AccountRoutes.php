@@ -14,16 +14,19 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Http;
 
 use Illuminate\Routing\Router;
+use Simplysmart\Polygon\Http\Controllers\Account\AvatarController;
 use Simplysmart\Polygon\Http\Controllers\Account\FloatingPanelController;
 use Simplysmart\Polygon\Http\Controllers\Account\OrganizationDefaultController;
 use Simplysmart\Polygon\Http\Controllers\Account\OrganizationSwitchController;
 use Simplysmart\Polygon\Http\Controllers\Account\PinChangeController;
+use Simplysmart\Polygon\Http\Controllers\Account\ProfileController;
 use Simplysmart\Polygon\Http\Controllers\Account\RecoveryEmailController;
 use Simplysmart\Polygon\Http\Controllers\Account\ScreenLockController;
 use Simplysmart\Polygon\Http\Controllers\Account\SecurityController;
 use Simplysmart\Polygon\Http\Controllers\Account\TrustedDeviceController;
 use Simplysmart\Polygon\Zones\AccessTier;
 use Simplysmart\Polygon\Zones\ZoneDefinition;
+use Simplysmart\Polygon\Zones\ZoneView;
 
 /**
  * Trasy konta zalogowanego w strefie (poziom Authenticated, pod `account/`): przełączenie organizacji kontekstu, blokada
@@ -82,6 +85,18 @@ final readonly class AccountRoutes
     /** Zapis położenia pływającego panelu akcji konta (PUT, Http\Controllers\Account\FloatingPanelController). */
     public const string FLOATING_PANEL = 'account.floating-panel';
 
+    /** Profil konta (GET, PUT; tylko strefa z widokiem ZoneView::Profile, Http\Controllers\Account\ProfileController). */
+    public const string PROFILE = 'account.profile';
+
+    public const string PROFILE_UPDATE = 'account.profile.update';
+
+    /** Zdjęcie awatara: podgląd właściciela, zapis, usunięcie (Http\Controllers\Account\AvatarController). */
+    public const string AVATAR = 'account.avatar';
+
+    public const string AVATAR_STORE = 'account.avatar.store';
+
+    public const string AVATAR_DESTROY = 'account.avatar.destroy';
+
     /** Kotwice sekcji strony bezpieczeństwa (`#pin`, `#devices`, `#recovery`, `#lock`). */
     public const string SECTION_PIN = 'pin';
 
@@ -123,6 +138,14 @@ final readonly class AccountRoutes
             $this->router->post('recovery-email/code', [RecoveryEmailController::class, 'sendCode'])->middleware($throttle)->name(self::RECOVERY_EMAIL_CODE);
             $this->router->put('recovery-email', [RecoveryEmailController::class, 'update'])->middleware($throttle)->name(self::RECOVERY_EMAIL_UPDATE);
             $this->router->delete('recovery-email', [RecoveryEmailController::class, 'destroy'])->middleware($throttle)->name(self::RECOVERY_EMAIL_DESTROY);
+
+            if ($zone->hasView(ZoneView::Profile)) {
+                $this->router->get('profile', [ProfileController::class, 'show'])->name(self::PROFILE);
+                $this->router->put('profile', [ProfileController::class, 'update'])->name(self::PROFILE_UPDATE);
+                $this->router->get('avatar', [AvatarController::class, 'show'])->name(self::AVATAR);
+                $this->router->post('avatar', [AvatarController::class, 'store'])->middleware($throttle)->name(self::AVATAR_STORE);
+                $this->router->delete('avatar', [AvatarController::class, 'destroy'])->name(self::AVATAR_DESTROY);
+            }
 
             if ($zone->auth()->trustedDevicesEnabled) {
                 $this->router->get('devices', [SecurityController::class, 'section'])->defaults('section', self::SECTION_DEVICES)->name(self::DEVICES);

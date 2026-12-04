@@ -39,4 +39,7 @@ enum ZoneView: string
 
     /** Bezpieczeństwo konta: zmiana PIN-u, zapasowy e-mail, zaufane urządzenia. */
     case Security = 'security';
+
+    /** Profil konta: imię i nazwisko, awatar, język (opcjonalny — bez widoku strefa nie ma tras profilu). */
+    case Profile = 'profile';
 }

@@ -109,6 +109,12 @@ return [
          */
         'url_key' => (bool) env('ZONE_URL_KEY', false),
 
+        /*
+         * Dysk zdjęć awatarów kont (Profile\AccountAvatar; pliki poza katalogiem publicznym, podgląd tylko dla właściciela).
+         * Puste — domyślny dysk aplikacji.
+         */
+        'avatar_disk' => $envString('POLYGON_AVATAR_DISK', 'local'),
+
     ],
 
     'invoicing' => [
@@ -167,6 +173,7 @@ return [
             'forgot_pin' => 'polygon::auth.forgot-pin',
             'unlock' => 'polygon::account.unlock',
             'security' => 'polygon::account.security',
+            'profile' => 'polygon::account.profile',
         ],
         'mail' => [
             'views' => 'polygon::mail',

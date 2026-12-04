@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Zones;
 
+use Simplysmart\Polygon\Http\Middleware\ApplyAccountLocale;
 use Simplysmart\Polygon\Http\Middleware\EnsureAccountCanSignIn;
 use Simplysmart\Polygon\Http\Middleware\EnsurePinDefined;
 use Simplysmart\Polygon\Http\Middleware\EnsureScreenUnlocked;
@@ -44,7 +45,7 @@ enum AccessTier
         return match ($this) {
             self::Public => [],
             self::GuestOnly => ['guest:' . $zone->guard],
-            self::Authenticated => ['auth:' . $zone->guard, EnsureAccountCanSignIn::class, EnsurePinDefined::class, EnsureScreenUnlocked::class],
+            self::Authenticated => ['auth:' . $zone->guard, EnsureAccountCanSignIn::class, EnsurePinDefined::class, EnsureScreenUnlocked::class, ApplyAccountLocale::class],
         };
     }
 

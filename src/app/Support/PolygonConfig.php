@@ -78,6 +78,9 @@ final class PolygonConfig
     /** Domyślny hash sesji w adresie stref z logowaniem, gdy strefa nie poda własnego `url_key` (`ZONE_URL_KEY`). */
     public const string ZONE_URL_KEY = self::KEY . '.zones.url_key';
 
+    /** Dysk zdjęć awatarów kont (Profile\AccountAvatar). */
+    public const string AVATAR_DISK = self::KEY . '.zones.avatar_disk';
+
     /** Config strefy `polygon` (Providers\PolygonZoneServiceProvider). */
     public const string ZONE = self::KEY . '.zone';
 
