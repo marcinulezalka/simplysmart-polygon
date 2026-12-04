@@ -13,15 +13,12 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
-use Simplysmart\Polygon\Auth\CreateZoneAccount;
-use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Database\Seeders\CountriesSeeder;
 use Simplysmart\Polygon\Database\Seeders\CurrenciesSeeder;
 use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Enums\RecordStatus;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\Organization;
-use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Organizations\OrganizationData;
 use Simplysmart\Polygon\Organizations\OrganizationManagement;
 use Simplysmart\Polygon\Organizations\OrganizationMembership;
@@ -35,7 +32,7 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
  */
 class PanelOrganizationsTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     protected function setUp(): void
     {
@@ -102,7 +99,7 @@ class PanelOrganizationsTest extends ZoneTestCase
 
     public function test_view_only_accounts_see_but_cannot_change(): void
     {
-        $viewer = $this->app->make(CreateZoneAccount::class)->handle($this->app->make(ZoneRegistry::class)->get('polygon'), 'Marek Pomocnik', 'member@example.com', ['support']);
+        $viewer = $this->polygonAccount('Marek Pomocnik', 'member@example.com', ['support']);
         $this->signedIn($viewer, 'polygon');
         $hero = Organization::query()->findOrFail(Organization::HERO_ID);
 
@@ -115,10 +112,5 @@ class PanelOrganizationsTest extends ZoneTestCase
     private function named(string $name): Organization
     {
         return Organization::query()->where('name', $name)->sole();
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }

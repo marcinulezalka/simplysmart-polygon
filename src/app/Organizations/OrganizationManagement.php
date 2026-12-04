@@ -130,7 +130,7 @@ final readonly class OrganizationManagement
     {
         $visited = [];
 
-        for ($current = $parent; $current !== null; $current = $this->parentOf($current)) {
+        for ($current = $parent; $current !== null; $current = $current->parent()->first()) {
             if ($current->id === $organization->id || in_array($current->id, $visited, true)) {
                 throw OrganizationChangeRejected::because('the organization cannot be placed under itself or its branch.');
             }
@@ -139,10 +139,4 @@ final readonly class OrganizationManagement
         }
     }
 
-    private function parentOf(Organization $organization): ?Organization
-    {
-        $parentId = $organization->getAttribute(ColumnNames::PARENT_ID);
-
-        return is_int($parentId) ? Organization::query()->find($parentId) : null;
-    }
 }

@@ -15,6 +15,7 @@
     - [Kontekst pracy](organization-context.md)
     - [Powiadomienia](notifications.md)
     - [Panel akcji](action-panel.md)
+    - [Zadania i wyszukiwanie](tasks.md)
     - [Dostępność](accessibility.md)
 - ## Organizacja
     - [Organizacje i jednostki](organizations.md)

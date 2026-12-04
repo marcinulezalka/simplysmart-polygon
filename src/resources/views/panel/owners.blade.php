@@ -30,9 +30,7 @@ $selectedOrganization, $canAssign. --}}
                     <div @class(['pg-text-field', 'pg-text-field--invalid' => $errors->has('organization')])>
                         <select class="pg-text-field__input" id="owner-organization" name="organization" aria-describedby="owner-organization-hint">
                             <option value="">{{ text('polygon::panel.owners.no_organization') }}</option>
-                            @foreach ($organizations as ['organization' => $organization, 'depth' => $depth])
-                                <option value="{{ $organization->token }}" @selected(old('organization', $selectedOrganization) === $organization->token)>{{ str_repeat('  ', $depth) }}{{ $depth > 0 ? '└ ' : '' }}{{ $organization->name }}</option>
-                            @endforeach
+                            @include('polygon::panel.organizations.options', ['rows' => $organizations, 'selected' => old('organization', $selectedOrganization)])
                         </select>
                         <label class="pg-text-field__label" for="owner-organization">{{ text('polygon::panel.owners.organization') }}</label>
                         <p class="pg-text-field__supporting" id="owner-organization-hint">{{ text('polygon::panel.owners.organization_hint') }}</p>

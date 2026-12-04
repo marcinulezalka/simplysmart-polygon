@@ -13,13 +13,15 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Queries\Organizations;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Database\LikePattern;
 use Simplysmart\Polygon\Models\Organization;
 
 /**
  * Wszystkie organizacje (także wyłączone, z liczbą członków w `members_count`) dla panelu: lista po nazwie, drzewo (organizacja z głębokością, w kolejności
- * drzewa, gałęzie po nazwie) i organizacja po tokenie.
+ * drzewa, gałęzie po nazwie), wyszukiwanie i organizacja po tokenie.
  */
 final class OrganizationList
 {
@@ -99,6 +101,31 @@ final class OrganizationList
         }
 
         return $rows;
+    }
+
+    /**
+     * Organizacje (także wyłączone) pasujące do tekstu w nazwie, skrócie, NIP albo mieście, po nazwie; pusty tekst daje
+     * pustą listę.
+     *
+     * @return Collection<int, Organization>
+     */
+    public function search(string $term, int $limit): Collection
+    {
+        $needle = LikePattern::contains($term);
+
+        if ($needle === null) {
+            return new Collection();
+        }
+
+        $query = Organization::query();
+        $query->where(static function (Builder $match) use ($needle): void {
+            foreach ([ColumnNames::NAME, 'short_name', 'nip', 'city'] as $column) {
+                $match->orWhereRaw('LOWER(' . $column . ') LIKE ?', [$needle]);
+            }
+        });
+        $query->orderBy(ColumnNames::NAME)->limit($limit);
+
+        return $query->get();
     }
 
     public function find(string $token): ?Organization

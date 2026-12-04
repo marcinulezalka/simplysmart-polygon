@@ -600,3 +600,15 @@ z `.env` (`config('mail.default')`).
   `database/seeders/legal/<język>/<dokument>.md` (pierwszy wiersz `# Tytuł`) w każdym włączonym języku interfejsu,
   który ma plik, z administratorem danych `LEGAL_CONTROLLER_NAME` i `LEGAL_CONTROLLER_EMAIL`; dokument z wersją albo
   szkicem zostaje bez zmian, a każda publikacja szablonu trafia do logu jako ostrzeżenie do sprawdzenia treści.
+
+## 24. Zadania konta
+
+| Tabela | Model | Kolumny domenowe |
+| --- | --- | --- |
+| `account_tasks` | `Models\AccountTask` | pełny, z historią i pulą id; `zone` i `account_id` (konto w tabeli kont tej strefy — właściciel listy, `Tasks\TaskOwner`), `issue` (kolejny numer w koncie, unikalny z `zone` i `account_id`, niepowtarzany po usunięciu), `status` (`Enums\TaskStatus`: `open`, `in_progress`, `check`, `done` — stan dziedzinowy, nie stan rekordu), `title`, `description`, `due_on`, `completed_at`, `json_commits` (linki do commitów) |
+
+- **Zmiany** (`Tasks\AccountTasks`): dodanie z numerem (`nextIssue()` z blokadą w transakcji), zmiana treści, przejścia
+  stanu (otwarte → w toku → do sprawdzenia z commitami → wykonane, wykonane → otwarte) i usunięcie (soft delete).
+  Adres strony, z której zadanie zapisano, trafia do `json_attributes.source_url`.
+- **Odczyty** (`Queries\Tasks\AccountTaskList`): niewykonane (do sprawdzenia na końcu), ostatnio wykonane i zadanie po
+  tokenie — zawsze w obrębie jednego konta.

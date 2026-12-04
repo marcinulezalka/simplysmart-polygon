@@ -34,6 +34,7 @@ final class PanelNavigation
      */
     private const array SECTIONS = [
         'dashboard' => [self::DASHBOARD, 'dashboard', PanelGroup::Overview],
+        'tasks' => ['tasks.index', 'tasks', PanelGroup::Overview],
         'zones' => ['zones.index', 'zones', PanelGroup::Management],
         'organizations' => ['organizations.index', 'organizations', PanelGroup::Management],
         'owners' => ['owners.index', 'shield', PanelGroup::Management],

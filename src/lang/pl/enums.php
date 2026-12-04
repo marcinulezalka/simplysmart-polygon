@@ -96,6 +96,12 @@ return [
         'oceania' => 'Oceania',
         'antarctica' => 'Antarktyda',
     ],
+    'task_status' => [
+        'open' => 'Otwarte',
+        'in_progress' => 'W toku',
+        'check' => 'Do sprawdzenia',
+        'done' => 'Wykonane',
+    ],
     'consent_decision' => [
         'accepted' => 'Akceptacja wszystkich',
         'rejected' => 'Tylko niezbędne',

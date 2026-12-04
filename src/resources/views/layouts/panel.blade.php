@@ -19,6 +19,15 @@ w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje
     <header class="pg-top-app-bar pg-panel__bar" data-pg-panel-bar>
         <button class="pg-panel__menu pg-icon-button" type="button" data-pg-panel-menu aria-controls="pg-panel-nav" aria-expanded="false" aria-label="{{ text('polygon::panel.navigation') }}" title="{{ text('polygon::panel.navigation') }}" hidden><x-polygon::icon name="menu" /></button>
         <a class="pg-panel__brand pg-title-large" href="{{ route('polygon.' . \Simplysmart\Polygon\Panel\PanelNavigation::DASHBOARD) }}">{{ config('app.name') }}</a>
+        @if (Route::has('polygon.search'))
+            <form class="pg-panel__search" method="GET" action="{{ route('polygon.search') }}" role="search">
+                <label class="pg-panel__search-field">
+                    <x-polygon::icon name="search" />
+                    <span class="pg-visually-hidden">{{ text('polygon::panel.search.field') }}</span>
+                    <input class="pg-panel__search-input" type="search" name="q" value="{{ request()->routeIs('polygon.search') ? request()->string('q') : '' }}" maxlength="100" autocomplete="off" placeholder="{{ text('polygon::panel.search.placeholder') }}">
+                </label>
+            </form>
+        @endif
         <div class="pg-top-app-bar__actions pg-panel__actions">
             <div class="pg-panel__settings" data-pg-panel-settings hidden>
                 <label class="pg-panel__select">

@@ -15,13 +15,10 @@ namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
-use Simplysmart\Polygon\Auth\CreateZoneAccount;
 use Simplysmart\Polygon\Consent\ConsentCookie;
-use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Enums\ConsentDecision;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\CookieConsent;
-use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
 /**
@@ -30,7 +27,7 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
  */
 class PanelConsentsTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     private const string ID = '0b6c8b1e-3f2a-4c5d-9e8f-1a2b3c4d5e6f';
 
@@ -76,13 +73,8 @@ class PanelConsentsTest extends ZoneTestCase
         Artisan::call('polygon:consent:prune');
         $this->assertSame(0, CookieConsent::query()->count());
 
-        $guest = $this->app->make(CreateZoneAccount::class)->handle($this->app->make(ZoneRegistry::class)->get('polygon'), 'Gość', 'guest@example.com');
+        $guest = $this->polygonAccount();
         $this->signedIn($guest, 'polygon');
         $this->get(route('polygon.consents.index'))->assertForbidden();
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }

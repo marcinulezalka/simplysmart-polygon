@@ -14,12 +14,9 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Carbon\CarbonImmutable;
-use Simplysmart\Polygon\Auth\CreateZoneAccount;
-use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Enums\EventChannel;
 use Simplysmart\Polygon\EventLog\EventLog;
 use Simplysmart\Polygon\Install\Installer;
-use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
@@ -29,7 +26,7 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
  */
 class PanelAuditTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     protected function setUp(): void
     {
@@ -60,14 +57,9 @@ class PanelAuditTest extends ZoneTestCase
 
     public function test_an_account_without_the_permission_cannot_open_the_log(): void
     {
-        $guest = $this->app->make(CreateZoneAccount::class)->handle($this->app->make(ZoneRegistry::class)->get('polygon'), 'Gość', 'guest@example.com');
+        $guest = $this->polygonAccount();
         $this->signedIn($guest, 'polygon');
 
         $this->get(route('polygon.audit.index'))->assertForbidden();
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }

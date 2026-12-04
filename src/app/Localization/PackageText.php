@@ -41,6 +41,24 @@ final class PackageText
     }
 
     /**
+     * Nazwy pól formularza do komunikatów walidacji (`$request->validate($rules, [], …)`): pole → tekst `<prefiks>.<pole>`.
+     *
+     * @param iterable<array-key, string> $fields
+     *
+     * @return array<string, string>
+     */
+    public static function attributes(string $prefix, iterable $fields): array
+    {
+        $names = [];
+
+        foreach ($fields as $field) {
+            $names[$field] = self::get($prefix . '.' . $field);
+        }
+
+        return $names;
+    }
+
+    /**
      * Etykieta kolumny modelu (docs/baza-danych.md §5): `data.<model>.<kolumna>`, potem `data.<kolumna>`; bez obu —
      * klucz modelu (jak text_data()).
      *

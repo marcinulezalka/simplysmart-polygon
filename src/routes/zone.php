@@ -24,6 +24,8 @@ use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryUpdateController;
 use Simplysmart\Polygon\Http\Controllers\Panel\LegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OwnerController;
+use Simplysmart\Polygon\Http\Controllers\Panel\SearchController;
+use Simplysmart\Polygon\Http\Controllers\Panel\TaskController;
 use Simplysmart\Polygon\Http\Controllers\Panel\ZoneController;
 use Simplysmart\Polygon\Panel\AccountAction;
 use Simplysmart\Polygon\Panel\DictionaryTab;
@@ -37,6 +39,17 @@ use Simplysmart\Polygon\Zones\ZonePermission;
  * pokazuje ją tylko kontom, które mogą ją otworzyć (Panel\PanelNavigation).
  */
 Route::get('dashboard', DashboardController::class)->name(PanelNavigation::DASHBOARD);
+Route::get('search', SearchController::class)->middleware('throttle:60,1')->name(SearchController::INDEX);
+
+Route::get('tasks', [TaskController::class, 'index'])->name(TaskController::INDEX);
+Route::middleware('throttle:60,1')->prefix('tasks')->name('tasks.')->group(static function (): void {
+    Route::post('/', [TaskController::class, 'store'])->name('store');
+    Route::put('{task}', [TaskController::class, 'update'])->name('update');
+    Route::post('{task}/start', [TaskController::class, 'start'])->name('start');
+    Route::post('{task}/check', [TaskController::class, 'check'])->name('check');
+    Route::post('{task}/toggle', [TaskController::class, 'toggle'])->name('toggle');
+    Route::delete('{task}', [TaskController::class, 'destroy'])->name('destroy');
+});
 
 Route::get('zones', [ZoneController::class, 'index'])->middleware(ZonePermission::middleware(PolygonPermission::ZonesView))->name(ZoneController::INDEX);
 Route::get('zones/{managedZone}/accounts', [ZoneController::class, 'accounts'])->middleware(ZonePermission::middleware(PolygonPermission::AccountsView))->name(ZoneController::ACCOUNTS);

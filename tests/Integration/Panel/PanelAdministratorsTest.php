@@ -13,11 +13,9 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
-use Simplysmart\Polygon\Auth\CreateZoneAccount;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\EventLog\EventLog;
 use Simplysmart\Polygon\Install\Installer;
-use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Models\ZoneAccount;
 use Simplysmart\Polygon\Permissions\OrganizationRoles;
 use Simplysmart\Polygon\Queries\Accounts\ZoneAccounts;
@@ -30,7 +28,7 @@ use Simplysmart\Polygon\Zones\ZoneDefinition;
  */
 class PanelAdministratorsTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     protected function setUp(): void
     {
@@ -67,8 +65,8 @@ class PanelAdministratorsTest extends ZoneTestCase
 
     public function test_an_owner_cannot_grant_roles_broader_than_their_own(): void
     {
-        $owner = $this->create('Olga Właścicielka', 'owner@example.com', ['owner']);
-        $member = $this->create('Marek Pomocnik', 'member@example.com', ['support']);
+        $owner = $this->polygonAccount('Olga Właścicielka', 'owner@example.com', ['owner']);
+        $member = $this->polygonAccount('Marek Pomocnik', 'member@example.com', ['support']);
         $this->signedIn($owner, 'polygon');
 
         $page = $this->get(route('polygon.administrators.index'))->assertOk();
@@ -83,7 +81,7 @@ class PanelAdministratorsTest extends ZoneTestCase
 
     public function test_an_account_without_permissions_cannot_open_or_change_administrators(): void
     {
-        $guest = $this->create('Gość', 'guest@example.com', []);
+        $guest = $this->polygonAccount();
         $this->signedIn($guest, 'polygon');
 
         $this->get(route('polygon.administrators.index'))->assertForbidden();
@@ -99,21 +97,8 @@ class PanelAdministratorsTest extends ZoneTestCase
         return $this->app->make(OrganizationRoles::class)->names($account, null);
     }
 
-    /**
-     * @param list<string> $roles
-     */
-    private function create(string $name, string $email, array $roles): ZoneAccount
-    {
-        return $this->app->make(CreateZoneAccount::class)->handle($this->polygon(), $name, $email, $roles);
-    }
-
     private function polygon(): ZoneDefinition
     {
         return $this->app->make(ZoneRegistry::class)->get('polygon');
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }

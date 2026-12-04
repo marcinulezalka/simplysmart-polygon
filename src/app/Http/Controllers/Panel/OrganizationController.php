@@ -89,7 +89,7 @@ final readonly class OrganizationController
     {
         $found = $this->find($organization);
 
-        return $this->form($request, $found, $this->parentOf($found));
+        return $this->form($request, $found, $found->parent);
     }
 
     public function update(Request $request, string $organization): RedirectResponse
@@ -128,13 +128,8 @@ final readonly class OrganizationController
     private function validated(Request $request): array
     {
         $rules = [...$this->form->rules(), self::PARENT => ['nullable', 'string', 'max:64']];
-        $names = [];
 
-        foreach (array_keys($rules) as $field) {
-            $names[$field] = PackageText::get("panel.organizations.fields.{$field}");
-        }
-
-        return $request->validate($rules, [], $names);
+        return $request->validate($rules, [], PackageText::attributes('panel.organizations.fields', array_keys($rules)));
     }
 
     private function form(Request $request, ?Organization $organization, ?Organization $parent): View
@@ -158,13 +153,6 @@ final readonly class OrganizationController
         $token = $request->string(self::PARENT)->toString();
 
         return $token === '' ? null : ($this->organizations->find($token) ?? throw new NotFoundHttpException());
-    }
-
-    private function parentOf(Organization $organization): ?Organization
-    {
-        $parentId = $organization->getAttribute(ColumnNames::PARENT_ID);
-
-        return is_int($parentId) ? Organization::query()->find($parentId) : null;
     }
 
     private function find(string $token): Organization

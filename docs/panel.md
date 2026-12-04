@@ -7,8 +7,8 @@ Design 3 (docs/assety.md → „Motyw Material Design”), layout `polygon::layo
 
 ## Layout
 
-- Górny pasek aplikacji: przycisk szuflady (tylko poniżej 840 px i z JS), nazwa aplikacji, tryb koloru i rozmiar tekstu
-  (z JS, od 600 px), bezpieczeństwo konta i wylogowanie.
+- Górny pasek aplikacji: przycisk szuflady (tylko poniżej 840 px i z JS), nazwa aplikacji (od 600 px), pole wyszukiwania
+  (gdy jest trasa `polygon.search`), tryb koloru i rozmiar tekstu (z JS, od 600 px), bezpieczeństwo konta i wylogowanie.
 - Szuflada nawigacji z grupami sekcji (`Panel\PanelGroup`). Klasy okna M3: poniżej 840 px szuflada modalna z tłem
   przyciemniającym (Escape i kliknięcie poza nią zamykają, fokus na bieżącej sekcji), bez JS stoi nad treścią; od 840 px
   stoi obok treści.
@@ -39,6 +39,34 @@ Akcje sekcji wracają przekierowaniem z komunikatem `Http\StatusMessage::KEY` (a
 walidacji (alert z pierwszym błędem, pole oznaczone przy formularzu). Przyciski zmian widzi tylko konto z uprawnieniem
 `*.manage` (`PanelScreen::can()`); trasy zmian są dodatkowo chronione middleware i limitem żądań (`throttle:60,1`,
 pobieranie z serwisów zewnętrznych `throttle:6,1`).
+
+## Wyszukiwarka
+
+`/polygon/search?q=…[&scope=…]` (`Http\Controllers\Panel\SearchController`, każde konto panelu, `throttle:60,1`): pole
+w górnym pasku i ekran wyników. `Panel\Search\PanelSearch` szuka od 2 znaków w zakresach `Panel\Search\SearchScope`,
+do których konto ma uprawnienie (`SearchScope::permission()`): sekcje panelu widoczne dla konta (etykieta i opis),
+organizacje (`organizations.view`: nazwa, skrót, NIP, miasto), administratorzy (`accounts.view`: imię i nazwisko albo
+pełny adres e-mail — adresy są w bazie tylko jako skrót) oraz kraje, języki i waluty (`dictionaries.view`: kod, nazwa
+i tłumaczenia). Bez zakresu ekran pokazuje po 5 wyników z każdego niepustego zakresu z łączem „Więcej”, z zakresem — do
+50 i łącze do pełnej listy (np. lista administratorów albo zakładka słownika z tym samym tekstem).
+
+Źródło danych to `Panel\Search\SearchSource` (zakresy i `search()` dające `SearchResultGroup` z `SearchResult`);
+uprawnień nie sprawdza — robi to wyszukiwarka. Nowy zakres: przypadek `SearchScope` z uprawnieniem, ikoną i etykietą
+(`polygon::panel.search.scopes.*`) oraz źródło dołożone w konstruktorze `PanelSearch`.
+
+## Zadania
+
+`/polygon/tasks` (`Http\Controllers\Panel\TaskController`, każde konto panelu — tylko własne zadania, cudze dają 404):
+osobista lista TODO konta (`Tasks\AccountTasks`, tabela `account_tasks`, docs/baza-danych.md §24). Zadanie dostaje
+kolejny numer w koncie (`#12`), ma stan (`Enums\TaskStatus`), opcjonalny tytuł, opis i termin (po terminie plakietka
+błędu) oraz linki do commitów. Na karcie: okrągły przełącznik „wykonane” (`aria-pressed`), „Rozpocznij” (otwarte → w
+toku), „Do sprawdzenia” z linkami do commitów (jeden adres https w wierszu, najwyżej 10) i „Zmień” z formularzem treści
+i usunięciem; formularze są w `<details>`, więc działają bez JS. Lista pokazuje niewykonane (do sprawdzenia na końcu)
+i 20 ostatnio wykonanych.
+
+Strefa paczki może dać swoim kontom tę samą listę we własnym ekranie: `AccountTasks` i `Queries\Tasks\AccountTaskList`
+z właścicielem `Tasks\TaskOwner::of($zone, $account)` (konto z identyfikatorem liczbowym); `AccountTasks::add()` przyjmuje
+też adres strony, z której zadanie zapisano.
 
 ## Strefy i konta
 

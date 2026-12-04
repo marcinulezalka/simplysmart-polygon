@@ -68,9 +68,7 @@ since}>, $canManage. --}}
                                 <div @class(['pg-text-field', 'pg-text-field--invalid' => $errors->has('parent')])>
                                     <select class="pg-text-field__input" id="org-parent" name="parent" @disabled($organization?->isHero())>
                                         <option value="">{{ text('polygon::panel.organizations.top_level') }}</option>
-                                        @foreach ($parents as ['organization' => $option, 'depth' => $depth])
-                                            <option value="{{ $option->token }}" @selected(old('parent', $parent?->token) === $option->token)>{{ str_repeat('  ', $depth) }}{{ $depth > 0 ? '└ ' : '' }}{{ $option->name }}</option>
-                                        @endforeach
+                                        @include('polygon::panel.organizations.options', ['rows' => $parents, 'selected' => old('parent', $parent?->token)])
                                     </select>
                                     <label class="pg-text-field__label" for="org-parent">{{ text('polygon::panel.organizations.fields.parent') }}</label>
                                 </div>

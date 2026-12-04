@@ -15,11 +15,8 @@ namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Carbon\CarbonImmutable;
 use Simplysmart\Polygon\Auth\AccountColumns;
-use Simplysmart\Polygon\Auth\CreateZoneAccount;
-use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\EventLog\EventLog;
 use Simplysmart\Polygon\Install\Installer;
-use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Models\ZoneAccount;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
@@ -30,7 +27,7 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
  */
 class PanelZonesTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     protected function setUp(): void
     {
@@ -94,18 +91,5 @@ class PanelZonesTest extends ZoneTestCase
     private function action(string $zone, ZoneAccount $account, string $action): string
     {
         return route('polygon.zones.accounts.action', ['managedZone' => $zone, 'account' => $account->token, 'action' => $action]);
-    }
-
-    /**
-     * @param list<string> $roles
-     */
-    private function polygonAccount(string $name, string $email, array $roles): ZoneAccount
-    {
-        return $this->app->make(CreateZoneAccount::class)->handle($this->app->make(ZoneRegistry::class)->get('polygon'), $name, $email, $roles);
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }

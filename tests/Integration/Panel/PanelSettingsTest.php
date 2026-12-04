@@ -36,7 +36,7 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
  */
 class PanelSettingsTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     protected function setUp(): void
     {
@@ -90,11 +90,6 @@ class PanelSettingsTest extends ZoneTestCase
         $this->get(route('polygon.legal-documents.index'))->assertForbidden();
         $this->get(route('polygon.dictionary-updates.index'))->assertForbidden();
         $this->post(route('polygon.legal-documents.publish', ['document' => 'gdpr']))->assertForbidden();
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }
 

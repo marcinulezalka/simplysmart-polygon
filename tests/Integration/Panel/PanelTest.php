@@ -28,7 +28,7 @@ use Simplysmart\Polygon\Zones\ZoneRedirects;
  */
 class PanelTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     protected function setUp(): void
     {
@@ -78,10 +78,5 @@ class PanelTest extends ZoneTestCase
         $zone = $this->app->make(ZoneRegistry::class)->get('polygon');
 
         $this->assertSame(route('polygon.dashboard'), $this->app->make(ZoneRedirects::class)->homeFor($zone, $this->support()));
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }

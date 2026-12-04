@@ -83,12 +83,7 @@ final readonly class OwnerController
             'organization' => ['nullable', 'string', 'max:64'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
-        ], [], [
-            'zone' => PackageText::get('panel.owners.zone'),
-            'organization' => PackageText::get('panel.owners.organization'),
-            'name' => PackageText::get('panel.owners.name'),
-            'email' => PackageText::get('panel.owners.email'),
-        ]);
+        ], [], PackageText::attributes('panel.owners', ['zone', 'organization', 'name', 'email']));
         $zone = $request->string('zone')->toString();
         $token = $request->string('organization')->toString();
         $organization = $token === '' ? null : ($this->organizations->find($token) ?? throw new NotFoundHttpException());

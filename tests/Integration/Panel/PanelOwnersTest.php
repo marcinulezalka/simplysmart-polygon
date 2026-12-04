@@ -13,12 +13,9 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
-use Simplysmart\Polygon\Auth\CreateZoneAccount;
-use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\Organization;
-use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Organizations\OrganizationData;
 use Simplysmart\Polygon\Organizations\OrganizationManagement;
 use Simplysmart\Polygon\Permissions\OrganizationRoles;
@@ -34,7 +31,7 @@ use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
  */
 class PanelOwnersTest extends ZoneTestCase
 {
-    private const string SUPPORT = 'support@simplysmart.pl';
+    use PanelAccounts;
 
     protected function setUp(): void
     {
@@ -82,16 +79,11 @@ class PanelOwnersTest extends ZoneTestCase
     public function test_view_only_accounts_cannot_provision(): void
     {
         $this->app->make(ZoneOwnerProvisioners::class)->addDefault('alpha');
-        $viewer = $this->app->make(CreateZoneAccount::class)->handle($this->app->make(ZoneRegistry::class)->get('polygon'), 'Marek', 'member@example.com', ['support']);
+        $viewer = $this->polygonAccount('Marek', 'member@example.com', ['support']);
         $this->signedIn($viewer, 'polygon');
 
         $this->get(route('polygon.owners.index'))->assertOk()->assertDontSee('Nowy właściciel');
         $this->post(route('polygon.owners.store'), ['zone' => 'alpha', 'name' => 'Ewa', 'email' => 'ewa@example.com'])->assertForbidden();
         $this->assertSame(0, Organization::query()->whereKeyNot(Organization::HERO_ID)->count());
-    }
-
-    private function support(): PolygonAccount
-    {
-        return PolygonAccount::query()->get()->sole(static fn(PolygonAccount $account): bool => $account->emailAddress() === self::SUPPORT);
     }
 }

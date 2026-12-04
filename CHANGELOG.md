@@ -46,6 +46,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   i wyszukiwaniem oraz codzienne czyszczenie `polygon:consent:prune` (`polygon.consent.retention_days`).
 - Publiczne strony dokumentów prawnych w M3 (`polygon.legal.show`: bieżąca i wcześniejsze wersje, spis treści,
   lista wersji, „Zobacz także”; `Legal\LegalDocumentHtml`, `ThemeAssets::DOCUMENT`).
+- Wyszukiwarka panelu (pole w górnym pasku, `polygon.search`): sekcje panelu, organizacje, administratorzy, kraje,
+  języki i waluty w zakresach według uprawnień konta (`Panel\Search\PanelSearch`, `SearchScope`, `SearchSource`;
+  `OrganizationList::search()`).
+- Zadania konta: osobista lista TODO z kolejnymi numerami, stanami (`Enums\TaskStatus`), terminem i linkami do
+  commitów (tabela `account_tasks`, `Tasks\AccountTasks`, `Queries\Tasks\AccountTaskList`, `Tasks\TaskOwner`) i sekcja
+  panelu „Zadania”. Wymaga migracji.
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`
@@ -85,6 +91,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- `PackageText::attributes()` — nazwy pól walidacji z tłumaczeń bez powtarzania mapy w kontrolerach; wspólne opcje
+  drzewa organizacji w listach wyboru (`panel/organizations/options`, wcięcie spacjami niełamiącymi) i organizacja
+  nadrzędna z relacji `parent` zamiast osobnych zapytań; testy panelu z kontami z cechy `PanelAccounts`.
 - Seeder stawek VAT zakłada stawki wszystkich państw UE (wcześniej tylko kraju aplikacji); kraje, które mają już
   stawki, zostają bez zmian.
 - Logowanie, konto, dokumentacja (Wiki, Docs, Preview) i strona przed premierą w Material Design 3: pola logowania
