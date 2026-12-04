@@ -141,3 +141,11 @@ prośbę. Decyzję podejmuje się raz.
 w każdym języku aplikacji (treść w edytorze WYSIWYG `<x-polygon::rich-text>`, zapis w Markdown — docs/assety.md →
 „Edytor treści”); „Opublikuj” zamienia szkic w kolejną wersję, gdy ma tytuł i treść w języku
 domyślnym. Pod formularzem lista opublikowanych wersji z oznaczeniem bieżącej (docs/baza-danych.md §23).
+
+Opublikowane wersje mają publiczną stronę w M3 bez logowania: `/polygon/dokumenty/{privacy|cookies|gdpr}` (bieżąca)
+i `/polygon/dokumenty/{dokument}/{wersja}` (wcześniejsza, z ostrzeżeniem i odnośnikiem do bieżącej) — trasa
+`polygon.legal.show`, `Http\Controllers\Legal\ShowLegalDocumentController`. Strona ma spis treści z nagłówków `##`
+(`Legal\LegalDocumentHtml`, Markdown jak w edytorze, bez surowego HTML-a), listę wersji i odnośniki do pozostałych
+opublikowanych dokumentów; treść w języku żądania, a bez niej w języku domyślnym. Szkic i dokument bez opublikowanej
+wersji dają 404. Strefy linkują tę trasę z kart logowania i stopek. Tytuł wersji na liście w panelu prowadzi do jej
+strony.

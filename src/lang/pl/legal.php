@@ -30,6 +30,15 @@ return [
             'lead' => 'Informacje o przetwarzaniu danych osobowych zgodnie z art. 13 i 14 RODO.',
         ],
     ],
+    'page' => [
+        'skip' => 'Przejdź do treści',
+        'version' => 'Wersja :version z dnia :date',
+        'archived' => 'To wcześniejsza wersja dokumentu.',
+        'current_link' => 'Zobacz bieżącą wersję.',
+        'toc' => 'Spis treści',
+        'versions' => 'Wersje dokumentu',
+        'related' => 'Zobacz także',
+    ],
     'draft_name' => ':document — szkic',
     'version_name' => ':document, wersja :version',
 

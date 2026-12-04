@@ -117,6 +117,15 @@
     "src": "resources/scss/polygon/components.scss",
     "isEntry": true
   },
+  "resources/scss/polygon/document.scss": {
+    "file": "assets/document-A9j-h9Nb.css",
+    "name": "document",
+    "names": [
+      "document.css"
+    ],
+    "src": "resources/scss/polygon/document.scss",
+    "isEntry": true
+  },
   "resources/scss/polygon/panel.scss": {
     "file": "assets/panel-Bp9lkHGK.css",
     "name": "panel",

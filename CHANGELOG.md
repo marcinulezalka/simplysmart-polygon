@@ -44,6 +44,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Rejestr zgód na cookies: tabela `cookie_consents`, `Consent\ConsentRegistry` (bez IP, losowy identyfikator zgody
   z ciasteczka), zapis decyzji z paska zgody (`polygon.consent.record`), sekcja panelu „Zgody cookies” z podsumowaniem
   i wyszukiwaniem oraz codzienne czyszczenie `polygon:consent:prune` (`polygon.consent.retention_days`).
+- Publiczne strony dokumentów prawnych w M3 (`polygon.legal.show`: bieżąca i wcześniejsze wersje, spis treści,
+  lista wersji, „Zobacz także”; `Legal\LegalDocumentHtml`, `ThemeAssets::DOCUMENT`).
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`

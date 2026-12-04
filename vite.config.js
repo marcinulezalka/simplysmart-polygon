@@ -29,6 +29,7 @@ export default {
                 'resources/scss/documentation/example.scss',
                 'resources/scss/polygon/components.scss',
                 'resources/scss/polygon/sign-in.scss',
+                'resources/scss/polygon/document.scss',
                 'resources/scss/polygon/prelaunch.scss',
                 'resources/scss/polygon/theme.scss',
                 'resources/scss/polygon/wcag/theme.scss',

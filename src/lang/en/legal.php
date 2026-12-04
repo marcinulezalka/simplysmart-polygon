@@ -30,6 +30,15 @@ return [
             'lead' => 'Information on the processing of personal data under Articles 13 and 14 GDPR.',
         ],
     ],
+    'page' => [
+        'skip' => 'Skip to content',
+        'version' => 'Version :version of :date',
+        'archived' => 'This is an earlier version of the document.',
+        'current_link' => 'See the current version.',
+        'toc' => 'Contents',
+        'versions' => 'Document versions',
+        'related' => 'See also',
+    ],
     'draft_name' => ':document — draft',
     'version_name' => ':document, version :version',
 

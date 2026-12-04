@@ -12,6 +12,8 @@ declare(strict_types=1);
  */
 
 use Illuminate\Support\Facades\Route;
+use Simplysmart\Polygon\Enums\LegalDocumentType;
+use Simplysmart\Polygon\Http\Controllers\Legal\ShowLegalDocumentController as ShowPublishedDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\RecordConsentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowLegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowPrelaunchController;
@@ -40,3 +42,12 @@ Route::post('zgoda-cookies', RecordConsentController::class)->middleware('thrott
  */
 Route::get('polityka-prywatnosci', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Privacy->value)->name('privacy');
 Route::get('polityka-cookies', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Cookies->value)->name('cookies');
+
+/*
+ * Opublikowane wersje dokumentów prawnych w wersjach (panel → „Dokumenty prawne”): bieżąca albo wskazana wersja,
+ * publicznie, do linkowania z kart logowania i stopek stref.
+ */
+Route::get('dokumenty/{document}/{version?}', ShowPublishedDocumentController::class)
+    ->whereIn('document', array_map(static fn(LegalDocumentType $type): string => $type->value, LegalDocumentType::cases()))
+    ->whereNumber('version')
+    ->name(ShowPublishedDocumentController::ROUTE);

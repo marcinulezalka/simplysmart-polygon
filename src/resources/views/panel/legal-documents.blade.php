@@ -63,7 +63,7 @@ $defaultLocale, $canManage. --}}
                     @forelse ($versions as $version)
                         <tr>
                             <th scope="row">{{ $version->version }}@if ($loop->first) <span class="pg-badge pg-badge--success">{{ text('polygon::panel.legal.current') }}</span>@endif</th>
-                            <td>{{ $version->content($defaultLocale)['title'] }}</td>
+                            <td><a href="{{ route('polygon.legal.show', ['document' => $document->value, 'version' => $version->version]) }}">{{ $version->content($defaultLocale)['title'] ?: $document->label() }}</a></td>
                             <td class="pg-table__number">{{ $version->published_at === null ? '—' : local_date($version->published_at) }}</td>
                         </tr>
                     @empty
