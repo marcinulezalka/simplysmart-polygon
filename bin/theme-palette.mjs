@@ -16,7 +16,8 @@
  * i informacji to kolory własne M3 zharmonizowane z kolorem źródłowym. Wartości w arkuszach są stałe (czyta je
  * Theme\ThemeTokens), więc skrypt uruchamia się tylko przy zmianie koloru marki, a kontrast sprawdza tests/Theme.
  *
- * Użycie (z katalogu, w którym `npm install @material/material-color-utilities`):
+ * Użycie (z katalogu, w którym `npm install @material/material-color-utilities@0.3.0` — 0.4.0 ma importy bez rozszerzeń,
+ * których Node nie wczyta):
  *   node <polygon>/bin/theme-palette.mjs [#0f766e]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
