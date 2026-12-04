@@ -20,6 +20,7 @@
     - [Pasek nawigacji](sidebar-nav-icon.md)
     - [Użytkownik w nawigacji](sidebar-nav-user.md)
     - [Avatar](avatar.md)
+    - [Flagi](flags.md)
     - [Tabele](tables.md)
     - [Odznaki i chipy](badges.md)
     - [Alerty](alerts.md)

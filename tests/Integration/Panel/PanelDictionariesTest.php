@@ -45,7 +45,7 @@ class PanelDictionariesTest extends ZoneTestCase
         Http::preventStrayRequests();
         config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl']]);
         $this->app->make(Installer::class)->install();
-        $this->poland = (new Country())->forceFill(['name' => 'Polska', 'alpha_code_2' => 'PL', 'is_active' => true, 'is_default' => true]);
+        $this->poland = (new Country())->forceFill(['name' => 'Polska', 'alpha_code_2' => 'PL', 'flag_icon' => 'pl', 'is_active' => true, 'is_default' => true]);
         $this->poland->save();
         $this->euro = (new Currency())->forceFill(['name' => 'euro', 'alpha_code_3' => 'EUR', 'is_active' => true]);
         $this->euro->save();
@@ -59,7 +59,7 @@ class PanelDictionariesTest extends ZoneTestCase
             $this->get(route('polygon.dictionaries.index', ['tab' => $tab->value]))->assertOk()->assertSee($tab->label());
         }
 
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'countries', 'q' => 'pol']))->assertOk()->assertSee('Polska')->assertSee('Wpisów: 1');
+        $this->get(route('polygon.dictionaries.index', ['tab' => 'countries', 'q' => 'pol']))->assertOk()->assertSee('Polska')->assertSee('Wpisów: 1')->assertSee('/polygon/flagi/pl.svg', false);
         $this->get('/polygon/settings/dictionaries/unknown')->assertNotFound();
     }
 

@@ -81,6 +81,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   (`POLYGON_EVENT_LOG_RETENTION_DAYS`, domyślnie 365 dni).
 - `polygon:permissions:sync [--zone=] [--prune] [--force]`: uprawnienia i role stref według plików instalacji
   z przywracaniem usuniętych i raportem (albo miękkim usunięciem) wpisów spoza plików.
+- Flagi krajów i języków: SVG flag-icons (MIT) w paczce, publiczna trasa `polygon.flags.show`
+  (`/polygon/flagi/{kod}.svg`, długi cache) i komponent `<x-polygon::flag>` (Preview → Flagi); flagi w tabelach krajów
+  i języków słowników panelu.
 - Pułapki na boty (`polygon.honeypot`, domyślnie wyłączone, `Security\Honeypot`): fałszywe logowanie M3 pod adresami
   sprawdzanymi przez boty (bez sesji, prawdziwe trasy wygrywają), ukryte pole i zaszyfrowany czas wyświetlenia
   w formularzu logowania (`<x-polygon::honeypot />`), ban IP w cache (tylko hash adresu, biała lista CIDR, globalny

@@ -122,6 +122,14 @@ z `Contracts\HasJsonAttributes` (sekcja domyślna `default`, nazwy `[a-z0-9_]`).
   i identyfikatorów jest przeliczana. Bez JS zostaje jeden pusty wiersz na zapis.
 - **Tylko odczyt** (`readonly`): lista `<dl>` pól po grupach albo komunikat o braku pól.
 
+## Flagi
+
+`<x-polygon::flag code label size>` (`resources/views/components/flag.blade.php`, Preview → Flagi) rysuje flagę kraju
+albo języka z kodu `flag_icon` słowników. Pliki SVG flag-icons 4:3 (MIT, `resources/flags/LICENSE.txt`) leżą w paczce,
+a serwuje je publiczna trasa `polygon.flags.show` (`/polygon/flagi/{kod}.svg`, `Http\FlagController`, `View\FlagIcons`)
+z rocznym cache, `nosniff` i CSP bez skryptów. Kod spoza zestawu dostaje neutralną flagę `xx`, kod spoza wzoru — 404.
+Strefa może podać adres flagi w szablonie (np. obrazek po wyborze kraju w JS) przez `route('polygon.flags.show', …)`.
+
 ## Rozmiar czcionki
 
 `Enums\FontSize`: `a` (standardowy), `aa` (powiększony) i `aaa` (znacznie powiększony) — ten sam mechanizm co tryb

@@ -1,4 +1,4 @@
-{{-- Wpisy słownika krajów, języków albo walut: wyszukiwarka (`q`) i tabela z kodem, stanem i przełącznikiem włączenia.
+{{-- Wpisy słownika krajów, języków albo walut: wyszukiwarka (`q`) i tabela z flagą (kraje i języki), kodem, stanem i przełącznikiem włączenia.
 $dictionary: Localization\Dictionary, $entries, $codeColumn, $search, $canManage. --}}
 <form class="pg-panel__filters" method="GET" role="search">
     <div class="pg-text-field">
@@ -21,7 +21,7 @@ $dictionary: Localization\Dictionary, $entries, $codeColumn, $search, $canManage
         <tbody>
             @foreach ($entries as $entry)
                 <tr>
-                    <th scope="row">{{ $entry->name }}@if ($entry->is_default) <span class="pg-badge pg-badge--info">{{ text('polygon::panel.dictionaries.default') }}</span>@endif</th>
+                    <th scope="row">@if (! $entry instanceof \Simplysmart\Polygon\Models\Dictionaries\Currency)<x-polygon::flag :code="$entry->flag_icon" />@endif{{ $entry->name }}@if ($entry->is_default) <span class="pg-badge pg-badge--info">{{ text('polygon::panel.dictionaries.default') }}</span>@endif</th>
                     <td><code>{{ $entry->getAttribute($codeColumn) }}</code></td>
                     <td><span @class(['pg-badge', 'pg-badge--success' => $entry->is_active])>{{ $entry->is_active ? text('polygon::panel.dictionaries.active') : text('polygon::panel.dictionaries.inactive') }}</span></td>
                     @if ($canManage)

@@ -13,12 +13,14 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Simplysmart\Polygon\Enums\LegalDocumentType;
+use Simplysmart\Polygon\Http\Controllers\FlagController;
 use Simplysmart\Polygon\Http\Controllers\Legal\ShowLegalDocumentController as ShowPublishedDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\RecordConsentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowLegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowPrelaunchController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController;
 use Simplysmart\Polygon\Prelaunch\LegalDocument;
+use Simplysmart\Polygon\View\FlagIcons;
 
 /*
  * Wejście do strefy (`/polygon`): publiczna strona startowa Polygon przed premierą, nie logowanie — każdy
@@ -51,3 +53,8 @@ Route::get('dokumenty/{document}/{version?}', ShowPublishedDocumentController::c
     ->whereIn('document', array_map(static fn(LegalDocumentType $type): string => $type->value, LegalDocumentType::cases()))
     ->whereNumber('version')
     ->name(ShowPublishedDocumentController::ROUTE);
+
+/*
+ * Flagi krajów i języków (SVG z paczki, View\FlagIcons) dla `<x-polygon::flag>`; publicznie, z długim cache.
+ */
+Route::get('flagi/{flag}.svg', FlagController::class)->where('flag', FlagIcons::PATTERN)->name(FlagController::ROUTE);

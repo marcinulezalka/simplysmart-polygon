@@ -180,6 +180,7 @@ select.pg-text-field__input { padding-right: 3rem; cursor: pointer; }
 .pg-chip[aria-pressed='true'] { border-color: transparent; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 
 .pg-badge { display: inline-flex; gap: 0.25rem; align-items: center; padding: 0.125rem 0.625rem; border: 1px solid var(--md-sys-elevation-edge); border-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-label-medium); letter-spacing: var(--md-sys-typescale-label-tracking); white-space: nowrap; }
+.pg-flag { display: inline-block; flex: none; margin-inline-end: 0.5rem; border-radius: 2px; box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant); vertical-align: -0.125em; object-fit: cover; }
 .pg-badge > .pg-icon, .pg-badge > svg { width: 0.875rem; height: 0.875rem; }
 .pg-badge--info { background: var(--md-sys-color-info-container); color: var(--md-sys-color-on-info-container); }
 .pg-badge--success { background: var(--md-sys-color-success-container); color: var(--md-sys-color-on-success-container); }
