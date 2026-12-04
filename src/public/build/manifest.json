@@ -46,7 +46,7 @@
     ]
   },
   "resources/js/prelaunch.js": {
-    "file": "assets/prelaunch-cVc9LEeD.js",
+    "file": "assets/prelaunch-aNy1QyhF.js",
     "name": "prelaunch",
     "src": "resources/js/prelaunch.js",
     "isEntry": true,
@@ -118,7 +118,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/panel.scss": {
-    "file": "assets/panel-CIbp4vNG.css",
+    "file": "assets/panel-Bp9lkHGK.css",
     "name": "panel",
     "names": [
       "panel.css"

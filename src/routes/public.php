@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use Illuminate\Support\Facades\Route;
+use Simplysmart\Polygon\Http\Controllers\Prelaunch\RecordConsentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowLegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowPrelaunchController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController;
@@ -27,6 +28,11 @@ Route::get('/', ShowPrelaunchController::class)->name('home');
  * Zapis z formularza strony startowej (fetch JS, odpowiedź JSON); limit na spam z jednego adresu IP.
  */
 Route::post('zapisz-sie', SignUpForPrelaunchController::class)->middleware('throttle:5,1')->name('prelaunch.sign-up');
+
+/*
+ * Zapis decyzji z paska zgody na cookies w rejestrze (Consent\ConsentRegistry; fetch JS, odpowiedź JSON, bez IP).
+ */
+Route::post('zgoda-cookies', RecordConsentController::class)->middleware('throttle:20,1')->name('consent.record');
 
 /*
  * Polityka prywatności i polityka cookies strony startowej (Prelaunch\LegalDocument), linkowane ze stopki, paska zgody

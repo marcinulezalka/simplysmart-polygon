@@ -88,7 +88,7 @@ zostaje także po zmianach z konsoli SQL.
 - Historię ma **każda** tabela danych (także `users`, uprawnienia, tabele łączące i konta strefy); bez historii są tylko
   tabele techniczne: `migrations`, `cache*`, `jobs`, `job_batches`, `failed_jobs`, `sessions`, `password_reset_tokens`
   jednorazowe tabele logowania strefy (`<strefa>_login_challenges`, `<strefa>_sessions`, `<strefa>_trusted_devices`)
-  i dziennik zdarzeń konta (`account_events`, tylko dopisywany).
+  dziennik zdarzeń konta (`account_events`) i rejestr zgód na cookies (`cookie_consents`), oba tylko dopisywane.
   Test projektu porównuje to z bazą po migracjach.
 - Dialekty (`Contracts\HistoryTriggers`): `MysqlHistoryTriggers` (aktor ze zmiennych sesji MySQL `@actor_zone`,
   `@actor_id`, `@request_id`) i `SqliteHistoryTriggers` (aktor `NULL`).

@@ -41,6 +41,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Sekcja panelu „Właściciele stref”: rejestr `Permissions\ZoneOwnerProvisioners`, kontrakt
   `Contracts\ZoneOwnerProvisioner` i `Permissions\DefaultOwnerProvisioner` (istniejące albo nowe konto, rola `owner`
   w organizacji albo w całej strefie, wpis `role_assigned` z aktorem); dziennik pokazuje etykietę roli zamiast klucza.
+- Rejestr zgód na cookies: tabela `cookie_consents`, `Consent\ConsentRegistry` (bez IP, losowy identyfikator zgody
+  z ciasteczka), zapis decyzji z paska zgody (`polygon.consent.record`), sekcja panelu „Zgody cookies” z podsumowaniem
+  i wyszukiwaniem oraz codzienne czyszczenie `polygon:consent:prune` (`polygon.consent.retention_days`).
 
 - Synchronizacja słowników z kursami tabeli A NBP i świętami Nager.Date (komendy
   `polygon:exchange-rates:sync` i `polygon:holidays:sync` w harmonogramie, kontrakty `ExchangeRateProvider`

@@ -106,3 +106,9 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 1rem 0 2rem; }
 .pg-panel__tree a { color: var(--md-sys-color-primary); font-weight: 500; text-decoration: none; }
 .pg-panel__tree a:hover { text-decoration: underline; }
+
+// Zgody cookies: karty statystyk z liczbą i paskiem postępu, identyfikator zgody czcionką o stałej szerokości.
+.pg-panel__stats { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); margin: 0 0 1.5rem; }
+.pg-panel__stat { display: flex; flex-direction: column; gap: 0.5rem; }
+.pg-panel__subtitle { margin: 0 0 1rem; }
+.pg-panel__code { font: var(--md-sys-typescale-body-small); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }

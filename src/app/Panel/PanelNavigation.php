@@ -42,6 +42,7 @@ final class PanelNavigation
         'dictionaries' => ['dictionaries.index', 'globe', PanelGroup::Settings],
         'dictionary_updates' => ['dictionary-updates.index', 'inbox', PanelGroup::Settings],
         'legal_documents' => ['legal-documents.index', 'document', PanelGroup::Settings],
+        'consents' => ['consents.index', 'cookie', PanelGroup::Settings],
         'docs' => ['', 'book', PanelGroup::Help],
     ];
 

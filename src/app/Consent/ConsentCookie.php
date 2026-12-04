@@ -15,8 +15,9 @@ namespace Simplysmart\Polygon\Consent;
 
 /**
  * Ciasteczko z wyborem zgód (zapisywane przez resources/js/cookie-consent.js, bez szyfrowania — czyta je tylko skrypt):
- * JSON `{"v": WERSJA, "at": data ISO, "necessary": true, "analytics": bool, "marketing": bool}`. Zmiana `VERSION`
- * (np. po dodaniu kategorii albo narzędzia) unieważnia dotychczasowe wybory i ponownie pokazuje pasek zgody.
+ * JSON `{"v": WERSJA, "id": UUID, "at": data ISO, "necessary": true, "analytics": bool, "marketing": bool}`; `id` to
+ * losowy identyfikator zgody w rejestrze (ConsentRegistry). Zmiana `VERSION` (np. po dodaniu kategorii albo narzędzia)
+ * unieważnia dotychczasowe wybory i ponownie pokazuje pasek zgody.
  */
 final class ConsentCookie
 {

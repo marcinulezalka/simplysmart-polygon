@@ -96,6 +96,11 @@ return [
         'oceania' => 'Oceania',
         'antarctica' => 'Antarktyda',
     ],
+    'consent_decision' => [
+        'accepted' => 'Akceptacja wszystkich',
+        'rejected' => 'Tylko niezbędne',
+        'customized' => 'Własny wybór',
+    ],
     'exchange_rate_source' => [
         'nbp' => 'NBP (tabela A)',
         'manual' => 'ręczny',

@@ -116,6 +116,18 @@ usunięte; nieznane jako `#id`), opis zdarzenia (`StoredEvents::label()`), kana�
 Widoki zakładek: `polygon::panel.dictionaries.<zakładka>`; kontrolery `Panel\DictionaryController` (odczyt)
 i `Panel\DictionaryActionController` (zmiany).
 
+## Zgody cookies
+
+`/polygon/settings/consents` (`settings.view`): rejestr zgód na cookies ze strony startowej (tabela `cookie_consents`,
+`Models\CookieConsent`) — dowód zgody (RODO art. 7 ust. 1) bez adresów IP i danych osobowych. Pasek zgody
+(`resources/js/cookie-consent.js`) zapisuje w ciasteczku `Consent\ConsentCookie` losowy identyfikator zgody (UUID, pole
+`id`) i każdą decyzję (akceptacja wszystkich, tylko niezbędne, własny wybór — `Enums\ConsentDecision`) wysyła do
+`polygon.consent.record` (limit 20 na minutę). `Consent\ConsentRegistry` przyjmuje tylko UUID i bieżącą wersję zgody
+(`ConsentCookie::VERSION`), a kategoria niezbędna jest zawsze w zgodzie. Ekran pokazuje decyzje i kategorie z ostatnich
+30 dni (`Queries\Consent\ConsentStatistics`) i wpisy od najnowszych z wyszukiwaniem po identyfikatorze, który osoba
+znajdzie w swoim ciasteczku. Wpisy starsze niż `polygon.consent.retention_days` (domyślnie 365,
+`POLYGON_CONSENT_RETENTION_DAYS`) usuwa codziennie `polygon:consent:prune`.
+
 ## Prośby o aktualizację słowników
 
 `/polygon/settings/dictionary-updates` (`dictionaries.view`, decyzje `dictionaries.manage`): lista próśb stref

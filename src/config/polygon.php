@@ -138,6 +138,17 @@ return [
 
     ],
 
+    'consent' => [
+
+        /*
+         * Jak długo rejestr zgód na cookies (`cookie_consents`, Consent\ConsentRegistry) trzyma wpis — dłużej niż
+         * ciasteczko zgody (Consent\ConsentCookie::LIFETIME_DAYS), żeby wykazać zgodę przez cały czas jej ważności.
+         * Starsze usuwa codziennie `polygon:consent:prune`.
+         */
+        'retention_days' => $envInt('POLYGON_CONSENT_RETENTION_DAYS', 365),
+
+    ],
+
     /*
      * Strefa `polygon` (konta w `polygon_accounts`, Providers\PolygonZoneServiceProvider): guard, provider kont i
      * ekrany logowania i konta, które polygon dostarcza sam sobie (`views`, layout `polygon::layouts.sign-in`) — strona

@@ -16,6 +16,7 @@ use Simplysmart\Polygon\Enums\LegalDocumentType;
 use Simplysmart\Polygon\Http\Controllers\Panel\AccountActionController;
 use Simplysmart\Polygon\Http\Controllers\Panel\AdministratorController;
 use Simplysmart\Polygon\Http\Controllers\Panel\AuditController;
+use Simplysmart\Polygon\Http\Controllers\Panel\ConsentController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DashboardController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryActionController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryController;
@@ -63,6 +64,7 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::RolesManage), '
     Route::delete('administrators/{account}/roles/{role}', [AdministratorController::class, 'revoke'])->name('administrators.roles.revoke');
 });
 
+Route::get('settings/consents', ConsentController::class)->middleware(ZonePermission::middleware(PolygonPermission::SettingsView))->name(ConsentController::INDEX);
 Route::get('audit', AuditController::class)->middleware(ZonePermission::middleware(PolygonPermission::AuditView))->name(AuditController::INDEX);
 
 $documents = array_column(LegalDocumentType::cases(), 'value');

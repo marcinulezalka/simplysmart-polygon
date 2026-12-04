@@ -10,6 +10,8 @@ Bez JS pasek i okno zostają ukryte: bez skryptu żadne cookies poza niezbędnym
      data-pg-consent-version="{{ \Simplysmart\Polygon\Consent\ConsentCookie::VERSION }}"
      data-pg-consent-days="{{ \Simplysmart\Polygon\Consent\ConsentCookie::LIFETIME_DAYS }}"
      data-pg-consent-categories="{{ json_encode(\Simplysmart\Polygon\Consent\ConsentCategory::scriptConfig()) }}"
+     data-pg-consent-record="{{ route('polygon.consent.record') }}"
+     data-pg-consent-token="{{ csrf_token() }}"
      data-pg-consent-saved="{{ text('prelaunch.consent.saved') }}">
     <div class="pg-prelaunch__consent" data-pg-consent-bar hidden role="region" aria-label="{{ text('prelaunch.consent.aria') }}">
         <span class="pg-prelaunch__consent-icon">{!! $icon('cookie', 'pg-icon') !!}</span>
