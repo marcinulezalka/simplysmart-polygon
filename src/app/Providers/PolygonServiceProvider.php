@@ -23,6 +23,7 @@ use Simplysmart\Polygon\Console\Commands\ImportTranslationsCommand;
 use Simplysmart\Polygon\Console\Commands\InstallCommand;
 use Simplysmart\Polygon\Console\Commands\RepairOverflowQueue;
 use Simplysmart\Polygon\Console\Commands\SubsetIconsCommand;
+use Simplysmart\Polygon\Console\Commands\SyncPermissionsCommand;
 use Simplysmart\Polygon\Console\Commands\SeedLocalization;
 use Simplysmart\Polygon\Console\Commands\SeedLegalDocuments;
 use Simplysmart\Polygon\Console\Commands\SeedOrganizations;
@@ -75,6 +76,7 @@ final class PolygonServiceProvider extends ServiceProvider
         SeedLegalDocuments::class,
         CreateAccountCommand::class,
         InstallCommand::class,
+        SyncPermissionsCommand::class,
         ExportTranslationsCommand::class,
         ImportTranslationsCommand::class,
         RepairOverflowQueue::class,

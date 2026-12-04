@@ -6,6 +6,7 @@ Domyślną konfigurację systemu — strefy, uprawnienia, role i konta startowe 
 
 ```bash
 php artisan polygon:install     # same pliki instalacji
+php artisan polygon:permissions:sync [--zone=] [--prune] [--force]   # tylko uprawnienia i role, z raportem wpisów spoza plików
 php artisan db:seed             # słowniki, organizacje (hero), pliki instalacji, potem seedery paczek (DatabaseSeeder)
 ```
 
@@ -142,6 +143,10 @@ Etykiety uprawnień i ról nie należą do pliku (dodaje je warstwa interfejsu z
   nie trafiają do bazy. Członkostwa z pliku są dopisywane kontom nowym i istniejącym, nigdy odbierane. Organizacje
   wymagają typów jednostek z `OrganizationUnitTypeSeeder` (`db:seed`), jeśli plik podaje `unit_type`. Konto powstaje tylko, gdy adresu nie ma w strefie (także wśród usuniętych); istniejącemu
   kontu instalacja dopisuje brakujące role, niczego nie odbiera. Uprawnień, ról i kont spoza plików nie usuwa.
+- **Synchronizacja uprawnień** (`polygon:permissions:sync`, `Permissions\ZonePermissionSync`): tylko uprawnienia i role
+  stref (bez kont, organizacji i grafików) — brakujące zakłada, usunięte miękko przywraca, rolom ustawia uprawnienia
+  z plików i wymienia wpisy guarda strefy, których w plikach nie ma. `--prune` usuwa je miękko (po potwierdzeniu; na
+  produkcji zamiast pytania `--force`), bez ról wymaganych (`RequiredRole`); `--zone` zawęża do jednej strefy.
 - **Konta bez hasła:** konto strefy zakłada `Auth\CreateZoneAccount` modelem strefy (aktywne, bez PIN-u — właściciel ustawia go przy
   pierwszym logowaniu), jak `<strefa>:account:create`.
 - **Produkcja:** instalację wolno uruchomić ponownie i na produkcji (seeder referencyjny). Plików z prawdziwymi

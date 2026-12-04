@@ -120,6 +120,9 @@ rekordu. Wpisy łączą źródła `Contracts\EventLogSource` z tagu `AccountEven
   własne źródło: klasa `EventLogSource` + `$this->app->tag([Źródło::class], AccountEventLog::SOURCES_TAG)`.
 - **Zapis własnych zdarzeń:** `EventLog\EventLog::record()` (tabela `account_events`: `zone`, `account_id`,
   `channel`, `type`, `message` — gotowa treść albo null, `json_context` — wartości opisu, `ip`, `created_at`).
+- **Przechowywanie:** wpisy `account_events` starsze niż `polygon.event_log.retention_days`
+  (`POLYGON_EVENT_LOG_RETENTION_DAYS`, domyślnie 365; 0 — bez usuwania) usuwa codziennie `polygon:audit:prune`. Tabele
+  historii zostają.
 - **Teksty** (teksty strefy, potem polygon): `event_log.types.<typ>` (zdarzenia bez treści, z wartościami
   z `json_context`), `event_log.history.<insert|update|delete>` z `:subject` = `event_log.tables.<tabela>` (konto strefy
   — `event_log.tables.zone_accounts`; bez tekstu nazwa tabeli), kanały `enums.event_channel.<kanał>`. Paczka podaje

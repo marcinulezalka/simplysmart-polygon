@@ -77,6 +77,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   w jednym pliku, pusty szablon nowego języka i przesłanie plików JSON (`Panel\TranslationController`).
   `polygon:translations:import` przyjmuje też plik wielu języków (`Translation\TranslationDocuments`) i odrzuca kody
   języków spoza wzoru.
+- `polygon:audit:prune` (codziennie): usuwa wpisy dziennika zdarzeń kont starsze niż `polygon.event_log.retention_days`
+  (`POLYGON_EVENT_LOG_RETENTION_DAYS`, domyślnie 365 dni).
+- `polygon:permissions:sync [--zone=] [--prune] [--force]`: uprawnienia i role stref według plików instalacji
+  z przywracaniem usuniętych i raportem (albo miękkim usunięciem) wpisów spoza plików.
 - Pułapki na boty (`polygon.honeypot`, domyślnie wyłączone, `Security\Honeypot`): fałszywe logowanie M3 pod adresami
   sprawdzanymi przez boty (bez sesji, prawdziwe trasy wygrywają), ukryte pole i zaszyfrowany czas wyświetlenia
   w formularzu logowania (`<x-polygon::honeypot />`), ban IP w cache (tylko hash adresu, biała lista CIDR, globalny

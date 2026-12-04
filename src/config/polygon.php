@@ -165,6 +165,16 @@ return [
 
     ],
 
+    'event_log' => [
+
+        /*
+         * Jak długo dziennik zdarzeń kont (`account_events`, EventLog\EventLog) trzyma wpis. Starsze usuwa codziennie
+         * `polygon:audit:prune`; 0 — bez usuwania. Historia zmian danych (tabele `*_history`) zostaje bez zmian.
+         */
+        'retention_days' => $envInt('POLYGON_EVENT_LOG_RETENTION_DAYS', 365),
+
+    ],
+
     /*
      * Strefa `polygon` (konta w `polygon_accounts`, Providers\PolygonZoneServiceProvider): guard, provider kont i
      * ekrany logowania i konta, które polygon dostarcza sam sobie (`views`, layout `polygon::layouts.sign-in`) — strona
