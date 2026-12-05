@@ -14,28 +14,27 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Http\Controllers\Account;
 
 use Illuminate\Http\RedirectResponse;
-use Simplysmart\Polygon\Http\FileResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Redirector;
-use Illuminate\Validation\ValidationException;
-use InvalidArgumentException;
 use Simplysmart\Polygon\Contracts\CurrentAccount;
 use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Http\AccountRoutes;
+use Simplysmart\Polygon\Http\FileResponse;
 use Simplysmart\Polygon\Http\StatusMessage;
-use Simplysmart\Polygon\Localization\PackageText;
 use Simplysmart\Polygon\Profile\AccountAvatar;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Zdjęcie awatara zalogowanego konta (Profile\AccountAvatar): podgląd tylko dla właściciela (bez cache, `nosniff`),
- * zapis PNG, JPEG albo WebP do 2 MB i usunięcie; powrót na profil z komunikatem.
+ * Awatar zalogowanego konta w każdej strefie (Profile\AccountAvatar): update() zapisuje inicjały, kolor etykiety
+ * i zdjęcie (PNG, JPEG albo WebP do 2 MB) albo usuwa zdjęcie i wraca na profil strefy z komunikatem (teksty
+ * `account.avatar.*`, strefa może je nadpisać); show() oddaje odszyfrowane zdjęcie tylko właścicielowi (adres bez
+ * identyfikatora konta — zawsze bieżące konto), z długą prywatną pamięcią podręczną, bo adres niesie numer wersji.
  */
 final readonly class AvatarController
 {
-    public const string FILE = 'avatar';
+    private const int MAX_AGE_SECONDS = 31_536_000;
 
     public function __construct(
         private CurrentZone $zone,
@@ -46,39 +45,42 @@ final readonly class AvatarController
 
     public function show(): Response
     {
-        $file = $this->avatars->file($this->account->require()) ?? throw new NotFoundHttpException();
+        $photo = $this->avatars->photo($this->account->require()) ?? throw new NotFoundHttpException();
 
-        return FileResponse::image($file->contents, $file->mimeType, 'avatar.' . $file->extension());
+        return FileResponse::image($photo->contents, $photo->mimeType, 'avatar.' . $photo->extension(), self::MAX_AGE_SECONDS);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse
     {
-        $file = $request->validate([
-            self::FILE => ['required', 'file', 'image', 'mimes:' . implode(',', AccountAvatar::EXTENSIONS), 'max:' . AccountAvatar::MAX_KILOBYTES],
-        ], [], PackageText::attributes('account.profile.fields', [self::FILE]))[self::FILE];
+        $request->validate([
+            AccountAvatar::FIELD_INITIALS => ['required', 'string', 'regex:' . AccountAvatar::INITIALS_PATTERN],
+            AccountAvatar::FIELD_COLOR => ['required', 'string', 'regex:' . AccountAvatar::COLOR_PATTERN],
+            AccountAvatar::FIELD_PHOTO => ['nullable', 'file', 'mimes:' . implode(',', AccountAvatar::PHOTO_EXTENSIONS), 'max:' . AccountAvatar::MAX_PHOTO_KILOBYTES],
+            AccountAvatar::FIELD_REMOVE_PHOTO => ['nullable', 'boolean'],
+        ], [], [
+            AccountAvatar::FIELD_INITIALS => text('account.avatar.initials'),
+            AccountAvatar::FIELD_COLOR => text('account.avatar.color'),
+            AccountAvatar::FIELD_PHOTO => text('account.avatar.photo'),
+        ]);
 
-        try {
-            if (! $file instanceof UploadedFile) {
-                throw new InvalidArgumentException('No avatar file.');
-            }
+        $photo = $request->file(AccountAvatar::FIELD_PHOTO);
+        $saved = $this->avatars->save(
+            $this->account->require(),
+            $request->string(AccountAvatar::FIELD_INITIALS)->value(),
+            $request->string(AccountAvatar::FIELD_COLOR)->value(),
+            $photo instanceof UploadedFile ? $photo : null,
+            $request->boolean(AccountAvatar::FIELD_REMOVE_PHOTO),
+        );
 
-            $this->avatars->store($this->zone->get(), $this->account->require(), $file);
-        } catch (InvalidArgumentException) {
-            throw ValidationException::withMessages([self::FILE => PackageText::get('account.profile.photo_rejected')]);
+        if (! $saved) {
+            return $this->profile()->withErrors([AccountAvatar::FIELD_PHOTO => text('account.avatar.photo_failed')])->withInput();
         }
 
-        return $this->toProfile('account.profile.photo_saved');
+        return $this->profile()->with(StatusMessage::KEY, text('account.avatar.saved'));
     }
 
-    public function destroy(): RedirectResponse
+    private function profile(): RedirectResponse
     {
-        $this->avatars->remove($this->account->require());
-
-        return $this->toProfile('account.profile.photo_removed');
-    }
-
-    private function toProfile(string $message): RedirectResponse
-    {
-        return $this->redirect->route($this->zone->get()->routeName(AccountRoutes::PROFILE))->with(StatusMessage::KEY, PackageText::get($message));
+        return $this->redirect->route($this->zone->get()->routeName(AccountRoutes::PROFILE));
     }
 }

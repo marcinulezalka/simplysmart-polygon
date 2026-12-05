@@ -71,7 +71,7 @@ class PanelAppearanceTest extends ZoneTestCase
         $this->get(route('polygon.account.profile'))->assertSee('value="wcag" selected', false)->assertSee('form="profile-appearance-reset"', false);
 
         $this->from(route('polygon.account.profile'))->delete(route('polygon.account.appearance.reset'))->assertRedirect(route('polygon.account.profile'));
-        $this->assertNull($account->refresh()->jsonAttribute(AccountAppearance::ATTRIBUTE));
+        $this->assertNull($account->refresh()->defaultSetting(AccountAppearance::SETTING));
 
         $this->withUnencryptedCookies([ColorThemePreference::COOKIE => 'light'])->get(route('polygon.dashboard'))->assertSee('data-theme="light"', false);
     }

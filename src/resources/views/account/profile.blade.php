@@ -1,7 +1,7 @@
-{{-- Profil konta strefy `polygon` w panelu (ekran ZoneView::Profile, Http\Controllers\Account\ProfileController): zdjęcie awatara
-(wysłanie, usunięcie) i dane konta — imię i nazwisko, adres e-mail tylko do odczytu, kolor awatara (radio z podglądem inicjałów)
-i język interfejsu, gdy włączonych jest kilka. $zone, $account, $avatar: Profile\AvatarData, $hasPhoto, $color: Profile\AvatarColor,
-$colors, $locales: array<kod, nazwa>, $currentLocale, $defaultLocale (nazwa domyślnego języka), wygląd konta (tryb kolorów
+{{-- Profil konta strefy `polygon` w panelu (ekran ZoneView::Profile, Http\Controllers\Account\ProfileController): awatar
+(inicjały, kolor etykiety, zdjęcie i jego usunięcie — jeden zapis, Http\Controllers\Account\AvatarController) i dane konta —
+imię i nazwisko, adres e-mail tylko do odczytu i język interfejsu, gdy włączonych jest kilka. $zone, $account,
+$avatar: Profile\AvatarData, $hasPhoto, $locales: array<kod, nazwa>, $currentLocale, $defaultLocale (nazwa domyślnego języka), wygląd konta (tryb kolorów
 i rozmiar tekstu, Profile\AccountAppearance): $theme, $fontSize, $hasAppearance. --}}
 @extends('polygon::layouts.panel')
 
@@ -11,26 +11,33 @@ i rozmiar tekstu, Profile\AccountAppearance): $theme, $fontSize, $hasAppearance.
     <p class="pg-panel__lead pg-body-large">{{ text('account.profile.lead') }}</p>
 
     <div class="pg-profile">
-        <section class="pg-panel__section pg-card pg-card--outlined pg-profile__photo" aria-labelledby="profile-photo">
-            <h2 class="pg-card__title" id="profile-photo">{{ text('account.profile.photo') }}</h2>
+        <form class="pg-panel__section pg-card pg-card--outlined pg-profile__photo" method="POST" action="{{ route($zone->routeName('account.avatar.update')) }}" enctype="multipart/form-data" aria-labelledby="profile-photo">
+            @csrf
+            @method('PUT')
+            @php($avatarFields = \Simplysmart\Polygon\Profile\AccountAvatar::class)
+            <h2 class="pg-card__title" id="profile-photo">{{ text('account.avatar.title') }}</h2>
             <x-polygon::avatar class="size-24" :initials="$avatar->initials" :photo="$avatar->photo" :color="$avatar->color" :label="$account->displayName()" />
-            <form method="POST" action="{{ route($zone->routeName('account.avatar.store')) }}" enctype="multipart/form-data" class="pg-profile__upload">
-                @csrf
-                <label class="pg-panel__file">
-                    <span>{{ text('account.profile.photo_file') }}</span>
-                    <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required aria-describedby="profile-photo-hint" @if ($errors->has('avatar')) aria-invalid="true" @endif>
+            <div class="pg-panel__fields">
+                <div @class(['pg-text-field', 'pg-text-field--invalid' => $errors->has($avatarFields::FIELD_INITIALS)])>
+                    <input class="pg-text-field__input" id="profile-initials" name="{{ $avatarFields::FIELD_INITIALS }}" value="{{ old($avatarFields::FIELD_INITIALS, $avatar->initials) }}" required maxlength="2" autocomplete="off" placeholder=" " aria-describedby="profile-initials-hint">
+                    <label class="pg-text-field__label" for="profile-initials">{{ text('account.avatar.initials') }}</label>
+                    <p class="pg-text-field__supporting" id="profile-initials-hint">{{ text('account.avatar.initials_hint') }}</p>
+                </div>
+                <label class="pg-profile__color-field">
+                    <input type="color" name="{{ $avatarFields::FIELD_COLOR }}" value="{{ strtolower(old($avatarFields::FIELD_COLOR, $avatar->color)) }}" required>
+                    <span>{{ text('account.avatar.color') }}</span>
                 </label>
-                <p class="pg-panel__muted pg-body-small" id="profile-photo-hint">{{ text('account.profile.photo_hint', ['size' => local_number(\Simplysmart\Polygon\Profile\AccountAvatar::MAX_KILOBYTES / 1024)]) }}</p>
-                <p><button class="pg-button pg-button--tonal" type="submit"><x-polygon::icon name="upload" />{{ text('account.profile.photo_upload') }}</button></p>
-            </form>
+            </div>
+            <label class="pg-panel__file">
+                <span>{{ text('account.avatar.photo') }}</span>
+                <input type="file" name="{{ $avatarFields::FIELD_PHOTO }}" accept="image/png,image/jpeg,image/webp" aria-describedby="profile-photo-hint" @if ($errors->has($avatarFields::FIELD_PHOTO)) aria-invalid="true" @endif>
+            </label>
+            <p class="pg-panel__muted pg-body-small" id="profile-photo-hint">{{ text('account.avatar.photo_hint', ['size' => local_number($avatarFields::MAX_PHOTO_KILOBYTES / 1024)]) }}</p>
             @if ($hasPhoto)
-                <form method="POST" action="{{ route($zone->routeName('account.avatar.destroy')) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="pg-button pg-button--text pg-panel__danger" type="submit"><x-polygon::icon name="delete" />{{ text('account.profile.photo_remove') }}</button>
-                </form>
+                <label class="pg-check"><input class="pg-checkbox" type="checkbox" name="{{ $avatarFields::FIELD_REMOVE_PHOTO }}" value="1">{{ text('account.avatar.remove') }}</label>
             @endif
-        </section>
+            <p><button class="pg-button pg-button--tonal" type="submit"><x-polygon::icon name="save" />{{ text('account.avatar.save') }}</button></p>
+        </form>
 
         <form class="pg-panel__section pg-card pg-card--outlined pg-profile__appearance" method="POST" action="{{ route($zone->routeName('account.appearance')) }}" aria-labelledby="profile-appearance">
             @csrf
@@ -82,17 +89,6 @@ i rozmiar tekstu, Profile\AccountAppearance): $theme, $fontSize, $hasAppearance.
                     <input class="pg-text-field__input" id="profile-email" value="{{ $account->emailAddress() }}" readonly placeholder=" ">
                     <label class="pg-text-field__label" for="profile-email">{{ text('account.profile.fields.email') }}</label>
                 </div>
-                @php($selectedColor = old('avatar_color', $color->value))
-                <fieldset class="pg-profile__colors">
-                    <legend>{{ text('account.profile.fields.avatar_color') }}</legend>
-                    @foreach ($colors as $option)
-                        <label class="pg-profile__color" title="{{ $option->label() }}">
-                            <input type="radio" name="avatar_color" value="{{ $option->value }}" @checked($selectedColor === $option->value)>
-                            <x-polygon::avatar class="size-10" :initials="$avatar->initials" :color="$option->hex()" />
-                            <span class="pg-visually-hidden">{{ $option->label() }}</span>
-                        </label>
-                    @endforeach
-                </fieldset>
                 @if ($locales !== [])
                     <div class="pg-text-field">
                         <select class="pg-text-field__input" id="profile-locale" name="locale">

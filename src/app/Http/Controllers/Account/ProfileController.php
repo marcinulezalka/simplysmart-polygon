@@ -28,21 +28,18 @@ use Simplysmart\Polygon\Profile\AccountAppearance;
 use Simplysmart\Polygon\Profile\AccountAvatar;
 use Simplysmart\Polygon\Profile\AccountLocale;
 use Simplysmart\Polygon\Profile\AccountProfile;
-use Simplysmart\Polygon\Profile\AvatarColor;
 use Simplysmart\Polygon\View\ColorThemePreference;
 use Simplysmart\Polygon\View\FontSizePreference;
 use Simplysmart\Polygon\Zones\ZoneView;
 
 /**
- * Profil zalogowanego konta (ekran ZoneView::Profile strefy): imię i nazwisko, adres e-mail (tylko do odczytu), kolor
- * i zdjęcie awatara (AvatarController), wygląd konta (AppearanceController) oraz język interfejsu, gdy włączonych jest kilka. Zapis z nowym językiem wraca
+ * Profil zalogowanego konta (ekran ZoneView::Profile strefy): imię i nazwisko, adres e-mail (tylko do odczytu), awatar
+ * — inicjały, kolor i zdjęcie (AvatarController), wygląd konta (AppearanceController) oraz język interfejsu, gdy włączonych jest kilka. Zapis z nowym językiem wraca
  * na profil już w tym języku (Http\Middleware\ApplyAccountLocale).
  */
 final readonly class ProfileController
 {
     public const string NAME = 'name';
-
-    public const string COLOR = 'avatar_color';
 
     public const string LOCALE = 'locale';
 
@@ -65,10 +62,8 @@ final readonly class ProfileController
         return $this->views->make($zone->view(ZoneView::Profile), [
             'zone' => $zone,
             'account' => $account,
-            'avatar' => $this->profile->avatar($zone, $account),
-            'hasPhoto' => $avatars->has($account),
-            'color' => $this->profile->color($account),
-            'colors' => AvatarColor::cases(),
+            'avatar' => $avatars->data($zone, $account),
+            'hasPhoto' => $avatars->hasPhoto($account),
             'locales' => $this->locale->isSelectable() ? $this->locale->choices() : [],
             'currentLocale' => $this->locale->of($account),
             'defaultLocale' => $this->locale->defaultName(),
@@ -83,15 +78,13 @@ final readonly class ProfileController
         $locales = $this->locale->isSelectable() ? array_keys($this->locale->choices()) : [];
         $validated = $request->validate([
             self::NAME => ['required', 'string', 'max:' . self::NAME_MAX_LENGTH],
-            self::COLOR => ['required', 'string', Rule::enum(AvatarColor::class)],
             self::LOCALE => ['nullable', 'string', Rule::in($locales)],
-        ], [], PackageText::attributes('account.profile.fields', [self::NAME, self::COLOR, self::LOCALE]));
+        ], [], PackageText::attributes('account.profile.fields', [self::NAME, self::LOCALE]));
         $locale = $validated[self::LOCALE] ?? null;
 
         $this->profile->update(
             $this->account->require(),
             trim(is_string($validated[self::NAME]) ? $validated[self::NAME] : ''),
-            AvatarColor::from(is_string($validated[self::COLOR]) ? $validated[self::COLOR] : ''),
             is_string($locale) && $locale !== '' ? $locale : null,
         );
 

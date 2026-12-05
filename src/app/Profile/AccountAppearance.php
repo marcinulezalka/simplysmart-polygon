@@ -18,13 +18,13 @@ use Simplysmart\Polygon\Enums\FontSize;
 use Simplysmart\Polygon\Models\ZoneAccount;
 
 /**
- * Wygląd zapisany na koncie (`json_attributes.appearance`: tryb kolorów i rozmiar tekstu): po zalogowaniu ma pierwszeństwo
+ * Wygląd zapisany na koncie (`json_default_settings.appearance`: tryb kolorów i rozmiar tekstu): po zalogowaniu ma pierwszeństwo
  * przed ciasteczkami przeglądarki (View\ColorThemePreference, View\FontSizePreference), więc konto widzi swój wygląd na każdym
  * urządzeniu. Brak wyboru — ciasteczko albo wartość domyślna.
  */
 final readonly class AccountAppearance
 {
-    public const string ATTRIBUTE = 'appearance';
+    public const string SETTING = 'appearance';
 
     public const string THEME = 'theme';
 
@@ -51,7 +51,7 @@ final readonly class AccountAppearance
     {
         $chosen = [...$this->chosen($account), ...array_filter([self::THEME => $theme?->value, self::FONT_SIZE => $fontSize?->value], is_string(...))];
 
-        $account->putJsonAttributes([self::ATTRIBUTE => $chosen === [] ? null : $chosen]);
+        $account->putDefaultSettings([self::SETTING => $chosen === [] ? null : $chosen]);
     }
 
     /**
@@ -59,7 +59,7 @@ final readonly class AccountAppearance
      */
     public function reset(ZoneAccount $account): void
     {
-        $account->putJsonAttributes([self::ATTRIBUTE => null]);
+        $account->putDefaultSettings([self::SETTING => null]);
     }
 
     /**
@@ -67,7 +67,7 @@ final readonly class AccountAppearance
      */
     private function chosen(ZoneAccount $account): array
     {
-        $chosen = $account->jsonAttribute(self::ATTRIBUTE);
+        $chosen = $account->defaultSetting(self::SETTING);
 
         return is_array($chosen) ? $chosen : [];
     }

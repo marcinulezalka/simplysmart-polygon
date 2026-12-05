@@ -109,11 +109,15 @@ return [
          */
         'url_key' => (bool) env('ZONE_URL_KEY', false),
 
+    ],
+
+    'files' => [
+
         /*
-         * Dysk zdjęć awatarów kont (Profile\AccountAvatar; pliki poza katalogiem publicznym, podgląd tylko dla właściciela).
-         * Puste — domyślny dysk aplikacji.
+         * Dysk plików osobistych (Files\EncryptedFiles: zdjęcie awatara, wzór podpisu, pieczątka) — zaszyfrowane kluczem
+         * aplikacji, poza katalogiem publicznym. Puste — domyślny dysk aplikacji.
          */
-        'avatar_disk' => $envString('POLYGON_AVATAR_DISK', 'local'),
+        'encrypted_disk' => $envString('POLYGON_ENCRYPTED_DISK', 'local'),
 
     ],
 

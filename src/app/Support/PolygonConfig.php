@@ -78,8 +78,8 @@ final class PolygonConfig
     /** Domyślny hash sesji w adresie stref z logowaniem, gdy strefa nie poda własnego `url_key` (`ZONE_URL_KEY`). */
     public const string ZONE_URL_KEY = self::KEY . '.zones.url_key';
 
-    /** Dysk zdjęć awatarów kont (Profile\AccountAvatar). */
-    public const string AVATAR_DISK = self::KEY . '.zones.avatar_disk';
+    /** Dysk plików osobistych szyfrowanych kluczem aplikacji (Files\EncryptedFiles: awatar, podpis, pieczątka). */
+    public const string ENCRYPTED_DISK = self::KEY . '.files.encrypted_disk';
 
     /** Dysk logo organizacji (Organizations\OrganizationLogo). */
     public const string ORGANIZATION_LOGO_DISK = self::KEY . '.organizations.logo_disk';

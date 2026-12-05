@@ -59,13 +59,15 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   typ jednostki w formularzu organizacji i ikony organizacji w `View\IconPaths`.
 - Lista konfiguracji systemu na pulpicie panelu ze stanem zadań wyliczanym z danych (`Panel\Setup`).
 - Profil konta (`account.profile`, ekran opcjonalny `ZoneView::Profile`, w panelu `polygon::account.profile`): imię
-  i nazwisko, kolor awatara, zdjęcie awatara (prywatny dysk `POLYGON_AVATAR_DISK`, podgląd tylko dla właściciela) i język
-  interfejsu stosowany na ekranach po zalogowaniu (`Http\Middleware\ApplyAccountLocale`); awatar konta w górnym pasku
+  i nazwisko oraz język interfejsu stosowany na ekranach po zalogowaniu (`Http\Middleware\ApplyAccountLocale`); awatar konta w górnym pasku
   panelu (`Profile\AccountProfile`, `Profile\AccountAvatar`, `Profile\AccountLocale`).
 - Logo organizacji w mailach: wysłanie i podgląd na karcie organizacji w panelu (`Organizations\OrganizationLogo`,
   dziedziczone przez jednostki bez własnego logo) i `$mailLogo` w layoucie maila wysyłanego w imieniu organizacji
-  (`ZoneMailable::forOrganization()`, `Mail\MailLogos`). Obrazy na prywatnym dysku przez wspólne `Files\PrivateImages`
-  (także awatar konta).
+  (`ZoneMailable::forOrganization()`, `Mail\MailLogos`). Obrazy na prywatnym dysku przez `Files\PrivateImages`.
+- Awatar konta w każdej strefie z logowaniem (`account.avatar`, `account.avatar.update`, `Profile\AccountAvatar`):
+  inicjały, kolor etykiety i zdjęcie w `json_default_settings.avatar`; zdjęcie zaszyfrowane (`Files\EncryptedFiles`,
+  dysk `POLYGON_ENCRYPTED_DISK`), podgląd tylko dla właściciela. Inicjały z `Support\Initials` (pierwsze i ostatnie słowo).
+- Ustawienia konta (język, wygląd, awatar) w `json_default_settings`.
 - Wygląd zapisany na koncie (`account.appearance`, `Profile\AccountAppearance`): tryb kolorów i rozmiar tekstu
   z przełączników panelu i dokumentacji albo z karty „Wygląd” profilu mają po zalogowaniu pierwszeństwo przed ciasteczkami.
 - Pola dodatkowe rekordu: komponent `<x-polygon::attributes-editor>` (grupa, nazwa, wartość; dodawanie i usuwanie

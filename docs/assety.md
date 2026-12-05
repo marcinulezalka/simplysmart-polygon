@@ -39,7 +39,7 @@ Skrypty projektu wołają orkiestrator `node vendor/simplysmart/polygon/bin/asse
 - Wybór zapisuje skrypt przełącznika strefy w ciasteczku `polygon_theme` (wspólne dla stref, bez szyfrowania —
   `Providers\AssetsServiceProvider` wyłącza je z `EncryptCookies`); serwer czyta je przez `View\ColorThemePreference`
   (nieznana wartość to `auto`) i wstawia w `data-theme` na `<html>`, więc strona nie miga po załadowaniu.
-- Po zalogowaniu tryb i rozmiar tekstu zapisane na koncie (`Profile\AccountAppearance`, `json_attributes.appearance`) mają
+- Po zalogowaniu tryb i rozmiar tekstu zapisane na koncie (`Profile\AccountAppearance`, `json_default_settings.appearance`) mają
   pierwszeństwo przed ciasteczkami, więc konto widzi swój wygląd na każdym urządzeniu. Przełącznik zapisuje je na koncie,
   gdy jego kontener ma `data-pg-appearance-url` (trasa `<strefa>.account.appearance`, PUT JSON `theme` / `font_size`)
   i `data-pg-appearance-token` (CSRF) — `saveAccountPreference()` z `resources/js/preferences.js`; robią to panel

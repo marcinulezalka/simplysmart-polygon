@@ -18,7 +18,7 @@ use Simplysmart\Polygon\Contracts\CurrentAccount;
 use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Navigation\VisibleNavigationItem;
 use Simplysmart\Polygon\Navigation\ZoneNavigation;
-use Simplysmart\Polygon\Profile\AccountProfile;
+use Simplysmart\Polygon\Profile\AccountAvatar;
 use Simplysmart\Polygon\Profile\AvatarData;
 use Simplysmart\Polygon\Permissions\RoutePermissions;
 use Simplysmart\Polygon\Zones\PolygonPermission;
@@ -34,7 +34,7 @@ final readonly class PanelScreen
         private CurrentAccount $account,
         private ZoneNavigation $navigation,
         private PanelNavigation $sections,
-        private AccountProfile $profile,
+        private AccountAvatar $avatars,
     ) {}
 
     /**
@@ -70,7 +70,7 @@ final readonly class PanelScreen
      */
     public function avatar(): AvatarData
     {
-        return $this->profile->avatar($this->zone->get(), $this->account->require());
+        return $this->avatars->data($this->zone->get(), $this->account->require());
     }
 
     /**

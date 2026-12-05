@@ -91,12 +91,11 @@ final readonly class AccountRoutes
 
     public const string PROFILE_UPDATE = 'account.profile.update';
 
-    /** Zdjęcie awatara: podgląd właściciela, zapis, usunięcie (Http\Controllers\Account\AvatarController). */
+    /** Awatar konta w każdej strefie: podgląd zdjęcia właściciela (GET) i zapis inicjałów, koloru i zdjęcia (PUT;
+     * Http\Controllers\Account\AvatarController). Formularz stoi na profilu strefy (jej własnym albo ZoneView::Profile). */
     public const string AVATAR = 'account.avatar';
 
-    public const string AVATAR_STORE = 'account.avatar.store';
-
-    public const string AVATAR_DESTROY = 'account.avatar.destroy';
+    public const string AVATAR_UPDATE = 'account.avatar.update';
 
     /** Wygląd zapisany na koncie: tryb kolorów i rozmiar tekstu (PUT, JSON albo formularz; DELETE — powrót do ciasteczek). */
     public const string APPEARANCE = 'account.appearance';
@@ -135,6 +134,8 @@ final readonly class AccountRoutes
             $this->router->post('organization/default', OrganizationDefaultController::class)->name(self::ORGANIZATION_DEFAULT);
             $this->router->put('floating-panel', FloatingPanelController::class)->name(self::FLOATING_PANEL);
             $this->router->put('appearance', [AppearanceController::class, 'update'])->name(self::APPEARANCE);
+            $this->router->get('avatar', [AvatarController::class, 'show'])->name(self::AVATAR);
+            $this->router->put('avatar', [AvatarController::class, 'update'])->middleware($throttle)->name(self::AVATAR_UPDATE);
             $this->router->delete('appearance', [AppearanceController::class, 'destroy'])->name(self::APPEARANCE_RESET);
             $this->router->get($securityPath, [SecurityController::class, 'show'])->name(self::SECURITY);
             $this->router->delete($securityPath . '/sessions', [SecurityController::class, 'signOutEverywhere'])->middleware($throttle)->name(self::SIGN_OUT_EVERYWHERE);
@@ -150,9 +151,6 @@ final readonly class AccountRoutes
             if ($zone->hasView(ZoneView::Profile)) {
                 $this->router->get('profile', [ProfileController::class, 'show'])->name(self::PROFILE);
                 $this->router->put('profile', [ProfileController::class, 'update'])->name(self::PROFILE_UPDATE);
-                $this->router->get('avatar', [AvatarController::class, 'show'])->name(self::AVATAR);
-                $this->router->post('avatar', [AvatarController::class, 'store'])->middleware($throttle)->name(self::AVATAR_STORE);
-                $this->router->delete('avatar', [AvatarController::class, 'destroy'])->name(self::AVATAR_DESTROY);
             }
 
             if ($zone->auth()->trustedDevicesEnabled) {

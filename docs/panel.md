@@ -83,26 +83,28 @@ też adres strony, z której zadanie zapisano.
 
 `/polygon/account/profile` (`Http\Controllers\Account\ProfileController`, ekran `ZoneView::Profile`, widok
 `polygon::account.profile`, każde konto panelu): imię i nazwisko, adres e-mail tylko do odczytu (zmienia go administrator),
-kolor awatara (`Profile\AvatarColor`, osiem kolorów z podglądem inicjałów; bez wyboru kolor wyliczony z adresu e-mail)
 i język interfejsu, gdy włączonych jest kilka (`Profile\AccountLocale`; „Domyślny” — język aplikacji). Wybrany język
 stosuje na kolejnych ekranach `Http\Middleware\ApplyAccountLocale` (część `AccessTier::Authenticated`, także daty Carbon
 i maile wysyłane w żądaniu).
 
-Zdjęcie (`Http\Controllers\Account\AvatarController`, `Profile\AccountAvatar`): PNG, JPEG albo WebP do 2 MB (typ
-z zawartości pliku), na dysku `POLYGON_AVATAR_DISK` (domyślnie `local`, poza katalogiem publicznym) w
-`accounts/<strefa>/<token konta>/`, ścieżka w `json_attributes.avatar`; nowe zdjęcie usuwa poprzednie. Podgląd
-(`account.avatar`, z wersją pliku w adresie) widzi tylko zalogowany właściciel, bez cache i z `nosniff`. Inicjały:
-pierwsza litera pierwszego i ostatniego słowa nazwy, bez nazwy — adresu e-mail (`Profile\AccountProfile::initials()`).
+Awatar (`Http\Controllers\Account\AvatarController`, `Profile\AccountAvatar`, trasy `account.avatar` (GET)
+i `account.avatar.update` (PUT, limit `polygon.sign-in`) w każdej strefie z logowaniem): jeden formularz z inicjałami
+(jedna albo dwie litery), kolorem etykiety (`#RRGGBB`, domyślnie `#0F766E`), zdjęciem PNG, JPEG albo WebP do 2 MB (typ
+z zawartości pliku) i polem „Usuń zdjęcie”. Wszystko w `json_default_settings.avatar` (`initials`, `color`, `photo`,
+`photo_mime`); zdjęcie zaszyfrowane (`Files\EncryptedFiles`, dysk `POLYGON_ENCRYPTED_DISK`, domyślnie `local`, katalog
+`avatars/`, plik `*.enc`), nowe usuwa poprzednie. Podgląd widzi tylko zalogowany właściciel (adres bez identyfikatora
+konta, z wersją pliku w `v`, prywatny cache na rok, `nosniff` i `default-src 'none'`). Bez zapisanych inicjałów —
+`Support\Initials::of()`: pierwsza litera pierwszego i ostatniego słowa nazwy, bez nazwy — adresu e-mail. Nazwy pól
+formularza to stałe `AccountAvatar::FIELD_*`, więc strefa z własnym profilem używa tych samych tras.
 
 Wygląd konta (`Http\Controllers\Account\AppearanceController`, trasy `account.appearance` i `account.appearance.reset`
 każdej strefy z logowaniem): tryb kolorów i rozmiar tekstu z przełączników w górnym pasku (JSON) albo z karty „Wygląd”
 na profilu (bez JS i na wąskim ekranie, gdzie przełączników w pasku nie ma). Zapisany na koncie wygląd ma po zalogowaniu
 pierwszeństwo przed ciasteczkami (docs/assety.md → „Tryby kolorystyczne”); „Przywróć ustawienia przeglądarki” go usuwa.
 
-Trasy profilu (`account.profile`, `account.profile.update`, `account.avatar`, `account.avatar.store`,
-`account.avatar.destroy`) ma każda strefa, która poda widok `profile` (ekran opcjonalny — `ZoneDefinition::hasView()`);
-widok dostaje `zone`, `account`, `avatar` (`Profile\AvatarData`), `hasPhoto`, `color`, `colors`, `locales` (kod → nazwa;
-puste przy jednym języku), `currentLocale`, `defaultLocale`, `theme`, `fontSize`, `hasAppearance`.
+Trasy profilu (`account.profile`, `account.profile.update`) ma każda strefa, która poda widok `profile` (ekran opcjonalny — `ZoneDefinition::hasView()`);
+widok dostaje `zone`, `account`, `avatar` (`Profile\AvatarData`), `hasPhoto`, `locales` (kod → nazwa;
+puste przy jednym języku; zapis w `json_default_settings.locale`), `currentLocale`, `defaultLocale`, `theme`, `fontSize`, `hasAppearance`.
 
 ## Strefy i konta
 

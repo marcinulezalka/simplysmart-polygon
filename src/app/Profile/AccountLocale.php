@@ -18,13 +18,13 @@ use Simplysmart\Polygon\Contracts\InterfaceLocales;
 use Simplysmart\Polygon\Models\ZoneAccount;
 
 /**
- * Język interfejsu wybrany przez konto (`json_attributes.locale`): tylko język włączony (Contracts\InterfaceLocales),
+ * Język interfejsu wybrany przez konto (`json_default_settings.locale`): tylko język włączony (Contracts\InterfaceLocales),
  * wybór na profilu, gdy włączonych jest kilka. Bez wyboru — domyślny język aplikacji. Stosuje go middleware
  * Http\Middleware\ApplyAccountLocale.
  */
 final readonly class AccountLocale
 {
-    public const string ATTRIBUTE = 'locale';
+    public const string SETTING = 'locale';
 
     public function __construct(
         private InterfaceLocales $locales,
@@ -32,7 +32,7 @@ final readonly class AccountLocale
 
     public function of(ZoneAccount $account): ?string
     {
-        $locale = $account->jsonAttribute(self::ATTRIBUTE);
+        $locale = $account->defaultSetting(self::SETTING);
 
         return is_string($locale) && $this->locales->isEnabled($locale) ? $locale : null;
     }

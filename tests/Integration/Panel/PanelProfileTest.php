@@ -20,16 +20,17 @@ use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\ZoneAccount;
 use Simplysmart\Polygon\Profile\AccountAvatar;
-use Simplysmart\Polygon\Profile\AccountProfile;
-use Simplysmart\Polygon\Profile\AvatarColor;
+use Simplysmart\Polygon\Profile\AccountLocale;
+use Simplysmart\Polygon\Support\Initials;
 use Simplysmart\Polygon\Support\PolygonConfig;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 use Simplysmart\Polygon\Zones\ZoneDefinition;
 use Simplysmart\Polygon\Zones\ZoneView;
 
 /**
- * Profil konta w panelu (`polygon.account.profile`): imię i nazwisko, kolor awatara, język interfejsu stosowany na kolejnych
- * ekranach, zdjęcie awatara tylko dla właściciela i awatar w górnym pasku; ekran profilu jest dla strefy opcjonalny.
+ * Profil konta w panelu (`polygon.account.profile`): imię i nazwisko, język interfejsu stosowany na kolejnych ekranach
+ * (`json_default_settings.locale`), awatar — inicjały, kolor i zdjęcie zaszyfrowane na dysku, podgląd tylko dla
+ * właściciela — i awatar w górnym pasku; ekran profilu jest dla strefy opcjonalny.
  */
 class PanelProfileTest extends ZoneTestCase
 {
@@ -39,13 +40,13 @@ class PanelProfileTest extends ZoneTestCase
     {
         parent::setUp();
 
-        config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl', 'en'], PolygonConfig::AVATAR_DISK => 'avatars']);
+        config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl', 'en'], PolygonConfig::ENCRYPTED_DISK => 'avatars']);
         Storage::fake('avatars');
         $this->app->make(InterfaceLocales::class)->forget();
         $this->app->make(Installer::class)->install();
     }
 
-    public function test_the_account_edits_its_name_and_avatar_colour(): void
+    public function test_the_account_edits_its_name(): void
     {
         $account = $this->signedInAccount('Anna Nowak');
 
@@ -56,29 +57,30 @@ class PanelProfileTest extends ZoneTestCase
             ->assertSee('href="' . route('polygon.account.profile') . '"', false)
             ->assertSee('class="pg-panel__account"', false);
 
-        $this->put(route('polygon.account.profile.update'), ['name' => '  Anna Kowalska ', 'avatar_color' => 'teal', 'locale' => ''])
+        $this->put(route('polygon.account.profile.update'), ['name' => '  Anna Kowalska ', 'locale' => ''])
             ->assertRedirect(route('polygon.account.profile'))
             ->assertSessionHas('status', 'Profil zapisany.');
 
         $account->refresh();
         $this->assertSame('Anna Kowalska', $account->displayName());
-        $this->assertSame(AvatarColor::Teal, $this->app->make(AccountProfile::class)->color($account));
-        $this->assertNull($account->jsonAttribute('locale'));
+        $this->assertNull($account->defaultSetting(AccountLocale::SETTING));
 
-        $this->put(route('polygon.account.profile.update'), ['name' => '', 'avatar_color' => 'gold', 'locale' => 'de'])
-            ->assertSessionHasErrors(['name', 'avatar_color', 'locale']);
+        $this->put(route('polygon.account.profile.update'), ['name' => '', 'locale' => 'de'])
+            ->assertSessionHasErrors(['name', 'locale']);
     }
 
     public function test_the_chosen_language_applies_to_the_next_screens(): void
     {
-        $this->signedInAccount();
 
-        $this->put(route('polygon.account.profile.update'), ['name' => 'Anna Nowak', 'avatar_color' => 'blue', 'locale' => 'en'])
+        $account = $this->signedInAccount();
+        $this->put(route('polygon.account.profile.update'), ['name' => 'Anna Nowak', 'locale' => 'en'])
             ->assertSessionHas('status', 'Profile saved.');
+        $this->assertSame('en', $account->refresh()->defaultSetting(AccountLocale::SETTING));
+        $this->assertNull($account->jsonAttribute(AccountLocale::SETTING));
 
         $this->get(route('polygon.account.profile'))->assertOk()->assertSee('<html lang="en"', false)->assertSeeText('Interface language');
 
-        $this->put(route('polygon.account.profile.update'), ['name' => 'Anna Nowak', 'avatar_color' => 'blue', 'locale' => '']);
+        $this->put(route('polygon.account.profile.update'), ['name' => 'Anna Nowak', 'locale' => '']);
         $this->app->setLocale('pl');
         $this->get(route('polygon.account.profile'))->assertSee('<html lang="pl"', false);
     }
@@ -90,42 +92,48 @@ class PanelProfileTest extends ZoneTestCase
         $this->signedInAccount();
 
         $this->get(route('polygon.account.profile'))->assertOk()->assertDontSee('name="locale"', false);
-        $this->put(route('polygon.account.profile.update'), ['name' => 'Anna', 'avatar_color' => 'blue', 'locale' => 'en'])->assertSessionHasErrors('locale');
+        $this->put(route('polygon.account.profile.update'), ['name' => 'Anna', 'locale' => 'en'])->assertSessionHasErrors('locale');
     }
 
-    public function test_the_photo_is_stored_privately_replaced_and_removed(): void
+    public function test_the_avatar_is_saved_with_an_encrypted_photo_replaced_and_removed(): void
     {
         $account = $this->signedInAccount();
+        $png = UploadedFile::fake()->image('me.png', 64, 64);
 
-        $this->post(route('polygon.account.avatar.store'), ['avatar' => UploadedFile::fake()->image('me.png', 64, 64)])
+        $this->put(route('polygon.account.avatar.update'), $this->avatarForm(['avatar_initials' => 'an', 'avatar_color' => '#1d4ed8', 'avatar' => $png]))
             ->assertRedirect(route('polygon.account.profile'))
-            ->assertSessionHas('status', 'Zdjęcie zapisane.');
+            ->assertSessionHas('status', 'Zapisano awatar.');
         $first = $this->photoPath($account);
         Storage::disk('avatars')->assertExists($first);
-        $this->assertStringStartsWith('accounts/polygon/' . $account->token . '/', $first);
+        $this->assertStringStartsWith('avatars/', $first);
+        $this->assertNotSame((string) file_get_contents($png->getRealPath()), Storage::disk('avatars')->get($first));
+        $this->assertSame(['initials' => 'AN', 'color' => '#1D4ED8', 'photo' => $first, 'photo_mime' => 'image/png'], $account->defaultSetting(AccountAvatar::SETTING));
+        $this->assertNull($account->jsonAttribute(AccountAvatar::SETTING));
 
-        $photo = $this->app->make(AccountProfile::class)->avatar($this->app->make(ZoneRegistry::class)->get('polygon'), $account)->photo;
+        $photo = $this->app->make(AccountAvatar::class)->data($this->app->make(ZoneRegistry::class)->get('polygon'), $account)->photo;
         $this->assertNotNull($photo);
         $this->get(route('polygon.dashboard'))->assertSee(e($photo), false);
         $this->get($photo)->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertSame((string) file_get_contents($png->getRealPath()), $this->get($photo)->getContent());
 
-        $this->post(route('polygon.account.avatar.store'), ['avatar' => UploadedFile::fake()->image('new.jpg', 80, 80)]);
+        $this->put(route('polygon.account.avatar.update'), $this->avatarForm(['avatar' => UploadedFile::fake()->image('new.jpg', 80, 80)]));
         $second = $this->photoPath($account);
         Storage::disk('avatars')->assertMissing($first);
         $this->get(route('polygon.account.avatar'))->assertHeader('Content-Type', 'image/jpeg');
 
-        $this->delete(route('polygon.account.avatar.destroy'))->assertSessionHas('status', 'Zdjęcie usunięte.');
+        $this->put(route('polygon.account.avatar.update'), $this->avatarForm(['avatar_remove' => '1']))->assertSessionHas('status', 'Zapisano awatar.');
         Storage::disk('avatars')->assertMissing($second);
-        $this->assertNull($account->refresh()->jsonAttribute(AccountAvatar::ATTRIBUTE));
+        $this->assertNull($account->refresh()->defaultSetting('avatar.photo'));
         $this->get(route('polygon.account.avatar'))->assertNotFound();
     }
 
-    public function test_only_images_are_accepted(): void
+    public function test_the_avatar_form_is_validated(): void
     {
         $this->signedInAccount();
 
-        $this->post(route('polygon.account.avatar.store'), ['avatar' => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf')])->assertSessionHasErrors('avatar');
-        $this->post(route('polygon.account.avatar.store'), ['avatar' => UploadedFile::fake()->image('big.png')->size(AccountAvatar::MAX_KILOBYTES + 1)])->assertSessionHasErrors('avatar');
+        $this->put(route('polygon.account.avatar.update'), $this->avatarForm(['avatar_initials' => 'ABC', 'avatar_color' => 'teal']))->assertSessionHasErrors(['avatar_initials', 'avatar_color']);
+        $this->put(route('polygon.account.avatar.update'), $this->avatarForm(['avatar' => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf')]))->assertSessionHasErrors('avatar');
+        $this->put(route('polygon.account.avatar.update'), $this->avatarForm(['avatar' => UploadedFile::fake()->image('big.png')->size(AccountAvatar::MAX_PHOTO_KILOBYTES + 1)]))->assertSessionHasErrors('avatar');
         $this->assertSame([], Storage::disk('avatars')->allFiles());
     }
 
@@ -137,10 +145,15 @@ class PanelProfileTest extends ZoneTestCase
 
     public function test_initials_come_from_the_name_or_the_email(): void
     {
-        $this->assertSame('AN', AccountProfile::initials('anna  maria nowak', 'x@example.com'));
-        $this->assertSame('Ł', AccountProfile::initials('łucja', 'x@example.com'));
-        $this->assertSame('X', AccountProfile::initials(' ', 'x@example.com'));
-        $this->assertSame(AvatarColor::forSeed('Anna@Example.com '), AvatarColor::forSeed('anna@example.com'));
+        $this->assertSame('AN', Initials::of('anna  maria nowak', 'x@example.com'));
+        $this->assertSame('Ł', Initials::of('łucja', 'x@example.com'));
+        $this->assertSame('X', Initials::of(' ', 'x@example.com'));
+        $this->assertSame('', Initials::of(''));
+
+        $account = $this->polygonAccount('Anna Maria Nowak', 'anna@example.com');
+        $avatar = $this->app->make(AccountAvatar::class);
+        $this->assertSame('AN', $avatar->initials($account));
+        $this->assertSame(AccountAvatar::DEFAULT_COLOR, $avatar->color($account));
     }
 
     public function test_the_profile_screen_is_optional(): void
@@ -157,11 +170,20 @@ class PanelProfileTest extends ZoneTestCase
 
     private function photoPath(ZoneAccount $account): string
     {
-        $entry = $account->refresh()->jsonAttribute(AccountAvatar::ATTRIBUTE);
-        $path = is_array($entry) ? ($entry['path'] ?? null) : null;
+        $path = $account->refresh()->defaultSetting('avatar.photo');
         $this->assertIsString($path);
 
         return $path;
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     *
+     * @return array<string, mixed>
+     */
+    private function avatarForm(array $fields): array
+    {
+        return [...['avatar_initials' => 'AN', 'avatar_color' => '#0F766E'], ...$fields];
     }
 
     private function signedInAccount(string $name = 'Anna Nowak'): ZoneAccount
