@@ -15,7 +15,6 @@ namespace Simplysmart\Polygon\Panel\Search;
 
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Database\Eloquent\Collection;
-use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryController;
 use Simplysmart\Polygon\Localization\PackageText;
 use Simplysmart\Polygon\Models\Dictionaries\Country;
 use Simplysmart\Polygon\Models\Dictionaries\Currency;
@@ -72,6 +71,6 @@ final readonly class DictionarySearchSource implements SearchSource
 
     private function tab(DictionaryTab $tab, string $search): string
     {
-        return $this->url->route($this->screen->route(DictionaryController::INDEX), ['tab' => $tab->value, 'q' => $search]);
+        return $this->url->route($this->screen->route($tab->routeName()), ['q' => $search]);
     }
 }

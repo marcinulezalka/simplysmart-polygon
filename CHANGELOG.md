@@ -76,7 +76,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Zakładka „Jednostki miar” w słownikach panelu: jednostki wybranego kraju z symbolem, nazwą, rodzajem, kodem UN/ECE
   i stanem (`Panel\DictionaryTab::MeasureUnits`).
 - Zakładka „Tłumaczenia” w słownikach panelu: postęp i pobranie szablonów włączonych języków, eksport wszystkich języków
-  w jednym pliku, pusty szablon nowego języka i przesłanie plików JSON (`Panel\TranslationController`).
+  w jednym pliku, pusty szablon nowego języka i przesłanie plików JSON (`Panel\Dictionaries\TranslationController`).
   `polygon:translations:import` przyjmuje też plik wielu języków (`Translation\TranslationDocuments`) i odrzuca kody
   języków spoza wzoru.
 - `polygon:audit:prune` (codziennie): usuwa wpisy dziennika zdarzeń kont starsze niż `polygon.event_log.retention_days`
@@ -131,6 +131,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- Słowniki panelu: jeden kontroler na słownik (`Http\Controllers\Panel\Dictionaries` — kraje, języki, waluty, kursy
+  walut, święta, stawki VAT, jednostki miar, tłumaczenia) zamiast `Panel\DictionaryController`
+  i `Panel\DictionaryActionController`; wspólne `DictionaryScreen` i `EntryDictionary`. Każda zakładka ma trasę
+  `dictionaries.<zakładka>` (`DictionaryTab::routeName()`), adresy bez zmian; włączanie wpisu — trasy
+  `dictionaries.<słownik>.toggle` zamiast `dictionaries.toggle`.
 - `PackageText::attributes()` — nazwy pól walidacji z tłumaczeń bez powtarzania mapy w kontrolerach; wspólne opcje
   drzewa organizacji w listach wyboru (`panel/organizations/options`, wcięcie spacjami niełamiącymi) i organizacja
   nadrzędna z relacji `parent` zamiast osobnych zapytań; testy panelu z kontami z cechy `PanelAccounts`.

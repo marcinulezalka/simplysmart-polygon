@@ -56,10 +56,15 @@ class PanelDictionariesTest extends ZoneTestCase
         $this->signedIn($this->support(), 'polygon');
 
         foreach (DictionaryTab::cases() as $tab) {
-            $this->get(route('polygon.dictionaries.index', ['tab' => $tab->value]))->assertOk()->assertSee($tab->label());
+            $page = (string) $this->get(route('polygon.' . $tab->routeName()))->assertOk()->assertSee($tab->label())->getContent();
+            $this->assertMatchesRegularExpression('#href="' . preg_quote(route('polygon.' . $tab->routeName()), '#') . '"\s+aria-current="page"#', $page);
+            $this->assertStringEndsWith('/polygon/settings/dictionaries/' . $tab->value, route('polygon.' . $tab->routeName()));
         }
 
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'countries', 'q' => 'pol']))->assertOk()->assertSee('Polska')->assertSee('Wpisów: 1')->assertSee('/polygon/flagi/pl.svg', false);
+        $index = (string) $this->get(route('polygon.dictionaries.index'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#href="' . preg_quote(route('polygon.dictionaries.countries'), '#') . '"\s+aria-current="page"#', $index);
+
+        $this->get(route('polygon.dictionaries.countries', ['q' => 'pol']))->assertOk()->assertSee('Polska')->assertSee('Wpisów: 1')->assertSee('/polygon/flagi/pl.svg', false);
         $this->get('/polygon/settings/dictionaries/unknown')->assertNotFound();
     }
 
@@ -67,12 +72,12 @@ class PanelDictionariesTest extends ZoneTestCase
     {
         $this->signedIn($this->support(), 'polygon');
 
-        $this->post(route('polygon.dictionaries.toggle', ['dictionary' => 'currencies', 'code' => 'EUR']))->assertRedirect(route('polygon.dictionaries.index', ['tab' => 'currencies']));
+        $this->post(route('polygon.dictionaries.currencies.toggle', ['code' => 'EUR']))->assertRedirect(route('polygon.dictionaries.currencies'));
         $this->assertFalse($this->euro->refresh()->is_active);
 
-        $this->post(route('polygon.dictionaries.toggle', ['dictionary' => 'countries', 'code' => 'PL']));
+        $this->post(route('polygon.dictionaries.countries.toggle', ['code' => 'PL']));
         $this->assertTrue($this->poland->refresh()->is_active);
-        $this->post(route('polygon.dictionaries.toggle', ['dictionary' => 'countries', 'code' => 'XX']))->assertNotFound();
+        $this->post(route('polygon.dictionaries.countries.toggle', ['code' => 'XX']))->assertNotFound();
     }
 
     public function test_exchange_rates_are_added_removed_and_fetched(): void
@@ -86,7 +91,7 @@ class PanelDictionariesTest extends ZoneTestCase
 
         $this->post(route('polygon.dictionaries.exchange-rates.sync'))->assertRedirect();
         $this->assertSame(2, ExchangeRate::query()->count());
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'exchange-rates', 'currency' => 'EUR']))->assertOk()->assertSee('1/A/NBP/2026');
+        $this->get(route('polygon.dictionaries.exchange-rates', ['currency' => 'EUR']))->assertOk()->assertSee('1/A/NBP/2026');
 
         $this->delete(route('polygon.dictionaries.exchange-rates.destroy', ['rate' => $manual->token]));
         $nbp = ExchangeRate::query()->sole();
@@ -100,9 +105,9 @@ class PanelDictionariesTest extends ZoneTestCase
         Http::fake(['date.nager.at/*' => Http::response([['date' => '2026-11-11', 'localName' => 'Święto Niepodległości', 'name' => 'Independence Day', 'global' => true, 'types' => ['Public']]])]);
 
         $this->post(route('polygon.dictionaries.holidays.store'), ['country' => 'PL', 'date' => '2026-12-24', 'name' => 'Wigilia'])
-            ->assertRedirect(route('polygon.dictionaries.index', ['tab' => 'holidays', 'country' => 'PL', 'year' => 2026]));
+            ->assertRedirect(route('polygon.dictionaries.holidays', ['country' => 'PL', 'year' => 2026]));
         $this->post(route('polygon.dictionaries.holidays.sync'), ['country' => 'PL', 'year' => 2026]);
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'holidays', 'country' => 'PL', 'year' => 2026]))->assertOk()->assertSee('Wigilia')->assertSee('Święto Niepodległości');
+        $this->get(route('polygon.dictionaries.holidays', ['country' => 'PL', 'year' => 2026]))->assertOk()->assertSee('Wigilia')->assertSee('Święto Niepodległości');
 
         $manual = Holiday::query()->where('name', 'Wigilia')->sole();
         $this->delete(route('polygon.dictionaries.holidays.destroy', ['country' => 'PL', 'holiday' => $manual->token]));
@@ -118,7 +123,7 @@ class PanelDictionariesTest extends ZoneTestCase
         $this->put(route('polygon.dictionaries.tax-rates.end', ['country' => 'PL', 'rate' => $rate->token]), ['valid_to' => '2030-12-31']);
 
         $this->assertSame('2030-12-31', $rate->refresh()->valid_to?->toDateString());
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'tax-rates']))->assertOk()->assertSee('Zakończono stawkę VAT.');
+        $this->get(route('polygon.dictionaries.tax-rates'))->assertOk()->assertSee('Zakończono stawkę VAT.');
     }
 
     public function test_measure_units_of_the_chosen_country_are_listed(): void
@@ -130,11 +135,11 @@ class PanelDictionariesTest extends ZoneTestCase
         $this->seed(MeasureUnitsSeeder::class);
         $this->signedIn($this->support(), 'polygon');
 
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'measure-units']))->assertOk()
+        $this->get(route('polygon.dictionaries.measure-units'))->assertOk()
             ->assertSeeInOrder(['szt.', 'sztuka', 'Sztuki', 'H87'])->assertSee('kilogram')->assertDontSee('funt');
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'measure-units', 'country' => 'US']))->assertOk()
+        $this->get(route('polygon.dictionaries.measure-units', ['country' => 'US']))->assertOk()
             ->assertSeeInOrder(['lb', 'funt', 'LBR']);
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'measure-units', 'country' => 'DE']))->assertOk()
+        $this->get(route('polygon.dictionaries.measure-units', ['country' => 'DE']))->assertOk()
             ->assertSee('Kraj nie ma jednostek miar.');
     }
 
@@ -143,7 +148,7 @@ class PanelDictionariesTest extends ZoneTestCase
         $this->signedIn($this->account(PolygonAccount::class, ['email' => 'guest@example.com']), 'polygon');
 
         $this->get(route('polygon.dictionaries.index'))->assertForbidden();
-        $this->post(route('polygon.dictionaries.toggle', ['dictionary' => 'currencies', 'code' => 'EUR']))->assertForbidden();
+        $this->post(route('polygon.dictionaries.currencies.toggle', ['code' => 'EUR']))->assertForbidden();
         $this->assertTrue($this->euro->refresh()->is_active);
     }
 }

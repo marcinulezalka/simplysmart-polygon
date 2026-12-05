@@ -11,26 +11,26 @@ declare(strict_types=1);
  * See the LICENSE file distributed with this source code.
  */
 
-namespace Simplysmart\Polygon\Http\Controllers\Panel;
+namespace Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Simplysmart\Polygon\Http\FileResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Redirector;
+use Simplysmart\Polygon\Http\FileResponse;
 use Simplysmart\Polygon\Http\StatusMessage;
 use Simplysmart\Polygon\Localization\PackageText;
 use Simplysmart\Polygon\Panel\DictionaryTab;
-use Simplysmart\Polygon\Panel\PanelScreen;
 use Simplysmart\Polygon\Translation\TranslationDocuments;
 use Simplysmart\Polygon\Translation\TranslationFileRejected;
 use Simplysmart\Polygon\Translation\TranslationImport;
 use Simplysmart\Polygon\Translation\TranslationLanguages;
+use Simplysmart\Polygon\Models\Dictionaries\Language;
 use Simplysmart\Polygon\Translation\TranslationTemplate;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Tłumaczenia w zakładce „Tłumaczenia” słowników panelu. Pobrania (`dictionaries.view`, pliki JSON): szablon włączonego
+ * Zakładka „Tłumaczenia” słowników panelu: włączone języki z liczbą tłumaczeń względem języka źródłowego. Pobrania (`dictionaries.view`, pliki JSON): szablon włączonego
  * języka z istniejącymi tłumaczeniami, pusty szablon nowego języka i eksport wszystkich włączonych języków w jednym pliku
  * (Translation\TranslationTemplate). Przesłanie (`dictionaries.manage`): do TranslationImport::MAX_FILES plików
  * w formacie szablonu albo eksportu (Translation\TranslationDocuments); każdy dokument musi wskazywać włączony język
@@ -41,11 +41,18 @@ final readonly class TranslationController
     public const string FIELD = 'files';
 
     public function __construct(
-        private PanelScreen $screen,
+        private DictionaryScreen $screen,
         private TranslationTemplate $template,
         private TranslationLanguages $languages,
-        private Redirector $redirect,
     ) {}
+
+    public function index(Request $request): View
+    {
+        $source = $this->languages->source();
+        $targets = array_map(fn(Language $language): array => ['language' => $language, 'counts' => $this->template->counts($language->code, $source)], $this->languages->targets());
+
+        return $this->screen->show($request, DictionaryTab::Translations, ['translationLanguages' => $targets, 'source' => $source]);
+    }
 
     public function download(string $language): Response
     {
@@ -70,7 +77,7 @@ final readonly class TranslationController
             self::FIELD => ['required', 'array', 'max:' . TranslationImport::MAX_FILES],
             self::FIELD . '.*' => ['required', 'file', 'extensions:json', 'max:' . TranslationImport::MAX_KILOBYTES],
         ], [], [self::FIELD => PackageText::get('panel.dictionaries.translations.files'), self::FIELD . '.*' => PackageText::get('panel.dictionaries.translations.files')]);
-        $back = $this->redirect->route($this->screen->route(DictionaryController::INDEX), ['tab' => DictionaryTab::Translations->value]);
+        $back = $this->screen->back(DictionaryTab::Translations);
         $languages = $this->languages->codes();
         $parsed = [];
         $files = $request->file(self::FIELD);

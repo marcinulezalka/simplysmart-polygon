@@ -26,7 +26,7 @@ $dictionary: Localization\Dictionary, $entries, $codeColumn, $search, $canManage
                     <td><span @class(['pg-badge', 'pg-badge--success' => $entry->is_active])>{{ $entry->is_active ? text('polygon::panel.dictionaries.active') : text('polygon::panel.dictionaries.inactive') }}</span></td>
                     @if ($canManage)
                         <td class="pg-panel__actions-cell">
-                            <form method="POST" action="{{ route('polygon.dictionaries.toggle', ['dictionary' => $dictionary->value, 'code' => $entry->getAttribute($codeColumn)]) }}">
+                            <form method="POST" action="{{ route('polygon.dictionaries.' . $dictionary->value . '.toggle', ['code' => $entry->getAttribute($codeColumn)]) }}">
                                 @csrf
                                 <button class="pg-button pg-button--text" type="submit">{{ $entry->is_active ? text('polygon::panel.dictionaries.disable') : text('polygon::panel.dictionaries.enable') }}<span class="pg-visually-hidden">: {{ $entry->name }}</span></button>
                             </form>

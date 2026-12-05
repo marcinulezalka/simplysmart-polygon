@@ -18,8 +18,14 @@ use Simplysmart\Polygon\Http\Controllers\Panel\AdministratorController;
 use Simplysmart\Polygon\Http\Controllers\Panel\AuditController;
 use Simplysmart\Polygon\Http\Controllers\Panel\ConsentController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DashboardController;
-use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryActionController;
-use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\CountryController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\CurrencyController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\ExchangeRateController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\HolidayController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\LanguageController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\MeasureUnitController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\TaxRateController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\TranslationController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryUpdateController;
 use Simplysmart\Polygon\Http\Controllers\Panel\LegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationController;
@@ -28,7 +34,6 @@ use Simplysmart\Polygon\Http\Controllers\Panel\OrganizationMemberController;
 use Simplysmart\Polygon\Http\Controllers\Panel\OwnerController;
 use Simplysmart\Polygon\Http\Controllers\Panel\SearchController;
 use Simplysmart\Polygon\Http\Controllers\Panel\TaskController;
-use Simplysmart\Polygon\Http\Controllers\Panel\TranslationController;
 use Simplysmart\Polygon\Http\Controllers\Panel\UnitTypeController;
 use Simplysmart\Polygon\Http\Controllers\Panel\ZoneController;
 use Simplysmart\Polygon\Panel\AccountAction;
@@ -110,21 +115,34 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesMan
     Route::post('settings/dictionary-updates/{dictionaryRequest}/reject', [DictionaryUpdateController::class, 'reject'])->name('dictionary-updates.reject');
 });
 
-Route::get('settings/dictionaries/{tab?}', DictionaryController::class)->whereIn('tab', array_column(DictionaryTab::cases(), 'value'))->middleware(ZonePermission::middleware(PolygonPermission::DictionariesView))->name(DictionaryController::INDEX);
-Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesView), 'throttle:60,1'])->prefix('settings/dictionaries/translations')->name('dictionaries.translations.')->group(static function (): void {
-    Route::get('download/{language}', [TranslationController::class, 'download'])->where('language', '[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?')->name('download');
-    Route::get('template', [TranslationController::class, 'template'])->name('template');
-    Route::get('export', [TranslationController::class, 'export'])->name('export');
+Route::middleware(ZonePermission::middleware(PolygonPermission::DictionariesView))->prefix('settings/dictionaries')->name(DictionaryTab::ROUTE_PREFIX)->group(static function (): void {
+    Route::get('/', [CountryController::class, 'index'])->name('index');
+    Route::get(DictionaryTab::Countries->value, [CountryController::class, 'index'])->name(DictionaryTab::Countries->value);
+    Route::get(DictionaryTab::Languages->value, [LanguageController::class, 'index'])->name(DictionaryTab::Languages->value);
+    Route::get(DictionaryTab::Currencies->value, [CurrencyController::class, 'index'])->name(DictionaryTab::Currencies->value);
+    Route::get(DictionaryTab::ExchangeRates->value, [ExchangeRateController::class, 'index'])->name(DictionaryTab::ExchangeRates->value);
+    Route::get(DictionaryTab::Holidays->value, [HolidayController::class, 'index'])->name(DictionaryTab::Holidays->value);
+    Route::get(DictionaryTab::TaxRates->value, [TaxRateController::class, 'index'])->name(DictionaryTab::TaxRates->value);
+    Route::get(DictionaryTab::MeasureUnits->value, [MeasureUnitController::class, 'index'])->name(DictionaryTab::MeasureUnits->value);
+    Route::get(DictionaryTab::Translations->value, [TranslationController::class, 'index'])->name(DictionaryTab::Translations->value);
+
+    Route::middleware('throttle:60,1')->prefix('translations')->name('translations.')->group(static function (): void {
+        Route::get('download/{language}', [TranslationController::class, 'download'])->where('language', '[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?')->name('download');
+        Route::get('template', [TranslationController::class, 'template'])->name('template');
+        Route::get('export', [TranslationController::class, 'export'])->name('export');
+    });
 });
-Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesManage), 'throttle:60,1'])->prefix('settings/dictionaries')->name('dictionaries.')->group(static function (): void {
-    Route::post('entries/{dictionary}/{code}/toggle', [DictionaryActionController::class, 'toggle'])->whereIn('dictionary', ['countries', 'languages', 'currencies'])->name('toggle');
-    Route::post('exchange-rates', [DictionaryActionController::class, 'addRate'])->name('exchange-rates.store');
-    Route::post('exchange-rates/sync', [DictionaryActionController::class, 'syncRates'])->middleware('throttle:6,1')->name('exchange-rates.sync');
-    Route::delete('exchange-rates/{rate}', [DictionaryActionController::class, 'removeRate'])->name('exchange-rates.destroy');
-    Route::post('holidays', [DictionaryActionController::class, 'addHoliday'])->name('holidays.store');
-    Route::post('holidays/sync', [DictionaryActionController::class, 'syncHolidays'])->middleware('throttle:6,1')->name('holidays.sync');
-    Route::delete('holidays/{country}/{holiday}', [DictionaryActionController::class, 'removeHoliday'])->where('country', '[A-Za-z]{2}')->name('holidays.destroy');
-    Route::post('tax-rates', [DictionaryActionController::class, 'addTaxRate'])->name('tax-rates.store');
+Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesManage), 'throttle:60,1'])->prefix('settings/dictionaries')->name(DictionaryTab::ROUTE_PREFIX)->group(static function (): void {
+    Route::post('entries/countries/{code}/toggle', [CountryController::class, 'toggle'])->name('countries.toggle');
+    Route::post('entries/languages/{code}/toggle', [LanguageController::class, 'toggle'])->name('languages.toggle');
+    Route::post('entries/currencies/{code}/toggle', [CurrencyController::class, 'toggle'])->name('currencies.toggle');
+    Route::post('exchange-rates', [ExchangeRateController::class, 'store'])->name('exchange-rates.store');
+    Route::post('exchange-rates/sync', [ExchangeRateController::class, 'sync'])->middleware('throttle:6,1')->name('exchange-rates.sync');
+    Route::delete('exchange-rates/{rate}', [ExchangeRateController::class, 'destroy'])->name('exchange-rates.destroy');
+    Route::post('holidays', [HolidayController::class, 'store'])->name('holidays.store');
+    Route::post('holidays/sync', [HolidayController::class, 'sync'])->middleware('throttle:6,1')->name('holidays.sync');
+    Route::delete('holidays/{country}/{holiday}', [HolidayController::class, 'destroy'])->where('country', '[A-Za-z]{2}')->name('holidays.destroy');
+    Route::post('tax-rates', [TaxRateController::class, 'store'])->name('tax-rates.store');
+    Route::put('tax-rates/{country}/{rate}', [TaxRateController::class, 'end'])->where('country', '[A-Za-z]{2}')->name('tax-rates.end');
     Route::post('translations', [TranslationController::class, 'import'])->name('translations.import');
-    Route::put('tax-rates/{country}/{rate}', [DictionaryActionController::class, 'endTaxRate'])->where('country', '[A-Za-z]{2}')->name('tax-rates.end');
 });

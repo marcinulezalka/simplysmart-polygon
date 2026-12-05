@@ -1,4 +1,4 @@
-{{-- Tłumaczenia (Http\Controllers\Panel\TranslationController): pobranie szablonu każdego włączonego języka z postępem
+{{-- Tłumaczenia (Http\Controllers\Panel\Dictionaries\TranslationController): pobranie szablonu każdego włączonego języka z postępem
 uzupełnienia, eksport wszystkich języków, pusty szablon nowego języka i — z $canManage — przesłanie plików JSON.
 $translationLanguages: list<array{language: Language, counts: array{translated: int, all: int, percent: float}}>, $source: string. --}}
 <p class="pg-panel__lead">{{ text('polygon::panel.dictionaries.translations.lead', ['source' => $source]) }}</p>

@@ -61,9 +61,9 @@ enum SetupStep: string
         return match ($this) {
             self::Installation => ['dashboard', []],
             self::Administrators => ['administrators.index', []],
-            self::ExchangeRates => ['dictionaries.index', ['tab' => DictionaryTab::ExchangeRates->value]],
-            self::Holidays => ['dictionaries.index', ['tab' => DictionaryTab::Holidays->value]],
-            self::TaxRates => ['dictionaries.index', ['tab' => DictionaryTab::TaxRates->value]],
+            self::ExchangeRates => [DictionaryTab::ExchangeRates->routeName(), []],
+            self::Holidays => [DictionaryTab::Holidays->routeName(), []],
+            self::TaxRates => [DictionaryTab::TaxRates->routeName(), []],
             self::UnitTypes => ['unit-types.index', []],
             self::Organizations => ['organizations.index', []],
             self::Owners => ['owners.index', []],

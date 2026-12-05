@@ -32,12 +32,23 @@ enum DictionaryTab: string implements HasLabel
     case MeasureUnits = 'measure-units';
     case Translations = 'translations';
 
+    /** Przedrostek krótkich nazw tras słowników panelu. */
+    public const string ROUTE_PREFIX = 'dictionaries.';
+
     /**
      * Słownik wpisów włączanych przez administratora; null — zakładka innego rodzaju.
      */
     public function dictionary(): ?Dictionary
     {
         return Dictionary::tryFrom($this->value);
+    }
+
+    /**
+     * Krótka nazwa trasy zakładki (`dictionaries.<zakładka>`, kontroler w Http\Controllers\Panel\Dictionaries).
+     */
+    public function routeName(): string
+    {
+        return self::ROUTE_PREFIX . $this->value;
     }
 
     public function label(): string

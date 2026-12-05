@@ -61,7 +61,7 @@ class PanelTranslationsTest extends ZoneTestCase
     {
         $this->signedIn($this->support(), 'polygon');
 
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'translations']))->assertOk()
+        $this->get(route('polygon.dictionaries.translations'))->assertOk()
             ->assertSee('angielski')->assertDontSee('niemiecki')->assertSee('Pusty szablon nowego języka')->assertSee('Prześlij tłumaczenia');
 
         $download = $this->get(route('polygon.dictionaries.translations.download', ['language' => 'en']))->assertOk()
@@ -97,7 +97,7 @@ class PanelTranslationsTest extends ZoneTestCase
     public function test_viewers_download_but_cannot_upload(): void
     {
         $this->signedIn($this->polygonAccount('Viewer', 'viewer@example.com', ['support']), 'polygon');
-        $this->get(route('polygon.dictionaries.index', ['tab' => 'translations']))->assertOk()->assertDontSee('Prześlij tłumaczenia');
+        $this->get(route('polygon.dictionaries.translations'))->assertOk()->assertDontSee('Prześlij tłumaczenia');
         $this->get(route('polygon.dictionaries.translations.export'))->assertOk();
         $this->post(route('polygon.dictionaries.translations.import'), ['files' => [$this->upload('en.json', [])]])->assertForbidden();
 
