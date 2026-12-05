@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Http\Controllers\Account;
 
-use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\RedirectResponse;
+use Simplysmart\Polygon\Http\FileResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Redirector;
@@ -42,19 +42,13 @@ final readonly class AvatarController
         private CurrentAccount $account,
         private AccountAvatar $avatars,
         private Redirector $redirect,
-        private ResponseFactory $responses,
     ) {}
 
     public function show(): Response
     {
         $file = $this->avatars->file($this->account->require()) ?? throw new NotFoundHttpException();
 
-        return $this->responses->make($file->contents, Response::HTTP_OK, [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => "default-src 'none'",
-        ]);
+        return FileResponse::image($file->contents, $file->mimeType, 'avatar.' . $file->extension());
     }
 
     public function store(Request $request): RedirectResponse

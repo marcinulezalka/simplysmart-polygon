@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Http\Controllers\Panel;
 
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Simplysmart\Polygon\Http\FileResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Simplysmart\Polygon\Http\StatusMessage;
@@ -26,6 +26,7 @@ use Simplysmart\Polygon\Translation\TranslationFileRejected;
 use Simplysmart\Polygon\Translation\TranslationImport;
 use Simplysmart\Polygon\Translation\TranslationLanguages;
 use Simplysmart\Polygon\Translation\TranslationTemplate;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -46,19 +47,19 @@ final readonly class TranslationController
         private Redirector $redirect,
     ) {}
 
-    public function download(string $language): JsonResponse
+    public function download(string $language): Response
     {
         $code = in_array($language, $this->languages->codes(), true) ? $language : throw new NotFoundHttpException();
 
         return $this->json($this->template->for($code, $this->languages->source()), 'translations-' . $code . '.json');
     }
 
-    public function template(): JsonResponse
+    public function template(): Response
     {
         return $this->json($this->template->blank($this->languages->source()), 'translations-template.json');
     }
 
-    public function export(): JsonResponse
+    public function export(): Response
     {
         return $this->json($this->template->all($this->languages->codes(), $this->languages->source()), 'translations.json');
     }
@@ -105,8 +106,8 @@ final readonly class TranslationController
     /**
      * @param array<string, mixed> $data
      */
-    private function json(array $data, string $filename): JsonResponse
+    private function json(array $data, string $filename): Response
     {
-        return new JsonResponse($data, 200, ['Content-Disposition' => 'attachment; filename="' . $filename . '"'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return FileResponse::attachment(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 'application/json', $filename);
     }
 }

@@ -65,7 +65,7 @@ class PanelTranslationsTest extends ZoneTestCase
             ->assertSee('angielski')->assertDontSee('niemiecki')->assertSee('Pusty szablon nowego języka')->assertSee('Prześlij tłumaczenia');
 
         $download = $this->get(route('polygon.dictionaries.translations.download', ['language' => 'en']))->assertOk()
-            ->assertHeader('Content-Disposition', 'attachment; filename="translations-en.json"');
+            ->assertHeader('Content-Disposition', 'attachment; filename=translations-en.json');
         $download->assertJsonFragment(['polygon::actions.save' => ['source' => 'Zapisz', 'translation' => 'Save']]);
         $this->get(route('polygon.dictionaries.translations.download', ['language' => 'de']))->assertNotFound();
         $this->get(route('polygon.dictionaries.translations.download', ['language' => 'pl']))->assertNotFound();

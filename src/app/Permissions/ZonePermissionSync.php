@@ -34,16 +34,7 @@ final readonly class ZonePermissionSync
     public function sync(ZoneInstall $zone, bool $prune): ZonePermissionSyncReport
     {
         $report = new ZonePermissionSyncReport($zone->zone, $prune);
-
-        foreach ($zone->permissions as $name) {
-            $this->entry(Permission::class, $name, $zone->zone, $report);
-        }
-
-        $this->registrar->forgetCachedPermissions();
-
-        foreach ($zone->roles as $name => $permissions) {
-            $this->entry(Role::class, $name, $zone->zone, $report)->syncPermissions($permissions);
-        }
+        $this->ensure($zone, $report);
 
         $required = array_column(RequiredRole::cases(), 'value');
         $this->stale(Permission::class, $zone->permissions, $zone->zone, $prune, $report);
@@ -54,21 +45,43 @@ final readonly class ZonePermissionSync
     }
 
     /**
+     * Zakłada brakujące uprawnienia i role strefy z plików i ustawia rolom uprawnienia z pliku. Z raportem przywraca też
+     * wpisy usunięte miękko i zapisuje zmiany; bez raportu (instalacja, Install\ZoneInstaller) usuniętych nie rusza.
+     */
+    public function ensure(ZoneInstall $zone, ?ZonePermissionSyncReport $report = null): void
+    {
+        foreach ($zone->permissions as $name) {
+            $this->entry(Permission::class, $name, $zone->zone, $report);
+        }
+
+        // Spatie szuka uprawnień ról w cache rejestru: nowe uprawnienia muszą być w nim przed syncPermissions().
+        $this->registrar->forgetCachedPermissions();
+
+        foreach ($zone->roles as $name => $permissions) {
+            $this->entry(Role::class, $name, $zone->zone, $report)->syncPermissions($permissions);
+        }
+    }
+
+    /**
+     * Wpis guarda o tej nazwie (także usunięty, bo nazwa zostaje zajęta); brakujący zakłada aktywny.
+     *
      * @template TModel of Permission|Role
      *
      * @param class-string<TModel> $model
      *
      * @return TModel
      */
-    private function entry(string $model, string $name, string $guard, ZonePermissionSyncReport $report): Permission|Role
+    private function entry(string $model, string $name, string $guard, ?ZonePermissionSyncReport $report): Permission|Role
     {
         $entry = $model::withTrashed()->where(ColumnNames::NAME, $name)->where(PermissionTables::GUARD_NAME, $guard)->first();
 
         if ($entry === null) {
             $entry = new $model();
             $entry->forceFill([ColumnNames::NAME => $name, PermissionTables::GUARD_NAME => $guard, ColumnNames::IS_ACTIVE => true])->save();
-            $report->created[] = $this->label($model, $name);
-        } elseif ($entry->trashed()) {
+            if ($report !== null) {
+                $report->created[] = $this->label($model, $name);
+            }
+        } elseif ($report !== null && $entry->trashed()) {
             $entry->restore();
             $report->restored[] = $this->label($model, $name);
         }

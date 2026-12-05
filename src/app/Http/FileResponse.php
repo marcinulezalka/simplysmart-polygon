@@ -54,6 +54,22 @@ final class FileResponse
     }
 
     /**
+     * Prywatny obrazek z dysku (awatar, logo) otwierany w przeglądarce, z `default-src 'none'` (SVG bez skryptów);
+     * `$maxAgeSeconds` > 0 pozwala przeglądarce trzymać go prywatnie (adres z numerem wersji), 0 — bez pamięci podręcznej.
+     */
+    public static function image(string $contents, string $mime, string $name, int $maxAgeSeconds = 0): Response
+    {
+        $response = self::make(HeaderUtils::DISPOSITION_INLINE, $contents, $mime, $name);
+        $response->headers->set('Content-Security-Policy', "default-src 'none'");
+
+        if ($maxAgeSeconds > 0) {
+            $response->headers->set('Cache-Control', 'private, max-age=' . $maxAgeSeconds);
+        }
+
+        return $response;
+    }
+
+    /**
      * Nazwa pliku bez znaków sterujących, ukośników i cudzysłowów; pusta po oczyszczeniu — DEFAULT_NAME.
      */
     public static function safeName(string $name): string

@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Http\Controllers\Panel;
 
-use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\RedirectResponse;
+use Simplysmart\Polygon\Http\FileResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Redirector;
@@ -36,6 +36,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class OrganizationLogoController
 {
+    /** Podgląd logo trzymany prywatnie przez przeglądarkę (adres z numerem wersji). */
+    private const int MAX_AGE_SECONDS = 86_400;
+
     public const string FILE = 'logo';
 
     public function __construct(
@@ -46,16 +49,11 @@ final readonly class OrganizationLogoController
         private UrlGenerator $urls,
     ) {}
 
-    public function show(string $organization, ResponseFactory $responses): Response
+    public function show(string $organization): Response
     {
         $file = $this->logos->file($this->find($organization)) ?? throw new NotFoundHttpException();
 
-        return $responses->make($file->contents, Response::HTTP_OK, [
-            'Content-Type' => $file->mimeType,
-            'Cache-Control' => 'private, max-age=86400',
-            'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => "default-src 'none'",
-        ]);
+        return FileResponse::image($file->contents, $file->mimeType, 'logo.' . $file->extension(), self::MAX_AGE_SECONDS);
     }
 
     public function store(Request $request, string $organization): RedirectResponse
