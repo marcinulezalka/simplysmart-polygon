@@ -131,6 +131,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- Panel na telefonie: tabele układają wiersze w karty „etykieta — wartość” (`resources/js/responsive-tables.js`) zamiast
+  przewijać się w bok, strona nie przewija się już w poziomie (ukryte nagłówki kolumn wychodziły poza `.pg-table-wrap`),
+  bieżąca zakładka przewija się do widoku, a krawędź paska z kolejnymi zakładkami wygasa (`resources/js/scroll-hints.js`).
+  Kafelki pulpitu jako lista z ikoną, cały wiersz kroku konfiguracji klikalny, filtry na całą szerokość, statystyki zgód
+  w dwóch kolumnach, odstęp przed wyborem ikony typu jednostki. Strona bezpieczeństwa konta ma link „Wróć do aplikacji”,
+  a link powrotu do organizacji — tekst bez strzałki (jak w strefach).
 - Słowniki panelu: jeden kontroler na słownik (`Http\Controllers\Panel\Dictionaries` — kraje, języki, waluty, kursy
   walut, święta, stawki VAT, jednostki miar, tłumaczenia) zamiast `Panel\DictionaryController`
   i `Panel\DictionaryActionController`; wspólne `DictionaryScreen` i `EntryDictionary`. Każda zakładka ma trasę

@@ -2,6 +2,7 @@
 
 - [Tabela](#table)
 - [Szeroka tabela](#wide)
+- [Tabela w panelu na telefonie](#stack)
 
 Tabela danych M3: nagłówki `title-small`, wiersze 52 px, linie `outline-variant`, najechanie podświetla wiersz. Liczby wyrównane do prawej (`.pg-table__number`).
 
@@ -34,3 +35,16 @@ Na wąskim ekranie tabela przewija się w `.pg-table-wrap` z `tabindex="0"`, rol
     </table>
 </div>
 ```
+
+<a name="stack"></a>
+## Tabela w panelu na telefonie
+
+W panelu (`resources/js/panel.js`) `stackTables()` z `resources/js/responsive-tables.js` wpisuje każdej komórce nagłówek
+jej kolumny w `data-label`, a tabeli — `data-pg-stack`. Poniżej 600 px (klasa okna compact) wiersz staje się kartą:
+pierwsza komórka to tytuł, pozostałe — pary „etykieta — wartość”, komórka bez widocznego nagłówka (akcje) idzie na całą
+szerokość z przyciskami do prawej. Nagłówki zostają dla czytników ekranu. Bez JS tabela przewija się w `.pg-table-wrap`.
+Tabela, którą lepiej porównywać w kolumnach, dostaje `data-pg-table-scroll` i zostaje przewijana.
+
+Pasek zakładek (`.pg-tabs`) przewija bieżącą zakładkę do widoku i wygasza krawędź, za którą są kolejne
+(`initScrollHints()` z `resources/js/scroll-hints.js`).
+

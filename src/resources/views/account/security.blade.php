@@ -4,6 +4,9 @@
 @section('title', text('account.security_title'))
 
 @section('panel')
+    @if (Route::has($zone->routeName('dashboard')))
+        <p class="pg-sign-in__links"><a class="pg-sign-in__link" href="{{ route($zone->routeName('dashboard')) }}"><x-polygon::icon name="home" />{{ text('account.back_to_app') }}</a></p>
+    @endif
     <section>
         <h2>{{ text('account.pin_title') }}</h2>
         @if ($account->hasPin())

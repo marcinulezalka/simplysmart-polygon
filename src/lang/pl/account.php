@@ -60,6 +60,7 @@ return [
     'devices_revoked' => 'Urządzenie nie jest już zaufane: logowanie na nim znowu wymaga kodu z e-maila.',
     'pin_length' => 'PIN: :min–:max cyfr',
     'security_title' => 'Bezpieczeństwo',
+    'back_to_app' => 'Wróć do aplikacji',
     'sign_out_everywhere' => 'Wyloguj ze wszystkich urządzeń',
     'signed_out_everywhere' => 'Wylogowano ze wszystkich urządzeń.',
     'screen_lock' => [

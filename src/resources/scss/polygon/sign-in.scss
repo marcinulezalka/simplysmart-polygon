@@ -39,7 +39,7 @@
 .pg-sign-in__links--center { justify-content: center; }
 .pg-sign-in__links form { display: contents; }
 // Odnośnik jako przycisk tekstowy M3: cel 40 px wysokości (WCAG 2.5.8), podkreślenie przy najechaniu i fokusie.
-.pg-sign-in__link { position: relative; display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 0.75rem; border: 0; border-radius: var(--md-sys-shape-corner-full); background: none; color: var(--md-sys-color-primary); font: var(--md-sys-typescale-label-large); letter-spacing: var(--md-sys-typescale-label-tracking); text-decoration: none; cursor: pointer; }
+.pg-sign-in__link { position: relative; display: inline-flex; gap: 0.5rem; align-items: center; min-height: 2.5rem; padding: 0 0.75rem; border: 0; border-radius: var(--md-sys-shape-corner-full); background: none; color: var(--md-sys-color-primary); font: var(--md-sys-typescale-label-large); letter-spacing: var(--md-sys-typescale-label-tracking); text-decoration: none; cursor: pointer; }
 .pg-sign-in__link:hover, .pg-sign-in__link:focus-visible { background: color-mix(in srgb, var(--md-sys-color-primary) var(--md-sys-state-hover-opacity), transparent); text-decoration: underline; text-underline-offset: 0.1875rem; }
 .pg-sign-in__link:disabled { color: color-mix(in srgb, var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-opacity), transparent); text-decoration: none; cursor: not-allowed; }
 

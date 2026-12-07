@@ -211,7 +211,7 @@ a.pg-list__item, button.pg-list__item { @include state-layer; width: 100%; borde
 
 // —— Tabele ————————————————————————————————————————————————————————————————————————————————————————————————————————————
 // Szeroka tabela przewija się w `.pg-table-wrap` (z `tabindex="0"` i nazwą — przewijanie klawiaturą, WCAG 2.1.1 i 1.4.10).
-.pg-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); scrollbar-width: thin; }
+.pg-table-wrap { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); scrollbar-width: thin; }
 .pg-table { width: 100%; border-collapse: collapse; color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-medium); letter-spacing: var(--md-sys-typescale-body-tracking); }
 .pg-table caption { padding: 0.75rem 1rem; font: var(--md-sys-typescale-title-medium); text-align: left; }
 .pg-table th, .pg-table td { height: 3.25rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); text-align: left; vertical-align: middle; }
@@ -222,6 +222,10 @@ a.pg-list__item, button.pg-list__item { @include state-layer; width: 100%; borde
 
 // —— Zakładki (primary tabs) ———————————————————————————————————————————————————————————————————————————————————————————
 .pg-tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+// Krawędź z ukrytymi zakładkami wygasa (resources/js/scroll-hints.js ustawia data-pg-scroll-before/after).
+.pg-tabs[data-pg-scroll-before] { mask-image: linear-gradient(to right, transparent, #000 2.5rem); }
+.pg-tabs[data-pg-scroll-after] { mask-image: linear-gradient(to left, transparent, #000 2.5rem); }
+.pg-tabs[data-pg-scroll-before][data-pg-scroll-after] { mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
 .pg-tabs__tab { @include state-layer; display: inline-flex; flex: none; gap: 0.5rem; align-items: center; justify-content: center; box-sizing: border-box; min-height: 3rem; padding: 0 1rem; border: 0; background: none; color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-title-small); letter-spacing: var(--md-sys-typescale-label-tracking); text-decoration: none; cursor: pointer; }
 .pg-tabs__tab[aria-current], .pg-tabs__tab[aria-selected='true'] { color: var(--md-sys-color-primary); }
 .pg-tabs__tab[aria-current]::after, .pg-tabs__tab[aria-selected='true']::after { content: ''; position: absolute; right: 0.5rem; bottom: 0; left: 0.5rem; height: 0.1875rem; border-radius: 0.1875rem 0.1875rem 0 0; background: var(--md-sys-color-primary); }

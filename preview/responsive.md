@@ -20,7 +20,7 @@ Układy dopasowują się do klas okna Material Design 3, nie do urządzeń. Zmni
 ## Zasady
 
 - Progi w `rem`, więc powiększony tekst (`aa`, `aaa`, zoom przeglądarki) przełącza układ na węższy, zamiast ucinać treść.
-- Bez poziomego przewijania strony przy 320 px szerokości (WCAG 1.4.10); szerokie tabele przewijają się we własnym regionie z fokusem ([Tabele](tables.md#wide)).
+- Bez poziomego przewijania strony przy 320 px szerokości (WCAG 1.4.10); szerokie tabele przewijają się we własnym regionie z fokusem ([Tabele](tables.md#wide)), a w panelu układają wiersze w karty ([Tabele](tables.md#stack)).
 - Tekst w `rem` i bez stałych wysokości bloków tekstu, więc zwiększone odstępy liter, słów i wierszy nie gubią treści (WCAG 1.4.12).
 - Cel dotyku każdej kontrolki co najmniej 24 × 24 px, przycisków 48 × 48 px (WCAG 2.5.8).
 - Treść czytelna do 75 znaków w wierszu.

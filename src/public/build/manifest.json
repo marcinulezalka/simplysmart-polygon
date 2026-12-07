@@ -39,7 +39,7 @@
     ]
   },
   "resources/js/panel.js": {
-    "file": "assets/panel-BFjEx10q.js",
+    "file": "assets/panel-CFHsBDN7.js",
     "name": "panel",
     "src": "resources/js/panel.js",
     "isEntry": true,
@@ -112,7 +112,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/components.scss": {
-    "file": "assets/components-9WHt1GYr.css",
+    "file": "assets/components-CE8UjwWS.css",
     "name": "components",
     "names": [
       "components.css"
@@ -130,7 +130,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/panel.scss": {
-    "file": "assets/panel-BB9DN_j7.css",
+    "file": "assets/panel-C1T3Eqn1.css",
     "name": "panel",
     "names": [
       "panel.css"
@@ -148,7 +148,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/sign-in.scss": {
-    "file": "assets/sign-in-Dj-aLaxA.css",
+    "file": "assets/sign-in-BFNs1TB2.css",
     "name": "sign-in",
     "names": [
       "sign-in.css"

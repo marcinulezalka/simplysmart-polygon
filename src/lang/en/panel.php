@@ -111,7 +111,7 @@ return [
         'department' => 'Department',
         'level' => 'level :level',
         'empty' => 'No organizations.',
-        'back' => '← All organizations',
+        'back' => 'All organizations',
         'no_unit_type' => 'No type',
         'top_level' => 'Top level',
         'no_country' => 'Not given',

@@ -8,6 +8,8 @@
  */
 
 import { saveAccountPreference, savePreference } from './preferences.js';
+import { stackTables } from './responsive-tables.js';
+import { initScrollHints } from './scroll-hints.js';
 import './rich-text.js';
 import './attributes-editor.js';
 
@@ -56,3 +58,6 @@ const bar = document.querySelector('[data-pg-panel-bar]');
 const markScrolled = () => bar?.classList.toggle('is-scrolled', window.scrollY > 0);
 document.addEventListener('scroll', markScrolled, { passive: true });
 markScrolled();
+
+stackTables();
+initScrollHints();

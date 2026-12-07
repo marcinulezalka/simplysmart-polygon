@@ -60,6 +60,7 @@ return [
     'devices_revoked' => 'The device is no longer trusted: signing in on it requires an e-mail code again.',
     'pin_length' => 'PIN: :min–:max digits',
     'security_title' => 'Security',
+    'back_to_app' => 'Back to the app',
     'sign_out_everywhere' => 'Sign out of all devices',
     'signed_out_everywhere' => 'Signed out of all devices.',
     'screen_lock' => [

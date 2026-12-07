@@ -137,6 +137,15 @@ class PanelProfileTest extends ZoneTestCase
         $this->assertSame([], Storage::disk('avatars')->allFiles());
     }
 
+    public function test_the_security_page_leads_back_to_the_app(): void
+    {
+        $this->signedInAccount('Anna Nowak');
+
+        $this->get(route('polygon.account.security'))->assertOk()
+            ->assertSee('href="' . route('polygon.dashboard') . '"', false)
+            ->assertSee('Wróć do aplikacji');
+    }
+
     public function test_guests_do_not_see_the_profile(): void
     {
         $this->get(route('polygon.account.profile'))->assertRedirect(route('polygon.auth.login'));
