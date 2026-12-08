@@ -10,7 +10,9 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
     $icon = static fn (string $name, string $class) => $icons->svg($name, ['class' => $class, 'aria-hidden' => 'true', 'focusable' => 'false']);
     $arrowIcons = \Simplysmart\Polygon\Icons\IconifyCollection::load(\Simplysmart\Polygon\Providers\PolygonServiceProvider::ROOT . '/resources/icons/line-md.json');
 
-    $progress = 73;
+    // 100 = start: błyskawica napełnia się do końca, a formularz zostaje na miejscu (bez odliczania do ponownego
+    // naładowania) — resources/js/prelaunch.js (`launched`).
+    $progress = 100;
     $waitSeconds = 15;
 
     $steps = ['concept' => 25, 'design' => 50, 'build' => 75, 'start' => 100];
@@ -181,7 +183,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                         </div>
                         <button type="button" class="pg-prelaunch__close" data-pg-prelaunch-close aria-label="{{ text('prelaunch.form.close') }}">{!! $icon('x', 'pg-icon') !!}</button>
                     </div>
-                    <div class="pg-prelaunch__form-wait">
+                    <div class="pg-prelaunch__form-wait" data-pg-prelaunch-wait>
                         <span data-pg-prelaunch-wait-label>{{ text('prelaunch.wait.form') }}</span>
                         <span class="pg-prelaunch__form-wait-bar" aria-hidden="true"><span data-pg-prelaunch-wait-fill style="width: 100%"></span></span>
                     </div>

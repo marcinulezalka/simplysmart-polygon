@@ -180,6 +180,9 @@
 .pg-prelaunch__apps { margin: 0; padding: 0; border: 0; }
 .pg-prelaunch__apps legend { margin-bottom: 0.375rem; padding: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.8125rem; font-weight: 500; }
 .pg-prelaunch__apps-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+// Aplikacje w formularzu zapisu w dwóch kolumnach, gdy karta ma miejsce (cały formularz mieści się bez przewijania),
+// w jednej na wąskim ekranie.
+.pg-prelaunch__form .pg-prelaunch__apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 .pg-prelaunch__app { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; box-sizing: border-box; padding: 0.5rem 0.75rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); cursor: pointer; }
 .pg-prelaunch__app:has(input:checked) { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .pg-prelaunch__app:has(input:checked) .pg-prelaunch__app-desc { color: var(--md-sys-color-on-secondary-container); }

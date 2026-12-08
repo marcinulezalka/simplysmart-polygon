@@ -131,6 +131,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- Strona startowa Polygon (`polygon.home`) na start: licznik do 100% (wszystkie etapy ukończone), a formularz zapisu
+  po pęknięciu błyskawicy zostaje na miejscu — bez paska odliczania i bez powrotu do animacji; aplikacje w formularzu
+  w dwóch kolumnach, gdy karta ma miejsce.
 - Panel na telefonie: tabele układają wiersze w karty „etykieta — wartość” (`resources/js/responsive-tables.js`) zamiast
   przewijać się w bok, strona nie przewija się już w poziomie (ukryte nagłówki kolumn wychodziły poza `.pg-table-wrap`),
   bieżąca zakładka przewija się do widoku, a krawędź paska z kolejnymi zakładkami wygasa (`resources/js/scroll-hints.js`).

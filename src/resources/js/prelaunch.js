@@ -69,6 +69,13 @@ export function initPrelaunch(options = {}) {
 
         const target = Math.max(1, Math.min(100, Number(root.dataset.pgProgress) || 73));
         const waitSeconds = Math.max(5, Math.min(60, Number(root.dataset.pgWaitSeconds) || 15));
+        // Start (100%): po pęknięciu formularz zostaje — bez paska odliczania i bez powrotu do napełniania.
+        const launched = target >= 100;
+        const waitEl = root.querySelector('[data-pg-prelaunch-wait]');
+
+        if (launched && waitEl) {
+            waitEl.hidden = true;
+        }
         const MS = { fill: 4200, hold: 1400, crack: 1100, reset: 700 };
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         const moreContrast = window.matchMedia?.('(prefers-contrast: more)');
@@ -245,6 +252,10 @@ export function initPrelaunch(options = {}) {
             showStage(false);
             form.hidden = false;
             errorEl.hidden = true;
+
+            if (launched) {
+                return;
+            }
 
             if (rechargeEl) {
                 rechargeEl.hidden = false;
