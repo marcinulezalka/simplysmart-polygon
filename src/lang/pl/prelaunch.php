@@ -44,7 +44,8 @@ return [
         'close' => 'Zamknij formularz i wróć do animacji',
         'email' => 'E-mail',
         'email_placeholder' => 'twoj@email.pl',
-        'apps_legend' => 'Jakiej aplikacji brakuje Ci w codziennej pracy? (zaznacz dowolne)',
+        'industry' => 'Branża (opcjonalnie)',
+        'industry_placeholder' => 'np. medycyna, produkcja, edukacja',
         'privacy_note' => 'Jedna wiadomość w dniu startu. Bez spamu. Zasady przetwarzania danych:',
         'privacy_link' => 'polityka prywatności',
         'submit' => 'Powiadom mnie',
@@ -53,19 +54,11 @@ return [
     'sent' => [
         'title' => 'Jesteś na liście!',
         'subtitle' => 'Damy znać, gdy Polygon wystartuje.',
-        'body' => 'Dzięki za wskazanie, czego Ci brakuje — Twoje odpowiedzi pomogą mi ustalić kolejność modułów.',
+        'body' => 'Dzięki za zapis — wiadomość wyślę tylko w dniu startu.',
     ],
 
     'error' => 'Nie udało się zapisać. Spróbuj ponownie za chwilę.',
 
-    'apps' => [
-        'simplyQ' => ['name' => 'SimplyQ', 'description' => 'Monitoring jakości w zespole'],
-        'smartBoard' => ['name' => 'SmartBoard', 'description' => 'System zarządzania licencjami'],
-        'simplyTry' => ['name' => 'SimplyTry', 'description' => 'Zarządzanie środowiskiem deweloperskim'],
-        'elearning' => ['name' => 'E-learning', 'description' => 'Platforma szkoleń i kursów'],
-        'service' => ['name' => 'Serwis urządzeń', 'description' => 'System zarządzania serwisem'],
-        'planner' => ['name' => 'Planer produkcyjny', 'description' => 'Planowanie i harmonogram produkcji'],
-    ],
 
     'features' => [
         'zones' => ['title' => 'Strefy systemowe', 'description' => 'Odrębne logowanie, dedykowane sesje i zaawansowane zarządzanie uprawnieniami.'],
@@ -176,7 +169,7 @@ return [
                 'p1' => 'Przetwarzamy tylko dane, które są potrzebne:',
                 'items' => [
                     '1' => 'adres e-mail podany w formularzu zapisu na premierę,',
-                    '2' => 'aplikacje zaznaczone w formularzu jako potrzebne w Twojej pracy,',
+                    '2' => 'nazwa branży, jeśli wpiszesz ją w formularzu,',
                     '3' => 'dane techniczne: adres IP, typ przeglądarki i czas wejścia, zapisywane w dziennikach serwera i w plikach cookies niezbędnych do działania strony.',
                 ],
             ],
@@ -185,13 +178,13 @@ return [
                 'p1' => 'Dane przetwarzamy w następujących celach:',
                 'items' => [
                     '1' => 'wysłanie powiadomienia o premierze Polygon — na podstawie Twojej zgody (art. 6 ust. 1 lit. a RODO), wyrażonej zapisem w formularzu,',
-                    '2' => 'ustalenie kolejności budowy modułów na podstawie zaznaczonych aplikacji — w ramach naszego prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO),',
+                    '2' => 'ustalenie kolejności budowy modułów na podstawie podanych branż — w ramach naszego prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO),',
                     '3' => 'zapewnienie bezpieczeństwa strony i ochrona przed nadużyciami, np. ograniczenie liczby zapisów z jednego adresu IP — w ramach naszego prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO).',
                 ],
             ],
             'retention' => [
                 'heading' => 'Jak długo przechowujemy dane',
-                'p1' => 'Adres e-mail i wybrane aplikacje przechowujemy do wysłania powiadomienia o premierze albo do wycofania zgody — w zależności od tego, co nastąpi wcześniej.',
+                'p1' => 'Adres e-mail i nazwę branży przechowujemy do wysłania powiadomienia o premierze albo do wycofania zgody — w zależności od tego, co nastąpi wcześniej.',
                 'p2' => 'Dane techniczne w dziennikach serwera przechowujemy nie dłużej niż 30 dni, chyba że są potrzebne do wyjaśnienia nadużycia.',
             ],
             'recipients' => [
@@ -214,7 +207,7 @@ return [
             ],
             'voluntary' => [
                 'heading' => 'Dobrowolność i profilowanie',
-                'p1' => 'Podanie adresu e-mail jest dobrowolne, ale bez niego nie wyślemy powiadomienia o premierze. Zaznaczenie aplikacji jest w pełni opcjonalne.',
+                'p1' => 'Podanie adresu e-mail jest dobrowolne, ale bez niego nie wyślemy powiadomienia o premierze. Podanie branży jest w pełni opcjonalne.',
                 'p2' => 'Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany i nie profilujemy Cię na podstawie podanych danych.',
             ],
             'cookies' => [

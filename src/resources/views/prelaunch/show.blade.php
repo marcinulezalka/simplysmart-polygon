@@ -196,22 +196,10 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                                 <span class="pg-text-field__trailing" data-pg-prelaunch-email-alert hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" /></svg></span>
                                 <p class="pg-text-field__error" id="pg-prelaunch-email-error" data-pg-prelaunch-email-error hidden role="alert"></p>
                             </div>
-                            <fieldset class="pg-prelaunch__apps">
-                                <legend>{{ text('prelaunch.form.apps_legend') }}</legend>
-                                <div class="pg-prelaunch__apps-grid">
-                                    @foreach (\Simplysmart\Polygon\Prelaunch\PrelaunchApp::cases() as $app)
-                                        <label class="pg-prelaunch__app">
-                                            <input type="checkbox" name="apps[]" value="{{ $app->value }}" class="pg-prelaunch__app-input">
-                                            <span class="pg-prelaunch__app-check" aria-hidden="true">{!! $icon('check', 'pg-icon') !!}</span>
-                                            <span class="pg-prelaunch__app-icon">{!! $icon($app->icon(), 'pg-icon') !!}</span>
-                                            <span class="pg-prelaunch__app-text">
-                                                <span class="pg-prelaunch__app-name">{{ $app->label() }}</span>
-                                                <span class="pg-prelaunch__app-desc">{{ $app->description() }}</span>
-                                            </span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </fieldset>
+                            <div class="pg-text-field">
+                                <input class="pg-text-field__input" type="text" id="pg-prelaunch-industry" name="industry" maxlength="{{ \Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController::INDUSTRY_MAX_LENGTH }}" placeholder="{{ text('prelaunch.form.industry_placeholder') }}">
+                                <label class="pg-text-field__label" for="pg-prelaunch-industry">{{ text('prelaunch.form.industry') }}</label>
+                            </div>
                             <p class="pg-prelaunch__privacy">{{ text('prelaunch.form.privacy_note') }} <a href="{{ route(\Simplysmart\Polygon\Prelaunch\LegalDocument::Privacy->routeName()) }}">{{ text('prelaunch.form.privacy_link') }}</a>.</p>
                         </div>
                         <p class="pg-alert pg-alert--danger" data-pg-prelaunch-error hidden role="alert">{{ text('prelaunch.error') }}</p>

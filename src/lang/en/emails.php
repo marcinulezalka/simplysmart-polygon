@@ -80,8 +80,8 @@ return [
     'prelaunch_signup' => [
         'subject' => 'New Polygon prelaunch sign-up',
         'body' => 'Signed up: :email.',
-        'apps_label' => 'Missing:',
-        'apps_none' => 'no app selected',
+        'industry_label' => 'Industry:',
+        'industry_none' => 'not given',
     ],
 
 ];

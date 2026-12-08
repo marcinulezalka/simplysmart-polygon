@@ -17,18 +17,18 @@ use Illuminate\Config\Repository;
 use Illuminate\Contracts\Mail\Mailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Simplysmart\Polygon\Mail\PrelaunchSignUpMail;
-use Simplysmart\Polygon\Prelaunch\PrelaunchApp;
 use Simplysmart\Polygon\Support\PolygonConfig;
 
 /**
- * Zapis z publicznej strony startowej Polygon (`polygon.home`): adres i wybrane aplikacje (Prelaunch\PrelaunchApp)
- * trafiają jednym mailem (Mail\PrelaunchSignUpMail) do skrzynki wsparcia (`polygon.prelaunch.notify_email`).
+ * Zapis z publicznej strony startowej Polygon (`polygon.home`): adres i opcjonalna nazwa branży trafiają jednym mailem (Mail\PrelaunchSignUpMail) do skrzynki wsparcia (`polygon.prelaunch.notify_email`).
  * Wywoływane z JS strony (fetch), odpowiedź JSON.
  */
 final readonly class SignUpForPrelaunchController
 {
+    /** Najdłuższa nazwa branży — walidacja zgłoszenia i `maxlength` pola formularza. */
+    public const int INDUSTRY_MAX_LENGTH = 120;
+
     public function __construct(
         private Mailer $mailer,
         private Repository $config,
@@ -38,19 +38,17 @@ final readonly class SignUpForPrelaunchController
     {
         $validated = $request->validate([
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
-            'apps' => ['array'],
-            'apps.*' => [Rule::in(array_map(static fn(PrelaunchApp $app): string => $app->value, PrelaunchApp::cases()))],
+            'industry' => ['nullable', 'string', 'max:' . self::INDUSTRY_MAX_LENGTH],
         ]);
 
         /** @var string $email */
         $email = $validated['email'];
-        /** @var list<string> $appKeys */
-        $appKeys = $validated['apps'] ?? [];
-        $apps = array_values(array_filter(array_map(PrelaunchApp::tryFrom(...), $appKeys)));
+        /** @var string|null $industry */
+        $industry = $validated['industry'] ?? null;
 
         $this->mailer->to($this->config->string(PolygonConfig::PRELAUNCH_NOTIFY_EMAIL))->send(new PrelaunchSignUpMail(
             $email,
-            array_map(static fn(PrelaunchApp $app): string => $app->label(), $apps),
+            $industry,
         ));
 
         return new JsonResponse(['ok' => true]);

@@ -28,11 +28,11 @@ final class PrelaunchSignUpMail extends Mailable implements ShouldQueue
     use Queueable;
 
     /**
-     * @param list<string> $apps Nazwy wybranych aplikacji (etykiety, nie klucze).
+     * @param string|null $industry Nazwa branży wpisana w formularzu; `null`, gdy pole zostało puste.
      */
     public function __construct(
         public readonly string $email,
-        public readonly array $apps,
+        public readonly ?string $industry,
     ) {}
 
     public function envelope(): Envelope

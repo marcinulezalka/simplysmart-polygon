@@ -44,7 +44,8 @@ return [
         'close' => 'Close the form and return to the animation',
         'email' => 'Email',
         'email_placeholder' => 'you@email.com',
-        'apps_legend' => 'Which app is missing from your daily work? (pick any)',
+        'industry' => 'Industry (optional)',
+        'industry_placeholder' => 'e.g. healthcare, manufacturing, education',
         'privacy_note' => 'One message on launch day. No spam. How we process data:',
         'privacy_link' => 'privacy policy',
         'submit' => 'Notify me',
@@ -53,19 +54,11 @@ return [
     'sent' => [
         'title' => "You're on the list!",
         'subtitle' => "We'll let you know when Polygon launches.",
-        'body' => "Thanks for telling me what's missing — your answers help me decide which module comes first.",
+        'body' => "Thanks for signing up — I'll only write on launch day.",
     ],
 
     'error' => "Couldn't sign you up. Please try again shortly.",
 
-    'apps' => [
-        'simplyQ' => ['name' => 'SimplyQ', 'description' => 'Team quality monitoring'],
-        'smartBoard' => ['name' => 'SmartBoard', 'description' => 'License management system'],
-        'simplyTry' => ['name' => 'SimplyTry', 'description' => 'Development environment management'],
-        'elearning' => ['name' => 'E-learning', 'description' => 'Training and course platform'],
-        'service' => ['name' => 'Device service', 'description' => 'Service management system'],
-        'planner' => ['name' => 'Production planner', 'description' => 'Production planning and scheduling'],
-    ],
 
     'features' => [
         'zones' => ['title' => 'System zones', 'description' => 'Separate sign-in, dedicated sessions and advanced permission management.'],
@@ -176,7 +169,7 @@ return [
                 'p1' => 'We process only the data we need:',
                 'items' => [
                     '1' => 'the e-mail address given in the launch sign-up form,',
-                    '2' => 'the applications ticked in the form as needed in your work,',
+                    '2' => 'your industry, if you enter it in the form,',
                     '3' => 'technical data: IP address, browser type and time of visit, recorded in server logs and in cookies necessary for the site to work.',
                 ],
             ],
@@ -185,13 +178,13 @@ return [
                 'p1' => 'We process the data for the following purposes:',
                 'items' => [
                     '1' => 'sending the Polygon launch notification — based on your consent (Art. 6(1)(a) GDPR), given by signing up in the form,',
-                    '2' => 'deciding the order of building modules based on the ticked applications — our legitimate interest (Art. 6(1)(f) GDPR),',
+                    '2' => 'deciding the order of building modules based on the industries given — our legitimate interest (Art. 6(1)(f) GDPR),',
                     '3' => 'keeping the site secure and preventing abuse, e.g. limiting sign-ups from one IP address — our legitimate interest (Art. 6(1)(f) GDPR).',
                 ],
             ],
             'retention' => [
                 'heading' => 'How long we keep the data',
-                'p1' => 'We keep the e-mail address and chosen applications until the launch notification is sent or consent is withdrawn — whichever comes first.',
+                'p1' => 'We keep the e-mail address and industry until the launch notification is sent or consent is withdrawn — whichever comes first.',
                 'p2' => 'We keep technical data in server logs for no longer than 30 days, unless it is needed to investigate abuse.',
             ],
             'recipients' => [
@@ -214,7 +207,7 @@ return [
             ],
             'voluntary' => [
                 'heading' => 'Voluntariness and profiling',
-                'p1' => 'Giving your e-mail address is voluntary, but without it we cannot send the launch notification. Ticking applications is fully optional.',
+                'p1' => 'Giving your e-mail address is voluntary, but without it we cannot send the launch notification. Giving your industry is fully optional.',
                 'p2' => 'We make no automated decisions about you and do not profile you based on the data provided.',
             ],
             'cookies' => [

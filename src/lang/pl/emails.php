@@ -80,8 +80,8 @@ return [
     'prelaunch_signup' => [
         'subject' => 'Nowy zapis na starcie Polygon',
         'body' => 'Zapisał się: :email.',
-        'apps_label' => 'Czego brakuje:',
-        'apps_none' => 'nie zaznaczono żadnej aplikacji',
+        'industry_label' => 'Branża:',
+        'industry_none' => 'nie podano',
     ],
 
 ];

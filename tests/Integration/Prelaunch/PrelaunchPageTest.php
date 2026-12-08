@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Simplysmart\Polygon\Consent\ConsentCookie;
 use Simplysmart\Polygon\Enums\ColorTheme;
 use Simplysmart\Polygon\Enums\FontSize;
+use Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController;
 use Simplysmart\Polygon\Mail\PrelaunchSignUpMail;
 use Simplysmart\Polygon\Support\PolygonConfig;
 use Simplysmart\Polygon\View\ColorThemePreference;
@@ -39,7 +40,8 @@ class PrelaunchPageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Buduję Twoją');
-        $response->assertSee('SimplyQ');
+        $response->assertSee('name="industry"', false);
+        $response->assertDontSee('name="apps[]"', false);
         $response->assertSee(route('polygon.prelaunch.sign-up'), false);
         $response->assertSee('data-pg-consent-cookie="' . ConsentCookie::NAME . '"', false);
         $response->assertSee(route('polygon.privacy'), false);
@@ -130,7 +132,7 @@ class PrelaunchPageTest extends TestCase
 
         $response = $this->postJson(route('polygon.prelaunch.sign-up'), [
             'email' => 'visitor@example.com',
-            'apps' => ['simplyQ', 'planner'],
+            'industry' => 'Medycyna',
         ]);
 
         $response->assertOk();
@@ -139,7 +141,7 @@ class PrelaunchPageTest extends TestCase
         Mail::assertQueued(PrelaunchSignUpMail::class, function (PrelaunchSignUpMail $mail): bool {
             return $mail->hasTo(config()->string(PolygonConfig::PRELAUNCH_NOTIFY_EMAIL))
                 && $mail->email === 'visitor@example.com'
-                && $mail->apps === ['SimplyQ', 'Planer produkcyjny'];
+                && $mail->industry === 'Medycyna';
         });
     }
 
@@ -153,13 +155,23 @@ class PrelaunchPageTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_sign_up_rejects_an_unknown_app(): void
+    public function test_sign_up_without_industry_notifies_the_support_mailbox(): void
+    {
+        Mail::fake();
+
+        $response = $this->postJson(route('polygon.prelaunch.sign-up'), ['email' => 'visitor@example.com', 'industry' => '']);
+
+        $response->assertOk();
+        Mail::assertQueued(PrelaunchSignUpMail::class, static fn(PrelaunchSignUpMail $mail): bool => $mail->industry === null);
+    }
+
+    public function test_sign_up_rejects_a_too_long_industry(): void
     {
         Mail::fake();
 
         $response = $this->postJson(route('polygon.prelaunch.sign-up'), [
             'email' => 'visitor@example.com',
-            'apps' => ['not-a-real-app'],
+            'industry' => str_repeat('a', SignUpForPrelaunchController::INDUSTRY_MAX_LENGTH + 1),
         ]);
 
         $response->assertStatus(422);
