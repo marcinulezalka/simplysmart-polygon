@@ -19,6 +19,10 @@
     "file": "assets/roboto-flex-latin-wght-normal-n-dP9qr2.woff2",
     "src": "resources/fonts/roboto-flex/roboto-flex-latin-wght-normal.woff2"
   },
+  "resources/images/articles/cta-polygon.jpg": {
+    "file": "assets/cta-polygon-CANjNy5A.jpg",
+    "src": "resources/images/articles/cta-polygon.jpg"
+  },
   "resources/js/documentation-example.js": {
     "file": "assets/documentation-example-4jOVDPuB.js",
     "name": "documentation-example",
@@ -110,6 +114,18 @@
     ],
     "src": "resources/scss/pinpad.scss",
     "isEntry": true
+  },
+  "resources/scss/polygon/article.scss": {
+    "file": "assets/article-B-KqYGJW.css",
+    "name": "article",
+    "names": [
+      "article.css"
+    ],
+    "src": "resources/scss/polygon/article.scss",
+    "isEntry": true,
+    "assets": [
+      "assets/cta-polygon-CANjNy5A.jpg"
+    ]
   },
   "resources/scss/polygon/components.scss": {
     "file": "assets/components-CE8UjwWS.css",

@@ -6,6 +6,7 @@ Mapa tematów — gdzie dopisać zmianę (skill `docs-after-tests` projektu czyt
 | --- | --- |
 | Tabele, kolumny standardowe, historia, modele, słowniki, organizacje, kalendarz, kontrahenci, najem, fakturowanie, nadawca „noreply” | [baza-danych.md](baza-danych.md) |
 | Strefy, układ paczki, logowanie, konta, kontekst organizacji, trasy i widoki stref | [strefy.md](strefy.md) |
+| Publiczne artykuły `/artykuly/<tytuł>` | [artykuly.md](artykuly.md) |
 | Pliki instalacji (strefy, uprawnienia, role, konta, organizacje) | [instalacja.md](instalacja.md) |
 | Teksty, helpery `text_*` / `local_*`, eksport i import tłumaczeń | [tlumaczenia.md](tlumaczenia.md) |
 | Vite paczek, `@packageAssets`, tryby kolorystyczne, motyw Material Design 3, bazowe zasady UI stref | [assety.md](assety.md) |

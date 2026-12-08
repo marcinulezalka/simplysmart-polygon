@@ -1,0 +1,134 @@
+// Publiczne strony artykułów (views/articles/, docs/artykuly.md): nawigacja z lewej (kategorie, archiwum), lista,
+// artykuł z nagłówkiem z okładką, hashtagami i izometrycznymi diagramami `.pg-iso` z paczek. Kolory tylko z tokenów M3, więc działa w każdym trybie.
+
+.pg-article { box-sizing: border-box; max-width: 86rem; margin: 0 auto; padding: 1rem; font-size: 1.0625rem; line-height: 1.65; }
+.pg-article *, .pg-article *::before, .pg-article *::after { box-sizing: border-box; }
+.pg-article h1, .pg-article h2 { margin: 0; font-weight: 400; line-height: 1.15; text-wrap: balance; }
+.pg-article h1 { font-size: clamp(2.25rem, 5vw, 3.5625rem); }
+.pg-article__bar { padding: 0.5rem 0.75rem 1.5rem; }
+.pg-article__bar a { display: inline-flex; align-items: center; min-height: 3rem; color: inherit; }
+.pg-article__layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+.pg-article__main { min-width: 0; }
+.pg-article__nav { position: sticky; top: 1rem; padding: 0.5rem 0.75rem; font-size: 0.9375rem; line-height: 1.4; }
+.pg-article__nav h2 { margin: 0 0 0.5rem; padding: 0 0.75rem; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; font-weight: 500; letter-spacing: 0.02em; }
+.pg-article__nav h2 ~ h2 { margin-top: 1.5rem; }
+.pg-article__nav ul { margin: 0; padding: 0; list-style: none; }
+.pg-article__nav ul ul { padding-left: 0.75rem; }
+.pg-article__nav a { display: flex; gap: 0.5rem; justify-content: space-between; align-items: center; min-height: 2.5rem; padding: 0.25rem 0.75rem; border-radius: var(--md-sys-shape-corner-full); color: inherit; text-decoration: none; }
+.pg-article__nav a:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.pg-article__nav a[aria-current] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-weight: 600; }
+.pg-article__nav a span { color: var(--md-sys-color-on-surface-variant); font-size: 0.8125rem; }
+.pg-article__heading { padding: 0.5rem 0.75rem 1.5rem; }
+.pg-article__list { display: grid; gap: 1.5rem; padding: 0 0.75rem 3rem; }
+.pg-article__card { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-bottom: 1.5rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.pg-article__card img { display: block; width: 100%; height: auto; border-radius: var(--md-sys-shape-corner-large); }
+.pg-article__card h2 { margin: 0.75rem 0 0.5rem; font-size: 1.5rem; }
+.pg-article__card h2 a { color: inherit; text-decoration: none; }
+.pg-article__card h2 a:hover { text-decoration: underline; }
+.pg-article__card p { margin: 0 0 0.5rem; }
+.pg-article__tags { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 2.5rem 0 0; color: var(--md-sys-color-primary); font-weight: 500; }
+// Zachęta do pobrania PDF w treści artykułu: tło z paczki w `--pg-article-download-image` (np. `url(…)` w atrybucie style),
+// tekst i przycisk na jasnej lewej części z nakładką, więc kolory tekstu są stałe (kontrast WCAG) we wszystkich trybach.
+.pg-article__download { display: flex; flex-direction: column; gap: 1.25rem; align-items: flex-start; margin: 1.5rem 0 3rem; padding: clamp(1.25rem, 4vw, 2rem) clamp(1.25rem, 45%, 30rem) clamp(1.25rem, 4vw, 2rem) clamp(1.25rem, 4vw, 2rem); border-radius: var(--md-sys-shape-corner-extra-large); background: linear-gradient(90deg, rgb(232 248 241 / 0.9) 0%, rgb(232 248 241 / 0.8) 38%, rgb(232 248 241 / 0.3) 50%, rgb(232 248 241 / 0) 60%), var(--pg-article-download-image, none) right center / cover no-repeat #1d6b58; color: #10231c; }
+.pg-article__download .pg-button { background: #0f5c45; color: #fff; }
+.pg-article__download p { margin: 0; }
+.pg-article__download strong { display: block; font-size: 1.25rem; font-weight: 500; }
+.pg-article__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); gap: clamp(0.75rem, 4vw, 3.5rem); padding-right: 0.75rem; }
+.pg-article__hero img { display: block; width: 100%; height: auto; border-radius: var(--md-sys-shape-corner-extra-large); box-shadow: var(--md-sys-elevation-level1); }
+.pg-article__intro { display: flex; flex-direction: column; gap: 1.25rem; align-items: flex-start; justify-content: center; padding: 1rem 0.75rem; }
+.pg-article__lead { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 1.1875rem; line-height: 1.5; }
+.pg-article__meta { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.9375rem; }
+
+.pg-article__text { padding: clamp(1.5rem, 5vw, 3.5rem) 0.75rem; }
+.pg-article__text > h2 { margin: 3rem 0 0.75rem; font-size: 1.75rem; }
+.pg-article__text > p { margin: 0 0 1.1rem; }
+.pg-article__text ul, .pg-article__text ol { margin: 0 0 1.1rem; padding-left: 1.3rem; }
+.pg-article__text li { margin-bottom: 0.6rem; }
+.pg-article__text table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+.pg-article__text th, .pg-article__text td { padding: 0.9rem 0.9rem 0.9rem 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); text-align: left; vertical-align: top; }
+.pg-article__panel { border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container-low); box-shadow: var(--md-sys-elevation-level1); }
+aside.pg-article__panel, .pg-article__cta { margin: 3rem 0; padding: clamp(1.25rem, 4vw, 2rem); }
+aside.pg-article__panel h2, .pg-article__cta h2 { margin-bottom: 0.75rem; font-size: 1.5rem; }
+// Zachęta „Polygon wystartował”: baner z chipem (resources/images/articles/cta-polygon.jpg). Tekst na jasnej lewej części,
+// a jasna nakładka trzyma kontrast WCAG także tam, gdzie zieleń ciemnieje — więc kolory tekstu są stałe we wszystkich trybach.
+.pg-article__cta { padding-right: clamp(1.25rem, 45%, 30rem); border-radius: var(--md-sys-shape-corner-extra-large); background: linear-gradient(90deg, rgb(237 245 241 / 0.92) 0%, rgb(237 245 241 / 0.82) 38%, rgb(237 245 241 / 0.35) 50%, rgb(237 245 241 / 0) 60%), url('../../images/articles/cta-polygon.jpg') right center / cover no-repeat #1d5a48; color: #10231c; }
+.pg-article__cta h2 { color: #10231c; }
+.pg-article__cta p { margin: 0 0 1.25rem; color: #23392f; }
+.pg-article__cta .pg-button { background: #0f5c45; color: #fff; }
+.pg-article .pg-button { min-height: 3rem; text-decoration: none; }
+.pg-article__share { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding-top: 1.5rem; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.pg-article__share strong { width: 100%; }
+.pg-article__actions { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 0 -0.5rem; }
+.pg-article__action { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: var(--md-sys-shape-corner-full); background: transparent; color: var(--md-sys-color-on-surface-variant); cursor: pointer; }
+.pg-article__action:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); color: var(--md-sys-color-primary); }
+.pg-article__action:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.pg-article__action .pg-icon { width: 1.5rem; height: 1.5rem; }
+.pg-article__dialog p { margin: 0 0 1.25rem; }
+.pg-article__dialog .pg-text-field__input { width: 100%; }
+.pg-article__dialog .pg-article__copied { min-height: 1.5em; margin: 0.5rem 0 0; color: var(--md-sys-color-primary); }
+.pg-article__footer { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: 1.5rem 0.75rem 2rem; border-top: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); font-size: 0.9375rem; }
+.pg-article__footer a { color: inherit; }
+
+.pg-article__figure { margin: 2rem 0; }
+.pg-article__figure .pg-article__panel { border-radius: 0; background: none; box-shadow: none; }
+.pg-article__figure figcaption { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; padding: 1.25rem 0.5rem 0; font-size: 0.9375rem; line-height: 1.5; }
+.pg-article__figure figcaption div { display: flex; gap: 0.75rem; align-items: flex-start; }
+.pg-article__number { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+
+.pg-iso { display: block; width: 100%; height: auto; mask-image: linear-gradient(90deg, transparent, #000 8%); }
+.pg-iso .grid { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1.2; stroke-dasharray: 5 6; opacity: 0.55; }
+.pg-iso .sh { fill: var(--md-sys-color-outline-variant); opacity: 0.5; }
+.pg-iso .f { stroke: var(--md-sys-color-on-surface); stroke-width: 1.8; stroke-linejoin: round; }
+.pg-iso .top, .pg-iso .scr { fill: var(--md-sys-color-surface-container-lowest); }
+.pg-iso .lft { fill: var(--md-sys-color-surface-container); }
+.pg-iso .rgt { fill: var(--md-sys-color-surface-container-highest); }
+.pg-iso .wall { fill: var(--md-sys-color-tertiary-container); fill-opacity: 0.6; stroke-width: 1.4; }
+.pg-iso .pot { fill: var(--md-sys-color-primary-container); }
+.pg-iso .pot.top { fill: color-mix(in srgb, var(--md-sys-color-primary-container) 60%, var(--md-sys-color-surface)); }
+.pg-iso .pot.rgt { fill: color-mix(in srgb, var(--md-sys-color-primary-container) 80%, var(--md-sys-color-primary)); }
+.pg-iso .hex { fill: var(--md-sys-color-primary); stroke: var(--md-sys-color-on-surface); stroke-width: 1.5; stroke-linejoin: round; }
+.pg-iso .vent, .pg-iso .code { fill: none; stroke: var(--md-sys-color-on-surface); stroke-width: 2.2; stroke-linecap: round; }
+.pg-iso .led { fill: var(--md-sys-color-on-surface); }
+.pg-iso .vent.pot { stroke: var(--md-sys-color-on-primary-container); }
+.pg-iso .led.pot { fill: var(--md-sys-color-on-primary-container); }
+.pg-iso .way { fill: none; stroke: var(--md-sys-color-on-surface); stroke-width: 4; stroke-linejoin: round; }
+.pg-iso .off { stroke: var(--md-sys-color-outline); stroke-width: 3; stroke-dasharray: 3 7; }
+.pg-iso .atk, .pg-iso .ans { stroke-dasharray: 14 8; animation: pg-iso-flow 1.4s linear infinite; }
+.pg-iso .ans { stroke: var(--md-sys-color-primary); }
+.pg-iso .m-off { fill: var(--md-sys-color-outline); }
+.pg-iso .m-atk { fill: var(--md-sys-color-on-surface); }
+.pg-iso .m-ans { fill: var(--md-sys-color-primary); }
+.pg-iso .x { fill: none; stroke: var(--md-sys-color-error); stroke-width: 7; stroke-linecap: round; }
+.pg-iso .num circle { fill: var(--md-sys-color-primary); stroke: var(--md-sys-color-surface); stroke-width: 4; }
+.pg-iso .num text { fill: var(--md-sys-color-on-primary); font-size: 22px; font-weight: 700; text-anchor: middle; }
+.pg-iso .lab { fill: var(--md-sys-color-on-surface); font-size: 24px; font-weight: 600; paint-order: stroke; stroke: var(--md-sys-color-surface); stroke-width: 8px; stroke-linejoin: round; }
+
+@keyframes pg-iso-flow { to { stroke-dashoffset: -22; } }
+
+@media (max-width: 960px) {
+    .pg-article__layout { grid-template-columns: minmax(0, 1fr); }
+    .pg-article__nav { position: static; order: 2; border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 1.5rem; }
+}
+
+@media (max-width: 760px) {
+    .pg-article__hero, .pg-article__figure figcaption { grid-template-columns: minmax(0, 1fr); }
+    .pg-article__card { grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; }
+    .pg-article__download { padding-right: clamp(1.25rem, 4vw, 2rem); background: linear-gradient(90deg, rgb(232 248 241 / 0.95), rgb(232 248 241 / 0.88)), var(--pg-article-download-image, none) 85% center / cover no-repeat #1d6b58; }
+    .pg-article__cta { padding-right: clamp(1.25rem, 4vw, 2rem); background: linear-gradient(90deg, rgb(237 245 241 / 0.95), rgb(237 245 241 / 0.88)), url('../../images/articles/cta-polygon.jpg') 80% center / cover no-repeat #1d5a48; }
+    .pg-article__hero { padding-right: 0; }
+}
+
+@media (max-width: 600px) {
+    .pg-article { padding: 0.5rem; }
+    .pg-article__text thead { display: none; }
+    .pg-article__text tr { display: block; padding: 1rem 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+    .pg-article__text td, .pg-article__text tbody th { display: block; padding: 0.15rem 0; border: 0; }
+    .pg-article__text td::before { content: attr(data-l) ': '; font-weight: 600; }
+    .pg-iso .lab { font-size: 36px; }
+    .pg-iso .num circle { r: 28px; }
+    .pg-iso .num text { font-size: 32px; translate: 0 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pg-iso .atk, .pg-iso .ans { animation: none; }
+}

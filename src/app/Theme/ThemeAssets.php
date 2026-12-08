@@ -49,6 +49,13 @@ final class ThemeAssets
         ...self::THEMES,
     ];
 
+    /** @var list<string> Publiczna strona artykułu (views/articles/show.blade.php). */
+    public const array ARTICLE = [
+        'resources/scss/polygon/components.scss',
+        'resources/scss/polygon/article.scss',
+        ...self::THEMES,
+    ];
+
     /** @var list<string> Publiczna strona startowa Polygon (views/prelaunch/show.blade.php, legal.blade.php). */
     public const array PRELAUNCH = [
         'resources/scss/polygon/components.scss',

@@ -65,6 +65,7 @@ final class PolygonServiceProvider extends ServiceProvider
         EventLogServiceProvider::class,
         ConsentServiceProvider::class,
         DocumentationServiceProvider::class,
+        ArticlesServiceProvider::class,
     ];
 
     /**

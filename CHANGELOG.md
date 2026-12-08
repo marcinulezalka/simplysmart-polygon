@@ -6,6 +6,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Publiczne artykuły `/artykuly/<tytuł>` (`polygon.articles.show`, docs/artykuly.md): bez logowania i ciasteczek,
+  z podglądem linku, ikonami udostępniania (okno z adresem do skopiowania), LinkedIn, pobrania i druku PDF, hashtagami
+  i nawigacją z lewej (kategorie, archiwum lat i miesięcy) oraz listy `/artykuly`, `/artykuly/kategoria/<slug>`
+  i `/artykuly/archiwum/<rok>[/<miesiąc>]`. Polygon ma silnik (strony, trasy, style `ThemeAssets::ARTICLE`), a artykuły
+  dostarczają paczki przez `Contracts\PublicArticle` i `Articles\ArticleRegistry`.
 - Motyw Material Design 3 strefy `polygon` zamiast motywu Polygon: tokeny systemowe M3 `--md-sys-*` (role kolorów
   ze schematu tonal spot z koloru marki, kolory własne `success`, `warning`, `info`, skala typografii, kształty,
   elevation, stany, ruch) we wszystkich czterech trybach i komponenty M3 w `.pg-*` — przyciski (wypełniony, tonalny,

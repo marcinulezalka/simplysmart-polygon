@@ -40,6 +40,7 @@
     - [Nadawca „noreply”](baza-danych.md#22-nadawca-noreply-organizacji)
     - [Dokumenty prawne](baza-danych.md#23-dokumenty-prawne)
     - [Panel zarządzania](panel.md)
+    - [Artykuły](artykuly.md)
 - ## Frontend
     - [Assety paczek](assety.md)
     - [Tryby kolorystyczne](assety.md#tryby-kolorystyczne)
