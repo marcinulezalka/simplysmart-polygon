@@ -30,6 +30,7 @@ export default {
                 'resources/scss/polygon/components.scss',
                 'resources/scss/polygon/sign-in.scss',
                 'resources/scss/polygon/article.scss',
+                'resources/scss/polygon/site-footer.scss',
                 'resources/scss/polygon/document.scss',
                 'resources/scss/polygon/prelaunch.scss',
                 'resources/scss/polygon/theme.scss',

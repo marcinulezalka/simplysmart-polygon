@@ -53,6 +53,7 @@ final class ThemeAssets
     public const array ARTICLE = [
         'resources/scss/polygon/components.scss',
         'resources/scss/polygon/article.scss',
+        'resources/scss/polygon/site-footer.scss',
         ...self::THEMES,
     ];
 
@@ -60,6 +61,7 @@ final class ThemeAssets
     public const array PRELAUNCH = [
         'resources/scss/polygon/components.scss',
         'resources/scss/polygon/prelaunch.scss',
+        'resources/scss/polygon/site-footer.scss',
         ...self::THEMES,
         'resources/js/prelaunch.js',
     ];

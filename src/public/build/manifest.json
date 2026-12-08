@@ -116,7 +116,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/article.scss": {
-    "file": "assets/article-B-KqYGJW.css",
+    "file": "assets/article-CZ93FZHq.css",
     "name": "article",
     "names": [
       "article.css"
@@ -155,7 +155,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/prelaunch.scss": {
-    "file": "assets/prelaunch-Dlc4UR6W.css",
+    "file": "assets/prelaunch-DRJ9Wb8R.css",
     "name": "prelaunch",
     "names": [
       "prelaunch.css"
@@ -170,6 +170,15 @@
       "sign-in.css"
     ],
     "src": "resources/scss/polygon/sign-in.scss",
+    "isEntry": true
+  },
+  "resources/scss/polygon/site-footer.scss": {
+    "file": "assets/site-footer-RrcmEWvV.css",
+    "name": "site-footer",
+    "names": [
+      "site-footer.css"
+    ],
+    "src": "resources/scss/polygon/site-footer.scss",
     "isEntry": true
   },
   "resources/scss/polygon/theme.scss": {

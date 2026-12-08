@@ -1,0 +1,35 @@
+// Stopka publicznych stron Polygon (components/site-footer.blade.php) w Material Design 3: tylko tokeny `--md-sys-*`
+// (theme.scss), więc działa w trybie jasnym, ciemnym i WCAG. Efekt odsłaniania: treść strony leży w `.pg-site-sheet`
+// (warstwa wyżej, z tłem, zaokrąglonym dołem i cieniem), a stopka `position: sticky; bottom: 0` warstwę niżej — przy
+// przewijaniu na koniec strona „rozsuwa się” do góry i odsłania stopkę. Wyższa od okna stopka też działa: sticky nie
+// wychodzi poza kontener, więc na końcu przewijania stoi w zwykłym miejscu i da się ją przewinąć. Przy
+// `prefers-reduced-motion` bez warstw (WCAG 2.3.3). Treść ma co najmniej wysokość ekranu (krótka strona dopełniona
+// pustym tłem), więc stopka zawsze wyjeżdża spod niej przy przewijaniu. Układ płaski, jedna reguła na linię, jak prelaunch.scss.
+
+.pg-site-page { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; }
+.pg-site-sheet { position: relative; z-index: 1; display: flex; flex: 1 0 auto; flex-direction: column; min-height: 100dvh; padding-bottom: clamp(1rem, 3vw, 2.5rem); background: var(--md-sys-color-surface); }
+.pg-site-footer { --pg-site-footer-gap: clamp(1.5rem, 4vw, 3rem); position: relative; z-index: 0; box-sizing: border-box; overflow: hidden; background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font: var(--md-sys-typescale-body-medium); font-size: 0.9375rem; line-height: 1.5; }
+.pg-site-footer *, .pg-site-footer *::before, .pg-site-footer *::after { box-sizing: border-box; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .pg-site-sheet { border-radius: 0 0 var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large); box-shadow: var(--md-sys-elevation-level3); }
+    .pg-site-footer { position: sticky; bottom: 0; margin-top: calc(-1 * var(--md-sys-shape-corner-extra-large)); padding-top: var(--md-sys-shape-corner-extra-large); }
+}
+
+.pg-site-footer__inner { width: min(100% - 3rem, 77.5rem); margin: 0 auto; padding-top: var(--pg-site-footer-gap); }
+
+// Mapa strony: kolumny po 12rem, na telefonie jedna pod drugą; linki z polem kliknięcia 44 px (WCAG 2.5.5).
+.pg-site-footer__map { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem var(--pg-site-footer-gap); }
+.pg-site-footer__map h2 { margin: 0 0 0.25rem; color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-title-small); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; }
+.pg-site-footer__map ul { margin: 0; padding: 0; list-style: none; }
+.pg-site-footer a, .pg-site-footer button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--md-sys-color-on-surface); font: inherit; text-decoration: none; cursor: pointer; }
+.pg-site-footer a:hover, .pg-site-footer button:hover, .pg-site-footer a[aria-current="page"] { color: var(--md-sys-color-primary); text-decoration: underline; text-underline-offset: 0.1875rem; }
+.pg-site-footer :focus-visible { outline: var(--md-sys-focus-width, 3px) solid var(--md-sys-color-focus-ring, var(--md-sys-color-primary)); outline-offset: var(--md-sys-focus-offset, 2px); border-radius: var(--md-sys-shape-corner-extra-small, 4px); }
+.pg-site-footer [hidden] { display: none !important; }
+
+// Prawa autorskie: pierwsza kolumna mapy strony, równo z nagłówkami pozostałych.
+.pg-site-footer__copyright { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+
+// Znak simplysmart na całą szerokość treści, przycięty od dołu: pudełko ma proporcje 792:120 przy viewBox 792:159,
+// więc cięcie idzie po linii bazowej liter (dół „sim” w y≈120) i obcina całe ogonki „p” i „y”. Ozdoba (aria-hidden), nazwa jest w tekście nad nim.
+.pg-site-footer__mark { width: min(100% - 3rem, 77.5rem); aspect-ratio: 792 / 120; margin: clamp(1rem, 3vw, 2rem) auto 0; overflow: hidden; color: var(--md-sys-color-primary); }

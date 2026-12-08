@@ -50,7 +50,10 @@ class ArticlePageTest extends TestCase
             ->assertSee('data-pg-article-print="' . asset((string) $article->pdfPath()) . '"', false)
             ->assertSee(route(ListArticlesController::CATEGORY_ROUTE, ['category' => 'testy']), false)
             ->assertSee(route(ListArticlesController::ARCHIVE_ROUTE, ['year' => 2026, 'month' => '12']), false)
-            ->assertSee('Grudzień');
+            ->assertSee('Grudzień')
+            ->assertSee('<footer class="pg-site-footer">', false)
+            ->assertSee('aria-label="Mapa strony"', false)
+            ->assertSee(route('polygon.privacy'), false);
         $this->assertSame([], $response->headers->getCookies());
     }
 

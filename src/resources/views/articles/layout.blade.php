@@ -1,5 +1,6 @@
 {{-- Układ publicznych stron artykułów (docs/artykuly.md): znak Polygon, nawigacja z lewej (kategorie i archiwum,
-articles/nav.blade.php), treść i stopka. Bez sesji i ciasteczek, więc bez formularzy i paska zgody. Sekcje: `title`,
+articles/nav.blade.php) i treść w `.pg-site-sheet`, pod nią wspólna stopka odsłaniana przy przewijaniu
+(components/site-footer). Bez sesji i ciasteczek, więc bez formularzy i paska zgody. Sekcje: `title`,
 `head` (meta strony), `content`. --}}
 @inject('themePreference', \Simplysmart\Polygon\View\ColorThemePreference::class)
 @inject('fontSizePreference', \Simplysmart\Polygon\View\FontSizePreference::class)
@@ -12,7 +13,8 @@ articles/nav.blade.php), treść i stopka. Bez sesji i ciasteczek, więc bez for
     @yield('head')
     @packageAssets('polygon', \Simplysmart\Polygon\Theme\ThemeAssets::ARTICLE)
 </head>
-<body class="pg-body">
+<body class="pg-body pg-site-page">
+    <div class="pg-site-sheet">
     <div class="pg-article">
         <header class="pg-article__bar">
             <a href="{{ route('polygon.home') }}" aria-label="Polygon, strona główna"><x-polygon::brand-logo style="height:1.75rem;width:auto" /></a>
@@ -23,12 +25,9 @@ articles/nav.blade.php), treść i stopka. Bez sesji i ciasteczek, więc bez for
                 @yield('content')
             </main>
         </div>
-        <footer class="pg-article__footer">
-            <span>© {{ date('Y') }} Polygon</span>
-            <a href="{{ route('polygon.privacy') }}">Polityka prywatności</a>
-            <a href="{{ url('/') }}">Projekt i realizacja: simplysmart</a>
-        </footer>
     </div>
+    </div>
+    <x-polygon::site-footer />
     @stack('scripts')
 </body>
 </html>

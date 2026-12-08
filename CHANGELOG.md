@@ -6,6 +6,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Wspólna stopka publicznych stron (`<x-polygon::site-footer>`, `site-footer.scss`, lang `footer.*`) na stronie
+  startowej, w dokumentach prawnych i w artykułach: mapa strony (strona główna, kategorie artykułów, dokumenty prawne),
+  prawa autorskie i duży znak simplysmart przycięty od dołu. Leży warstwę pod treścią (`.pg-site-sheet`, co najmniej
+  wysokość ekranu) i odsłania się przy przewijaniu na koniec; przy `prefers-reduced-motion` stoi zwyczajnie pod treścią.
 - Publiczne artykuły `/artykuly/<tytuł>` (`polygon.articles.show`, docs/artykuly.md): bez logowania i ciasteczek,
   z podglądem linku, ikonami udostępniania (okno z adresem do skopiowania), LinkedIn, pobrania i druku PDF, hashtagami
   i nawigacją z lewej (kategorie, archiwum lat i miesięcy) oraz listy `/artykuly`, `/artykuly/kategoria/<slug>`

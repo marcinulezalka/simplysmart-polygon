@@ -27,6 +27,7 @@ przeglądarek (Consent\BrowserCookieHelp, kotwica `#browser` z okna „Ustawieni
 </head>
 <body class="pg-body pg-prelaunch-page">
     <div class="pg-prelaunch">
+        <div class="pg-site-sheet">
         @include('polygon::prelaunch.partials.header')
 
         <main class="pg-prelaunch__document">
@@ -110,6 +111,7 @@ przeglądarek (Consent\BrowserCookieHelp, kotwica `#browser` z okna „Ustawieni
                 @endforeach
             </article>
         </main>
+        </div>
 
         @include('polygon::prelaunch.partials.footer')
 

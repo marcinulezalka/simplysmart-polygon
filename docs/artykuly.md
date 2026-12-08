@@ -21,6 +21,12 @@ udostępnij (okno `<dialog>` z adresem, ikoną kopiowania i instrukcją; Esc zam
 a gdy `pdfPath()` nie jest null także pobranie PDF i jego druk (PDF w ukrytej ramce i okno drukowania przeglądarki,
 w razie blokady PDF w nowej karcie).
 
+Pod treścią jest wspólna stopka publicznych stron `<x-polygon::site-footer>` (ta sama co na stronie startowej i w
+dokumentach prawnych): mapa strony z kategoriami artykułów, prawa autorskie i znak simplysmart przycięty od dołu.
+Treść leży w `.pg-site-sheet` (co najmniej wysokość ekranu) nad stopką `position: sticky`, więc przy przewijaniu
+na koniec strona przesuwa się do góry i odsłania stopkę; przy `prefers-reduced-motion` stopka stoi pod treścią
+(`resources/scss/polygon/site-footer.scss`, `ThemeAssets::ARTICLE` i `PRELAUNCH`).
+
 ## Artykuł w paczce
 
 1. Klasa (np. enum) z `Contracts\PublicArticle`: slug to tytuł jako slug (`Str::slug()`), do tego teksty, widok treści

@@ -56,6 +56,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
 </head>
 <body class="pg-body pg-prelaunch-page">
     <div class="pg-prelaunch" data-pg-prelaunch data-pg-progress="{{ $progress }}" data-pg-wait-seconds="{{ $waitSeconds }}" data-pg-labels="{{ json_encode($labels) }}">
+        <div class="pg-site-sheet">
         @include('polygon::prelaunch.partials.header')
 
         <main class="pg-prelaunch__main">
@@ -224,6 +225,7 @@ statycznym stanem początkowym widocznym, zanim się wykona. --}}
                 </div>
             </section>
         </main>
+        </div>
 
         @include('polygon::prelaunch.partials.footer')
 
