@@ -77,7 +77,7 @@ final class ExampleArticle implements PublicArticle
         return 'vendor/shop/articles/' . $this->slug() . '/' . $file;
     }
 
-    public function pdfPath(): ?string
+    public function pdfPath(): string
     {
         return 'vendor/shop/articles/' . $this->slug() . '/przyklad.pdf';
     }
