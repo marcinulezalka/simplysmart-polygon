@@ -113,7 +113,7 @@ class InstallerTest extends TestCase
     {
         $parser = $this->app->make(InstallFileParser::class);
         $files = [
-            ['zones' => ['shop' => []]],
+            ['zones' => ['nieznana' => []]],
             ['zones' => ['polygon' => ['roles' => ['a' => ['inherits' => ['b']], 'b' => ['inherits' => ['a']]]]]],
             ['zones' => ['polygon' => ['accounts' => [['email' => 'nie-adres', 'name' => 'X']]]]],
             ['zones' => ['polygon' => ['accounts' => [['email' => 'a@example.com', 'name' => 'X', 'id' => 5]]]]],
