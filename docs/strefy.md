@@ -7,7 +7,9 @@ i szablony maili dostarcza paczka strefy (`views`, `mail.views`). Wyjątkiem jes
 logowania i konta (`polygon::auth.*`, `polygon::account.*`, layout `polygon::layouts.sign-in`) i maile (`polygon::mail`)
 leżą w polygonie, po zalogowaniu strona startowa to pulpit panelu zarządzania (`Panel\PanelZoneHome`,
 [panel.md](panel.md)), a wejście `/polygon`
-to publiczna strona startowa przed premierą (`polygon.home`, `src/routes/public.php`) z formularzem zapisu
+to publiczna strona startowa przed premierą (`polygon.home`, `src/routes/public.php`; tylko z publiczną witryną
+`POLYGON_PUBLIC_SITE=true` — wdrożenie simplysmart.pl, bez niej `/polygon` prowadzi do logowania panelu, a zapis,
+polityki strony startowej i artykuły zwracają 404 — `Http\Middleware\RequirePublicSite`) z formularzem zapisu
 (`polygon.prelaunch.sign-up`, powiadomienie `Mail\PrelaunchSignUpMail` na `POLYGON_PRELAUNCH_NOTIFY_EMAIL`, domyślnie
 `support@simplysmart.pl`), zgodą na cookies (pasek i okno „Ustawienia cookies”, `Consent\ConsentCategory`, ciasteczko
 `Consent\ConsentCookie`, Google Consent Mode v2 i zdarzenie `polygon:consent` z `resources/js/cookie-consent.js`; każda decyzja trafia do

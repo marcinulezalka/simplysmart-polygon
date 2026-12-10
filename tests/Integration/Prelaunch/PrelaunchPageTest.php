@@ -32,6 +32,13 @@ use Tests\TestCase;
  */
 class PrelaunchPageTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([PolygonConfig::PUBLIC_SITE => true]);
+    }
+
     public function test_the_page_is_public_and_shows_the_sign_up_form(): void
     {
         $this->app->setLocale('pl');

@@ -6,6 +6,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Publiczna witryna Polygon tylko na wdrożeniu simplysmart.pl (`POLYGON_PUBLIC_SITE=true`, domyślnie wyłączona,
+  `Http\Middleware\RequirePublicSite`): na pozostałych wdrożeniach `/polygon` prowadzi do logowania panelu, a zapis
+  ze strony startowej, jej polityki prywatności i cookies oraz artykuły `/artykuly` zwracają 404.
 - Wspólny odbiór poczty IMAP (`Contracts\ImapClient` → `Mail\Imap\ImapEngineClient`, nowa zależność
   `directorytree/imapengine-laravel` ^1.3, docs/baza-danych.md §22): połączenie zawsze szyfrowane (SSL albo STARTTLS)
   z weryfikacją certyfikatu, tylko z hostem publicznym, HTML zamieniany na czysty tekst (`Mail\Imap\HtmlText`),

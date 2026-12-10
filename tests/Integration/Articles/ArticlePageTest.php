@@ -18,6 +18,7 @@ use Simplysmart\Polygon\Articles\ArticleRegistry;
 use Simplysmart\Polygon\Http\Controllers\Articles\ListArticlesController;
 use Simplysmart\Polygon\Http\Controllers\Articles\ShowArticleController;
 use Simplysmart\Polygon\Tests\Fixtures\Articles\ExampleArticle;
+use Simplysmart\Polygon\Support\PolygonConfig;
 use Tests\TestCase;
 
 /**
@@ -30,6 +31,7 @@ class ArticlePageTest extends TestCase
     {
         parent::setUp();
 
+        config([PolygonConfig::PUBLIC_SITE => true]);
         $this->app->make(ViewFactory::class)->addNamespace(ExampleArticle::VIEWS, __DIR__ . '/../../Fixtures/Articles/views');
         $this->app->make(ArticleRegistry::class)->add(new ExampleArticle());
     }

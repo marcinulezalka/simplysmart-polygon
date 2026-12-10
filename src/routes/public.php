@@ -19,19 +19,21 @@ use Simplysmart\Polygon\Http\Controllers\Prelaunch\RecordConsentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowLegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowPrelaunchController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController;
+use Simplysmart\Polygon\Http\Middleware\RequirePublicSite;
 use Simplysmart\Polygon\Prelaunch\LegalDocument;
 use Simplysmart\Polygon\View\FlagIcons;
 
 /*
- * Wejście do strefy (`/polygon`): publiczna strona startowa Polygon przed premierą, nie logowanie — każdy
- * (AccessTier::Public, docs/strefy.md).
+ * Wejście do strefy (`/polygon`): publiczna strona startowa Polygon przed premierą — każdy (AccessTier::Public,
+ * docs/strefy.md); bez publicznej witryny (`POLYGON_PUBLIC_SITE`, tylko simplysmart.pl) — logowanie panelu.
  */
 Route::get('/', ShowPrelaunchController::class)->name('home');
 
 /*
- * Zapis z formularza strony startowej (fetch JS, odpowiedź JSON); limit na spam z jednego adresu IP.
+ * Zapis z formularza strony startowej (fetch JS, odpowiedź JSON); limit na spam z jednego adresu IP. Ten zapis,
+ * polityki strony startowej i artykuły (`articles.php`) — tylko z publiczną witryną (Http\Middleware\RequirePublicSite).
  */
-Route::post('zapisz-sie', SignUpForPrelaunchController::class)->middleware('throttle:5,1')->name('prelaunch.sign-up');
+Route::post('zapisz-sie', SignUpForPrelaunchController::class)->middleware([RequirePublicSite::class, 'throttle:5,1'])->name('prelaunch.sign-up');
 
 /*
  * Zapis decyzji z paska zgody na cookies w rejestrze (Consent\ConsentRegistry; fetch JS, odpowiedź JSON, bez IP).
@@ -42,8 +44,10 @@ Route::post('zgoda-cookies', RecordConsentController::class)->middleware('thrott
  * Polityka prywatności i polityka cookies strony startowej (Prelaunch\LegalDocument), linkowane ze stopki, paska zgody
  * i formularza zapisu.
  */
-Route::get('polityka-prywatnosci', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Privacy->value)->name('privacy');
-Route::get('polityka-cookies', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Cookies->value)->name('cookies');
+Route::middleware(RequirePublicSite::class)->group(static function (): void {
+    Route::get('polityka-prywatnosci', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Privacy->value)->name('privacy');
+    Route::get('polityka-cookies', ShowLegalDocumentController::class)->defaults('document', LegalDocument::Cookies->value)->name('cookies');
+});
 
 /*
  * Opublikowane wersje dokumentów prawnych w wersjach (panel → „Dokumenty prawne”): bieżąca albo wskazana wersja,

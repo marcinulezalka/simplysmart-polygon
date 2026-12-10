@@ -144,6 +144,13 @@ return [
     'prelaunch' => [
 
         /*
+         * Publiczna witryna Polygon (strona startowa `polygon.home` z formularzem zapisu, jej polityki prywatności
+         * i cookies, artykuły `/artykuly`) — włączana tylko na wdrożeniu simplysmart.pl (`POLYGON_PUBLIC_SITE=true`).
+         * Wyłączona: wejście `/<slug strefy polygon>` prowadzi do logowania panelu, reszta tych tras zwraca 404.
+         */
+        'public_site' => filter_var(env('POLYGON_PUBLIC_SITE', false), FILTER_VALIDATE_BOOLEAN),
+
+        /*
          * Skrzynka, która dostaje powiadomienie o każdym zapisie na starcie Polygon (strona publiczna `polygon.home`,
          * Prelaunch\PrelaunchSignUpMail).
          */

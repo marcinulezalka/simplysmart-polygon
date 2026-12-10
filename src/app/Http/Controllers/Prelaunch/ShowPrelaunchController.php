@@ -13,16 +13,26 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Http\Controllers\Prelaunch;
 
+use Illuminate\Config\Repository;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Simplysmart\Polygon\Http\Middleware\RequirePublicSite;
+use Simplysmart\Polygon\Zones\ZoneRedirects;
 
 /**
  * Publiczna strona startowa Polygon (`polygon.home`, `public.php`, AccessTier::Public) — animowana błyskawica,
- * funkcje core i formularz zapisu na premierę (Http\Controllers\Prelaunch\SignUpForPrelaunchController).
+ * funkcje core i formularz zapisu na premierę (Http\Controllers\Prelaunch\SignUpForPrelaunchController). Tylko
+ * z publiczną witryną (Http\Middleware\RequirePublicSite, simplysmart.pl); bez niej wejście do strefy — logowanie
+ * panelu albo strona startowa zalogowanego konta (Zones\ZoneRedirects::entry()).
  */
 final class ShowPrelaunchController
 {
-    public function __invoke(): View
+    public function __invoke(Repository $config, ZoneRedirects $redirects): View|RedirectResponse
     {
+        if (! RequirePublicSite::enabled($config)) {
+            return redirect()->to($redirects->entry());
+        }
+
         return view('polygon::prelaunch.show');
     }
 }

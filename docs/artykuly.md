@@ -1,7 +1,9 @@
 # Artykuły
 
 Publiczne artykuły do udostępniania w mediach społecznościowych: `/artykuly/<tytuł>` (`polygon.articles.show`,
-`src/routes/articles.php`). Trasa leży poza strefami i nie ma middleware: bez logowania, sesji i ciasteczek.
+`src/routes/articles.php`). Trasa leży poza strefami i nie ma grupy middleware `web`: bez logowania, sesji
+i ciasteczek. Artykuły są częścią publicznej witryny simplysmart.pl: działają tylko z `POLYGON_PUBLIC_SITE=true`
+(`Http\Middleware\RequirePublicSite`), na innych wdrożeniach dają 404.
 
 Polygon daje tylko silnik: strony (`views/articles/`), trasy, style i kontrakt. Treść dostarcza paczka, która rejestruje
 swoje artykuły; nieznany slug daje 404.
