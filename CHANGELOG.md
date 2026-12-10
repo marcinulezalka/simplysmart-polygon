@@ -11,6 +11,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   z weryfikacją certyfikatu, tylko z hostem publicznym, HTML zamieniany na czysty tekst (`Mail\Imap\HtmlText`),
   wiadomości bez oznaczania jako przeczytane, przenoszenie przetworzonych do folderu archiwum, błędy bez treści maili
   (`Mail\Imap\ImapUnavailable`, lang `imap.*`). `MailEncryption::options(allowNone: false)` — lista bez „bez szyfrowania”.
+- Wspólna skrzynka IMAP paczek: bazowy model `Models\ImapMailbox` (pola połączenia, hasło szyfrowane i zawsze ukryte,
+  `imapSettings()`), walidacja formularza `Mail\Imap\ImapSettingsRules`, fixture testów
+  `Tests\Fixtures\Mail\FakeImapClient` — paczki nie powielają pól, reguł ani klienta.
 - Wspólna stopka publicznych stron (`<x-polygon::site-footer>`, `site-footer.scss`, lang `footer.*`) na stronie
   startowej, w dokumentach prawnych i w artykułach: mapa strony (strona główna, kategorie artykułów, dokumenty prawne),
   prawa autorskie i duży znak simplysmart przycięty od dołu. Leży warstwę pod treścią (`.pg-site-sheet`, co najmniej

@@ -596,6 +596,13 @@ z `.env` (`config('mail.default')`).
   oznaczania jako przeczytane, bez załączników; `move()` przenosi przetworzone UID do folderu archiwum (tworzy go).
   Błędy to `Mail\Imap\ImapUnavailable` z komunikatem serwera (login i hasło zamaskowane przez ImapEngine), a błąd
   nieoczekiwany — tylko ogólny tekst `imap.unreadable`, bez treści wiadomości.
+- **Skrzynka IMAP w paczce** — tabela paczki, ale pola i zasady z polygonu (jedno źródło dla wszystkich paczek):
+  model dziedziczy po `Models\ImapMailbox` (kolumny `host`, `port`, `encryption`, `username`, `password`, `folder`;
+  hasło castem `encrypted` i zawsze ukryte w serializacji, `imapSettings()` dla `Contracts\ImapClient`; własne casty
+  przez `[...parent::casts(), ...]`, cast `encryption` — enum albo tekst — zostaje w modelu paczki), formularz waliduje
+  `Mail\Imap\ImapSettingsRules::rules($passwordRequired)` (host publiczny, szyfrowanie wymagane), a testy paczki
+  podmieniają klienta na `Tests\Fixtures\Mail\FakeImapClient`. Paczka nie trzyma własnego klienta, kontraktu ani
+  flagi weryfikacji certyfikatu.
 
 ## 23. Dokumenty prawne
 
