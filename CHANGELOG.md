@@ -6,6 +6,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Wdrożenie tworzy link dysku publicznego (`php artisan storage:link`) po assetach paczek, tylko gdy brak
+  `public/storage` — pliki z dysku `public` (np. zdjęcia produktów) są dostępne pod `/storage` bez ręcznego kroku.
 - Publiczna witryna Polygon tylko na wdrożeniu simplysmart.pl (`POLYGON_PUBLIC_SITE=true`, domyślnie wyłączona,
   `Http\Middleware\RequirePublicSite`): na pozostałych wdrożeniach `/polygon` prowadzi do logowania panelu, a zapis
   ze strony startowej, jej polityki prywatności i cookies oraz artykuły `/artykuly` zwracają 404.

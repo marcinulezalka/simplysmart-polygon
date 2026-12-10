@@ -9,7 +9,8 @@
 #   4. paczki z composer.lock (--no-dev) albo z manifestu wdrożeniowego przesłanego przez deploy
 #      (DEPLOY_COMPOSER_MANIFEST, np. composer.deploy.json z composer.deploy.lock — paczki z repozytoriów git),
 #   5. APP_KEY, migracje, typy jednostek i organizacja hero (polygon:organizations:seed), pliki instalacji (polygon:install: uprawnienia, role i konta z plików paczek, POLYGON_INSTALL_FILES
-#      z .env i pliku przesłanego przez deploy — DEPLOY_INSTALL_FILE), cache konfiguracji, tras i widoków: czyszczone zaraz
+#      z .env i pliku przesłanego przez deploy — DEPLOY_INSTALL_FILE), assety paczek (polygon:assets), link dysku publicznego
+#      (storage:link, gdy brak public/storage), cache konfiguracji, tras i widoków: czyszczone zaraz
 #      po instalacji paczek (nowy kod nie działa ze starym cache tras i widoków) i budowane od nowa na końcu, restart
 #      workerów kolejki (queue:restart) i opcjonalne polecenie DEPLOY_RELOAD (np. przeładowanie PHP-FPM — opcache
 #      serwera trzyma stary kod i stary plik tras, a artisan czyści tylko cache CLI).
@@ -158,6 +159,15 @@ fi
 step "Assety paczek (polygon:assets)"
 # Zbudowane assety paczek (public/build w repozytorium paczki) pod public/vendor/<paczka>; serwer nie buduje ich sam.
 "$php_bin" artisan polygon:assets --no-interaction
+
+step "Link dysku publicznego (storage:link)"
+# Pliki z dysku `public` (np. zdjęcia produktów) są dostępne pod /storage tylko przez link public/storage. Tworzony raz:
+# przy istniejącym storage:link wypisuje błąd, choć kończy się sukcesem.
+if [[ -e public/storage || -L public/storage ]]; then
+    echo "public/storage już istnieje."
+else
+    "$php_bin" artisan storage:link --no-interaction
+fi
 
 step "Cache konfiguracji, tras i widoków"
 "$php_bin" artisan optimize:clear >/dev/null

@@ -80,6 +80,16 @@ final class RemoteScriptTest extends TestCase
     }
 
     #[Test]
+    public function the_server_script_links_the_public_disk_once_before_caching(): void
+    {
+        $script = RemoteScript::fromFile()->production($this->config());
+
+        $this->assertStringContainsString("if [[ -e public/storage || -L public/storage ]]; then", $script);
+        $this->assertGreaterThan((int) strpos($script, 'artisan polygon:assets'), (int) strpos($script, 'artisan storage:link'));
+        $this->assertLessThan((int) strpos($script, 'artisan config:cache'), (int) strpos($script, 'artisan storage:link'));
+    }
+
+    #[Test]
     public function fresh_is_passed_only_when_asked_and_the_script_seeds_a_fresh_database(): void
     {
         $script = RemoteScript::fromFile();
