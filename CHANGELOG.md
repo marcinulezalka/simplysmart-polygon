@@ -6,6 +6,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Wspólny odbiór poczty IMAP (`Contracts\ImapClient` → `Mail\Imap\ImapEngineClient`, nowa zależność
+  `directorytree/imapengine-laravel` ^1.3, docs/baza-danych.md §22): połączenie zawsze szyfrowane (SSL albo STARTTLS)
+  z weryfikacją certyfikatu, tylko z hostem publicznym, HTML zamieniany na czysty tekst (`Mail\Imap\HtmlText`),
+  wiadomości bez oznaczania jako przeczytane, przenoszenie przetworzonych do folderu archiwum, błędy bez treści maili
+  (`Mail\Imap\ImapUnavailable`, lang `imap.*`). `MailEncryption::options(allowNone: false)` — lista bez „bez szyfrowania”.
 - Wspólna stopka publicznych stron (`<x-polygon::site-footer>`, `site-footer.scss`, lang `footer.*`) na stronie
   startowej, w dokumentach prawnych i w artykułach: mapa strony (strona główna, kategorie artykułów, dokumenty prawne),
   prawa autorskie i duży znak simplysmart przycięty od dołu. Leży warstwę pod treścią (`.pg-site-sheet`, co najmniej

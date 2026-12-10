@@ -41,11 +41,12 @@ enum MailEncryption: string
     }
 
     /**
-     * Opcje listy wyboru: wartość pola => etykieta, z pustą wartością „bez szyfrowania” na końcu.
+     * Opcje listy wyboru: wartość pola => etykieta, z pustą wartością „bez szyfrowania” na końcu — chyba że
+     * $allowNone = false (skrzynki IMAP: połączenie zawsze szyfrowane).
      *
      * @return array<string, string>
      */
-    public static function options(): array
+    public static function options(bool $allowNone = true): array
     {
         $options = [];
 
@@ -53,6 +54,6 @@ enum MailEncryption: string
             $options[$case->value] = $case->label();
         }
 
-        return [...$options, '' => PackageText::get('enums.mail_encryption.none')];
+        return $allowNone ? [...$options, '' => PackageText::get('enums.mail_encryption.none')] : $options;
     }
 }

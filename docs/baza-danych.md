@@ -587,6 +587,15 @@ z `.env` (`config('mail.default')`).
   wywołujący wraca do mailera domyślnego). Poczta systemowa konta strefy (reset PIN, zablokowane konto —
   `Mail\PinResetMail` i pokrewne) nie przechodzi przez ten resolver — nie jest związana z żadną organizacją.
 - **Uprawnienie i interfejs**: ekran ustawień i jego uprawnienie daje paczka strefy, jak integracja Fakturowni.
+- **Odbiór IMAP** (bez własnej tabeli — skrzynki trzymają paczki): `Contracts\ImapClient` → `Mail\Imap\ImapEngineClient`
+  (`directorytree/imapengine-laravel`). Paczka podaje `Mail\Imap\ImapSettings` (host, port, szyfrowanie, login,
+  hasło — `#[SensitiveParameter]`, folder) i dostaje `Mail\Imap\ImapMessage` (UID, Message-ID, nadawca, temat, treść
+  jako czysty tekst — HTML przez `Mail\Imap\HtmlText`, data, przeczytana, nagłówki wątku). Zasady: tylko host
+  publiczny (`Security\PublicHost`, tuż przed połączeniem), szyfrowanie wymagane (`ssl` albo STARTTLS dla `tls`;
+  `MailEncryption::options(allowNone: false)` w formularzach), certyfikat zawsze weryfikowany, wiadomości bez
+  oznaczania jako przeczytane, bez załączników; `move()` przenosi przetworzone UID do folderu archiwum (tworzy go).
+  Błędy to `Mail\Imap\ImapUnavailable` z komunikatem serwera (login i hasło zamaskowane przez ImapEngine), a błąd
+  nieoczekiwany — tylko ogólny tekst `imap.unreadable`, bez treści wiadomości.
 
 ## 23. Dokumenty prawne
 

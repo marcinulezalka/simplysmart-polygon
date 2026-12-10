@@ -14,16 +14,20 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Simplysmart\Polygon\Contracts\ImapClient;
+use Simplysmart\Polygon\Mail\Imap\ImapEngineClient;
 use Simplysmart\Polygon\Mail\NoreplyMailer;
 use Simplysmart\Polygon\Mail\SmtpNoreplyMailer;
 
 /**
- * Nadawca „noreply” organizacji (docs/baza-danych.md §22): wiązanie interfejsu wysyłki z prawdziwym serwerem SMTP.
+ * Nadawca „noreply” organizacji (docs/baza-danych.md §22): wiązanie interfejsu wysyłki z prawdziwym serwerem SMTP;
+ * odbiór IMAP paczek (Contracts\ImapClient → Mail\Imap\ImapEngineClient, DirectoryTree/ImapEngine).
  */
 final class MailServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->bind(NoreplyMailer::class, SmtpNoreplyMailer::class);
+        $this->app->bind(ImapClient::class, ImapEngineClient::class);
     }
 }
