@@ -17,6 +17,7 @@ use Illuminate\Mail\Mailer;
 use Simplysmart\Polygon\Mail\NoreplySmtp;
 use Simplysmart\Polygon\Models\NoreplyMailboxAccount;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
 use Tests\TestCase;
 
 /**
@@ -34,9 +35,11 @@ class NoreplySmtpTest extends TestCase
         $this->assertInstanceOf(Mailer::class, $mailer);
         $transport = $mailer->getSymfonyTransport();
         $this->assertInstanceOf(EsmtpTransport::class, $transport);
-        $this->assertSame('smtp.example.com', $transport->getStream()->getHost());
-        $this->assertSame(465, $transport->getStream()->getPort());
-        $this->assertTrue($transport->getStream()->isTLS());
+        $stream = $transport->getStream();
+        $this->assertInstanceOf(SocketStream::class, $stream);
+        $this->assertSame('smtp.example.com', $stream->getHost());
+        $this->assertSame(465, $stream->getPort());
+        $this->assertTrue($stream->isTLS());
         $this->assertSame('noreply@example.com', $transport->getUsername());
     }
 }
