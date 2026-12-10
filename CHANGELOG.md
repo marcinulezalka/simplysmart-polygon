@@ -140,6 +140,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- `Mail\NoreplySmtp` składa mailer SMTP nadawcy „noreply” w jednym miejscu dla `Mail\OrganizationMailer`
+  i `Mail\SmtpNoreplyMailer` (wcześniej ta sama konfiguracja w obu); `Navigation\ZoneNavigation::grouped()` grupuje
+  widoczne pozycje menu strefy etykietą grupy (paski boczne stref bez własnej pętli).
 - Strona startowa Polygon (`polygon.home`) na start: licznik do 100% (wszystkie etapy ukończone), a formularz zapisu
   po pęknięciu błyskawicy zostaje na miejscu — bez paska odliczania i bez powrotu do animacji. Formularz zapisu zamiast
   checkboxów brakujących aplikacji (usunięty `Prelaunch\PrelaunchApp`) ma jedno opcjonalne pole „Branża” (`industry`,

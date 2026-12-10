@@ -13,20 +13,18 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Mail;
 
-use Illuminate\Mail\MailManager;
 use Illuminate\Mail\Message;
 use Simplysmart\Polygon\Models\NoreplyMailboxAccount;
 use Throwable;
-use Simplysmart\Polygon\Enums\MailEncryption;
 
 /**
- * Wysyłanie przez prawdziwy serwer SMTP skonfigurowany jako nadawca „noreply” organizacji (MailManager::build() —
- * mailer złożony z podanej konfiguracji, bez rejestrowania w config('mail.mailers')).
+ * Wysyłanie przez prawdziwy serwer SMTP skonfigurowany jako nadawca „noreply” organizacji (mailer
+ * z Mail\NoreplySmtp).
  */
 final readonly class SmtpNoreplyMailer implements NoreplyMailer
 {
     public function __construct(
-        private MailManager $manager,
+        private NoreplySmtp $smtp,
     ) {}
 
     public function send(NoreplyMailboxAccount $account, string $to, string $subject, string $body): void
@@ -36,14 +34,7 @@ final readonly class SmtpNoreplyMailer implements NoreplyMailer
         }
 
         try {
-            $mailer = $this->manager->build([
-                'transport' => 'smtp',
-                'host' => $account->host,
-                'port' => $account->port,
-                'scheme' => MailEncryption::smtpScheme($account->encryption),
-                'username' => $account->username,
-                'password' => $account->password,
-            ]);
+            $mailer = $this->smtp->mailer($account);
 
             $mailer->raw($body, function (Message $message) use ($account, $to, $subject): void {
                 $message->to($to)->subject($subject)->from($account->from_address ?? $account->username ?? '');

@@ -14,14 +14,12 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Mail;
 
 use Illuminate\Contracts\Mail\Mailer;
-use Illuminate\Mail\MailManager;
 use Simplysmart\Polygon\Models\Organization;
-use Simplysmart\Polygon\Enums\MailEncryption;
 
 /**
  * Mailer organizacji: zbudowany z jej nadawcy „noreply” (NoreplyMailboxAccounts::of()), gdy skonfigurowany —
  * inaczej `null`, wywołujący wraca do mailera domyślnego (config('mail.default'), `.env`). Nie mutuje
- * config('mail.*') — MailManager::build() składa mailer z podanej konfiguracji bez rejestrowania go.
+ * config('mail.*') — mailer składa Mail\NoreplySmtp.
  *
  * Zasięg: poczta wysyłana w imieniu organizacji (np. powiadomienia do jej pacjentów). Poczta systemowa konta strefy
  * (reset PIN, zablokowane konto — Mail\PinResetMail i pokrewne) nie przechodzi przez ten resolver — nie jest
@@ -31,7 +29,7 @@ final readonly class OrganizationMailer
 {
     public function __construct(
         private NoreplyMailboxAccounts $accounts,
-        private MailManager $manager,
+        private NoreplySmtp $smtp,
     ) {}
 
     public function mailerFor(Organization $organization): ?Mailer
@@ -42,13 +40,6 @@ final readonly class OrganizationMailer
             return null;
         }
 
-        return $this->manager->build([
-            'transport' => 'smtp',
-            'host' => $account->host,
-            'port' => $account->port,
-            'scheme' => MailEncryption::smtpScheme($account->encryption),
-            'username' => $account->username,
-            'password' => $account->password,
-        ]);
+        return $this->smtp->mailer($account);
     }
 }

@@ -61,6 +61,24 @@ final readonly class ZoneNavigation
     }
 
     /**
+     * Widoczne pozycje (visible()) pogrupowane etykietą grupy, w kolejności pozycji — dla pasków bocznych stref.
+     *
+     * @param list<NavigationItem> $items
+     *
+     * @return array<string, list<VisibleNavigationItem>>
+     */
+    public function grouped(ZoneDefinition $zone, ZoneAccount $account, array $items, ?Request $request = null): array
+    {
+        $groups = [];
+
+        foreach ($this->visible($zone, $account, $items, $request) as $section) {
+            $groups[$section->item->group][] = $section;
+        }
+
+        return $groups;
+    }
+
+    /**
      * Wzorzec nazw tras sekcji pozycji: `<strefa>.<pierwszy człon trasy>.*`; pozycja jednoczłonowa nie ma sekcji.
      */
     private static function section(ZoneDefinition $zone, NavigationItem $item): string
