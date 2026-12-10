@@ -253,3 +253,10 @@ i `/polygon/dokumenty/{dokument}/{wersja}` (wcześniejsza, z ostrzeżeniem i odn
 opublikowanych dokumentów; treść w języku żądania, a bez niej w języku domyślnym. Szkic i dokument bez opublikowanej
 wersji dają 404. Strefy linkują tę trasę z kart logowania i stopek. Tytuł wersji na liście w panelu prowadzi do jej
 strony.
+
+## Zgłoszenia sygnalistów
+
+`/polygon/whistleblowing` (`whistleblowing.manage` + rola `whistleblowing` w bieżącej organizacji): rejestr zgłoszeń
+wewnętrznych organizacji z terminami (przekroczone wyróżnione) i karta zgłoszenia z działaniami. Szczegóły:
+docs/baza-danych.md §25.
+

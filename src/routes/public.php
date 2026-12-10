@@ -19,6 +19,7 @@ use Simplysmart\Polygon\Http\Controllers\Prelaunch\RecordConsentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowLegalDocumentController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\ShowPrelaunchController;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController;
+use Simplysmart\Polygon\Http\Controllers\Whistleblowing\ReportController as WhistleblowingController;
 use Simplysmart\Polygon\Http\Middleware\RequirePublicSite;
 use Simplysmart\Polygon\Prelaunch\LegalDocument;
 use Simplysmart\Polygon\View\FlagIcons;
@@ -62,3 +63,14 @@ Route::get('dokumenty/{document}/{version?}', ShowPublishedDocumentController::c
  * Flagi krajów i języków (SVG z paczki, View\FlagIcons) dla `<x-polygon::flag>`; publicznie, z długim cache.
  */
 Route::get('flagi/{flag}.svg', FlagController::class)->where('flag', FlagIcons::PATTERN)->name(FlagController::ROUTE);
+
+/*
+ * Kanał zgłoszeń sygnalistów (docs/baza-danych.md §25): formularz organizacji (token w adresie), potwierdzenie z kodem
+ * sprawy i sprawa pod kodem (kod tylko w treści POST); niskie limity żądań przeciw zgadywaniu kodów.
+ */
+Route::get('sygnalista/sprawa', [WhistleblowingController::class, 'lookup'])->name(WhistleblowingController::CASE);
+Route::post('sygnalista/sprawa', [WhistleblowingController::class, 'show'])->middleware('throttle:10,1')->name(WhistleblowingController::CASE_SHOW);
+Route::post('sygnalista/sprawa/odpowiedz', [WhistleblowingController::class, 'reply'])->middleware('throttle:10,1')->name(WhistleblowingController::CASE_REPLY);
+Route::get('sygnalista/{organization}', [WhistleblowingController::class, 'create'])->name(WhistleblowingController::CREATE);
+Route::post('sygnalista/{organization}', [WhistleblowingController::class, 'store'])->middleware('throttle:5,1')->name(WhistleblowingController::STORE);
+Route::get('sygnalista/{organization}/przyjete', [WhistleblowingController::class, 'submitted'])->name(WhistleblowingController::SUBMITTED);

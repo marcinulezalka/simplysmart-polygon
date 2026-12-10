@@ -6,6 +6,14 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Kanał zgłoszeń sygnalistów dla każdej organizacji (docs/baza-danych.md §25):
+  - Publiczny formularz `/polygon/sygnalista/{organizacja}` przyjmuje zgłoszenia, także anonimowe, i daje kod sprawy
+    pokazany raz. Pod tym kodem sygnalista widzi stan, informację zwrotną i wiadomości.
+  - Treści są szyfrowane.
+  - Rejestr w panelu widzi tylko rola `whistleblowing` w organizacji, z terminami 7 dni i 3 miesiące, wiadomościami,
+    działaniami następczymi i zamknięciem.
+  - Zgłoszenia są usuwane 3 lata po roku zamknięcia, razem z historią (`polygon:whistleblowing:prune`).
+  - Nowa rola `whistleblowing` i uprawnienie `whistleblowing.manage`; właściciel go nie ma.
 - Korekty częściowe: `IssueInvoice::correctPartially()` z `CorrectionLine` (pozycja, ilość i kwota brutto)
   i `remaining()`. Fakturę można korygować kilka razy, aż zejdzie do zera. Pozycje korekty pamiętają stan sprzed
   korekty (`invoice_items.before_quantity`, `before_gross`), z którego powstaje treść „przed” i „po” w Fakturowni.

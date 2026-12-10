@@ -479,6 +479,10 @@ return [
         'help' => 'Help',
     ],
     'sections' => [
+        'whistleblowing' => [
+            'label' => 'Whistleblower reports',
+            'description' => 'Register of internal reports of the organization — only for people with the report handler role.',
+        ],
         'dashboard' => ['label' => 'Dashboard', 'description' => 'Overview of the management panel.'],
         'tasks' => ['label' => 'Tasks', 'description' => 'Your to-do list of tasks to do and check.'],
         'zones' => ['label' => 'Zones and accounts', 'description' => 'Application zones, their accounts and access.'],
@@ -494,4 +498,29 @@ return [
         'docs' => ['label' => 'Documentation', 'description' => 'Wiki, technical documentation and design system.'],
     ],
 
+    'whistleblowing' => [
+        'lead' => 'Register of internal reports of the current organization (Whistleblower Protection Act). Acknowledge within 7 days, give feedback within 3 months; contents are encrypted and closed reports are deleted 3 years after the year of closing.',
+        'empty' => 'No reports.',
+        'deadline' => 'Deadline',
+        'open' => 'Open',
+        'back' => 'All reports',
+        'deadlines' => 'Acknowledge by :acknowledge, feedback by :feedback',
+        'reporter' => 'Whistleblower',
+        'handler' => 'Report handler',
+        'anonymous' => 'anonymous report',
+        'messages' => 'Messages',
+        'no_messages' => 'No messages.',
+        'saved' => 'Report :number saved.',
+        'fields' => [
+            'message' => 'Message to the whistleblower (visible with the case code)',
+            'follow_up' => 'Follow-up actions (register only)',
+            'close' => 'Feedback for the whistleblower — closes the report',
+        ],
+        'actions' => [
+            'acknowledge' => 'Acknowledge',
+            'message' => 'Send the message',
+            'follow_up' => 'Save the actions',
+            'close' => 'Close with feedback',
+        ],
+    ],
 ];

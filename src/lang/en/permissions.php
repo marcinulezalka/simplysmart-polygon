@@ -25,6 +25,7 @@ return [
         'audit' => ['view' => 'View the audit log'],
         'heroes' => ['manage' => 'Manage super administrators'],
         'system' => ['maintenance' => 'System maintenance'],
+        'whistleblowing' => ['manage' => 'Whistleblower report register'],
     ],
 
 ];

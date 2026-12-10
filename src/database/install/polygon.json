@@ -26,6 +26,9 @@
         },
         "manager": {
             "permissions": []
+        },
+        "whistleblowing": {
+            "permissions": []
         }
     },
     "zones": {
@@ -47,7 +50,8 @@
                 "users.manage",
                 "audit.view",
                 "heroes.manage",
-                "system.maintenance"
+                "system.maintenance",
+                "whistleblowing.manage"
             ],
             "roles": {
                 "support": {
@@ -65,7 +69,13 @@
                     "permissions": "*",
                     "except": [
                         "heroes.manage",
-                        "system.maintenance"
+                        "system.maintenance",
+                        "whistleblowing.manage"
+                    ]
+                },
+                "whistleblowing": {
+                    "permissions": [
+                        "whistleblowing.manage"
                     ]
                 }
             },

@@ -51,6 +51,9 @@ enum BaseRole: string implements HasLabel
     /** Manager (zarządzanie zespołem i pracą). */
     case Manager = 'manager';
 
+    /** Przyjmujący zgłoszenia sygnalistów (jedyna rola z dostępem do rejestru zgłoszeń). */
+    case Whistleblowing = 'whistleblowing';
+
     public function label(): string
     {
         return PackageText::get('roles.' . $this->value);

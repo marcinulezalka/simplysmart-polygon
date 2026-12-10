@@ -27,4 +27,5 @@ return [
         'owner' => 'System owner',
     ],
 
+    'whistleblowing' => 'Whistleblower report handler',
 ];

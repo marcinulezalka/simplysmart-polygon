@@ -35,6 +35,7 @@ use Simplysmart\Polygon\Http\Controllers\Panel\OwnerController;
 use Simplysmart\Polygon\Http\Controllers\Panel\SearchController;
 use Simplysmart\Polygon\Http\Controllers\Panel\TaskController;
 use Simplysmart\Polygon\Http\Controllers\Panel\UnitTypeController;
+use Simplysmart\Polygon\Http\Controllers\Panel\WhistleblowingController;
 use Simplysmart\Polygon\Http\Controllers\Panel\ZoneController;
 use Simplysmart\Polygon\Panel\AccountAction;
 use Simplysmart\Polygon\Panel\DictionaryTab;
@@ -145,4 +146,13 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesMan
     Route::post('tax-rates', [TaxRateController::class, 'store'])->name('tax-rates.store');
     Route::put('tax-rates/{country}/{rate}', [TaxRateController::class, 'end'])->where('country', '[A-Za-z]{2}')->name('tax-rates.end');
     Route::post('translations', [TranslationController::class, 'import'])->name('translations.import');
+});
+
+/*
+ * Zgłoszenia sygnalistów bieżącej organizacji (`whistleblowing.manage` + rola `whistleblowing` w organizacji).
+ */
+Route::middleware(ZonePermission::middleware(PolygonPermission::WhistleblowingManage))->group(static function (): void {
+    Route::get('whistleblowing', [WhistleblowingController::class, 'index'])->name(WhistleblowingController::INDEX);
+    Route::get('whistleblowing/{report}', [WhistleblowingController::class, 'show'])->name(WhistleblowingController::SHOW);
+    Route::put('whistleblowing/{report}', [WhistleblowingController::class, 'update'])->middleware('throttle:30,1')->name('whistleblowing.update');
 });

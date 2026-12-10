@@ -40,6 +40,7 @@ final class PanelNavigation
         'owners' => ['owners.index', 'shield', PanelGroup::Management],
         'administrators' => ['administrators.index', 'people', PanelGroup::Management],
         'audit' => ['audit.index', 'history', PanelGroup::Management],
+        'whistleblowing' => ['whistleblowing.index', 'shield-check', PanelGroup::Management],
         'dictionaries' => ['dictionaries.index', 'globe', PanelGroup::Settings],
         'unit_types' => ['unit-types.index', 'grid', PanelGroup::Settings],
         'dictionary_updates' => ['dictionary-updates.index', 'inbox', PanelGroup::Settings],

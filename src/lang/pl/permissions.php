@@ -25,6 +25,7 @@ return [
         'audit' => ['view' => 'Podgląd dziennika zdarzeń'],
         'heroes' => ['manage' => 'Zarządzanie superadministratorami'],
         'system' => ['maintenance' => 'Konserwacja systemu'],
+        'whistleblowing' => ['manage' => 'Rejestr zgłoszeń sygnalistów'],
     ],
 
 ];

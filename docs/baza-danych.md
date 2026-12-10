@@ -648,3 +648,39 @@ z `.env` (`config('mail.default')`).
   Adres strony, z której zadanie zapisano, trafia do `json_attributes.source_url`.
 - **Odczyty** (`Queries\Tasks\AccountTaskList`): niewykonane (do sprawdzenia na końcu), ostatnio wykonane i zadanie po
   tokenie — zawsze w obrębie jednego konta.
+
+## 25. Zgłoszenia sygnalistów
+
+Kanał zgłoszeń wewnętrznych według ustawy o ochronie sygnalistów, dla każdej organizacji
+(`Whistleblowing\Whistleblowing`).
+
+| Tabela | Model | Rola |
+| --- | --- | --- |
+| `whistleblower_reports` | `Models\WhistleblowerReport` | rejestr zgłoszeń: numer `SYG/RRRR/NNNN`, skrót kodu sprawy, dziedzina (`Enums\WhistleblowingCategory` — obszary art. 3 ustawy), stan, terminy i daty, przechowywanie do |
+| `whistleblower_messages` | `Models\WhistleblowerMessage` | wiadomości sygnalista ↔ osoba przyjmująca zgłoszenia |
+
+Zgłoszenie i sprawa:
+- **Formularz publiczny:** `polygon.whistleblowing.create`, `/polygon/sygnalista/{token organizacji}`. Organizacja
+  hero i nieaktywna dają 404.
+- **Zgłoszenie anonimowe:** dane sygnalisty są dobrowolne; bez nich zgłoszenie jest anonimowe.
+- **Kod sprawy** (`Whistleblowing\CaseCodes`): 20 znaków pokazanych raz, po przekierowaniu z sesji (nie w adresie).
+  W bazie jest tylko skrót HMAC z kluczem aplikacji.
+- **Sprawa pod kodem:** `polygon.whistleblowing.case`. Kod idzie tylko w POST, z limitem 10 żądań na minutę.
+  Sygnalista widzi stan, terminy, informację zwrotną i wiadomości oraz może odpisać.
+- **Szyfrowanie:** treść, dane stron, działania następcze, informacja zwrotna i wiadomości mają cast `encrypted`
+  (klucz aplikacji). Tabele historii przechowują tylko szyfrogram.
+- **Terminy:** potwierdzenie w 7 dni, informacja zwrotna w 3 miesiące od przyjęcia.
+
+Rejestr w panelu („Zgłoszenia sygnalistów”):
+- Dostęp wymaga uprawnienia `whistleblowing.manage` i dodatkowo roli `whistleblowing` (`BaseRole::Whistleblowing`)
+  w bieżącej organizacji. Role z `*` (właściciel — `whistleblowing.manage` jest w jego `except`, hero) rejestru nie
+  widzą.
+- Działania: potwierdzenie przyjęcia, wiadomość do sygnalisty, opis działań następczych (tylko w rejestrze) i
+  zamknięcie z informacją zwrotną.
+
+Przechowywanie:
+- Zamknięte zgłoszenie jest przechowywane do końca roku zamknięcia plus 3 lata (`retain_until`).
+- Codziennie `polygon:whistleblowing:prune` usuwa przeterminowane zgłoszenia trwale, razem z wiadomościami i wierszami
+  historii.
+- Panel nie wysyła maili do sygnalisty: anonimowy kontakt idzie tylko przez kod sprawy.
+

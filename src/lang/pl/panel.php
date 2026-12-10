@@ -479,6 +479,10 @@ return [
         'help' => 'Pomoc',
     ],
     'sections' => [
+        'whistleblowing' => [
+            'label' => 'Zgłoszenia sygnalistów',
+            'description' => 'Rejestr zgłoszeń wewnętrznych organizacji — tylko dla osób z rolą przyjmującej zgłoszenia.',
+        ],
         'dashboard' => ['label' => 'Pulpit', 'description' => 'Przegląd panelu zarządzania.'],
         'tasks' => ['label' => 'Zadania', 'description' => 'Twoja lista zadań do zrobienia i sprawdzenia.'],
         'zones' => ['label' => 'Strefy i konta', 'description' => 'Strefy aplikacji, ich konta i dostęp do nich.'],
@@ -494,4 +498,29 @@ return [
         'docs' => ['label' => 'Dokumentacja', 'description' => 'Wiki, dokumentacja techniczna i design system.'],
     ],
 
+    'whistleblowing' => [
+        'lead' => 'Rejestr zgłoszeń wewnętrznych bieżącej organizacji (ustawa o ochronie sygnalistów). Potwierdź przyjęcie w 7 dni, przekaż informację zwrotną w 3 miesiące; treści są szyfrowane, a zamknięte zgłoszenia znikają 3 lata po roku zamknięcia.',
+        'empty' => 'Brak zgłoszeń.',
+        'deadline' => 'Termin',
+        'open' => 'Otwórz',
+        'back' => 'Wszystkie zgłoszenia',
+        'deadlines' => 'Potwierdzenie do :acknowledge, informacja zwrotna do :feedback',
+        'reporter' => 'Sygnalista',
+        'handler' => 'Osoba przyjmująca zgłoszenia',
+        'anonymous' => 'zgłoszenie anonimowe',
+        'messages' => 'Wiadomości',
+        'no_messages' => 'Brak wiadomości.',
+        'saved' => 'Zapisano zgłoszenie :number.',
+        'fields' => [
+            'message' => 'Wiadomość do sygnalisty (widoczna pod kodem sprawy)',
+            'follow_up' => 'Działania następcze (tylko w rejestrze)',
+            'close' => 'Informacja zwrotna dla sygnalisty — zamyka zgłoszenie',
+        ],
+        'actions' => [
+            'acknowledge' => 'Potwierdź przyjęcie',
+            'message' => 'Wyślij wiadomość',
+            'follow_up' => 'Zapisz działania',
+            'close' => 'Zamknij z informacją zwrotną',
+        ],
+    ],
 ];

@@ -39,6 +39,7 @@ enum PolygonPermission: string implements HasLabel
     case AuditView = 'audit.view';
     case HeroesManage = 'heroes.manage';
     case SystemMaintenance = 'system.maintenance';
+    case WhistleblowingManage = 'whistleblowing.manage';
 
     public function label(): string
     {

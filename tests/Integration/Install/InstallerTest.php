@@ -57,7 +57,7 @@ class InstallerTest extends TestCase
         $this->assertLessThan(IdSlots::FIRST_USER_ID, $support->id);
         $this->assertTrue($support->hasRole('hero'));
         $this->assertTrue($support->hasPermissionTo('system.maintenance'));
-        $this->assertSame(['accountant', 'analyst', 'doctor', 'guest', 'hero', 'manager', 'owner', 'registration', 'support'], Role::query()->where('guard_name', PolygonZone::GUARD)->orderBy('name')->pluck('name')->all());
+        $this->assertSame(['accountant', 'analyst', 'doctor', 'guest', 'hero', 'manager', 'owner', 'registration', 'support', 'whistleblowing'], Role::query()->where('guard_name', PolygonZone::GUARD)->orderBy('name')->pluck('name')->all());
         $this->assertFalse(Role::findByName('owner', PolygonZone::GUARD)->hasPermissionTo('heroes.manage'));
         $this->assertSame([], Role::findByName('guest', PolygonZone::GUARD)->permissions->pluck('name')->all());
     }

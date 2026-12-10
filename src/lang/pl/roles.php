@@ -27,4 +27,5 @@ return [
         'owner' => 'Właściciel systemu',
     ],
 
+    'whistleblowing' => 'Przyjmujący zgłoszenia sygnalistów',
 ];
