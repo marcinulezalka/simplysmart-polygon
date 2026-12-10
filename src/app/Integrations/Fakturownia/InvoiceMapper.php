@@ -13,13 +13,16 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Integrations\Fakturownia;
 
+use Simplysmart\Polygon\Enums\InvoiceKind;
 use Simplysmart\Polygon\Models\Invoice;
 use Simplysmart\Polygon\Models\InvoiceItem;
 
 /**
  * Faktura polygon jako obiekt `invoice` API Fakturowni: rodzaj, daty, forma i termin płatności, waluta, migawka
  * sprzedawcy i nabywcy, `client_id` (klient powiązany z kontrahentem), `department_id` (dział konta, gdy ustawiony),
- * pozycje z ceną netto i stawką w formacie TaxRateCode. `number` jest pusty — numer nadaje Fakturownia. `oid` to token
+ * pozycje z ceną netto (albo brutto przy fakturze od brutto — `calculating_strategy` z `keep_gross`) i stawką w formacie
+ * TaxRateCode; korekta (`kind` `correction`) wskazuje fakturę korygowaną (`invoice_id`, `from_invoice_id`) z pozycjami
+ * różnicy i treścią przed i po korekcie. `number` jest pusty — numer nadaje Fakturownia. `oid` to token
  * faktury, a `oid_unique` każe Fakturowni odrzucić drugą fakturę z tym samym `oid` (ponowiona wysyłka nie dubluje).
  * Odpowiedź czyta externalId(), externalToken(), number() i url().
  */
@@ -56,16 +59,63 @@ final class InvoiceMapper
             'buyer_city' => $invoice->buyer_city,
             'buyer_country' => $invoice->buyer_country_code,
             'description' => $invoice->notes,
-            'positions' => $invoice->items->map(static fn(InvoiceItem $item): array => array_filter([
-                'name' => $item->name,
-                'quantity' => (float) $item->quantity,
-                'quantity_unit' => $item->unit,
-                'price_net' => (float) $item->unit_price_net,
-                'total_price_net' => (float) $item->net,
-                'total_price_gross' => (float) $item->gross,
-                'tax' => TaxRateCode::of($item->tax, $item->tax_percent),
-            ], static fn(mixed $value): bool => $value !== null))->values()->all(),
+            'calculating_strategy' => $invoice->prices_gross ? ['position' => 'keep_gross', 'sum' => 'sum', 'invoice_form_price_kind' => 'gross'] : null,
+            'invoice_id' => $invoice->kind === InvoiceKind::Correction ? self::correctedId($invoice) : null,
+            'from_invoice_id' => $invoice->kind === InvoiceKind::Correction ? self::correctedId($invoice) : null,
+            'correction_reason' => $invoice->kind === InvoiceKind::Correction ? $invoice->correction_reason : null,
+            'positions' => $invoice->items->map(static fn(InvoiceItem $item): array => $invoice->kind === InvoiceKind::Correction
+                ? self::correctionPosition($item)
+                : self::position($item, $invoice->prices_gross))->values()->all(),
         ], static fn(mixed $value, string $key): bool => $value !== null || $key === 'number', ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
+     * Pozycja faktury: od netto (cena i wartość netto, wartość brutto) albo od brutto (cena i wartość brutto — netto
+     * wylicza Fakturownia).
+     *
+     * @return array<string, mixed>
+     */
+    private static function position(InvoiceItem $item, bool $gross): array
+    {
+        return array_filter([
+            'name' => $item->name,
+            'quantity' => (float) $item->quantity,
+            'quantity_unit' => $item->unit,
+            'price_net' => $gross ? null : (float) $item->unit_price_net,
+            'price_gross' => $gross && $item->unit_price_gross !== null ? (float) $item->unit_price_gross : null,
+            'total_price_net' => $gross ? null : (float) $item->net,
+            'total_price_gross' => (float) $item->gross,
+            'tax' => TaxRateCode::of($item->tax, $item->tax_percent),
+        ], static fn(mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * Pozycja korekty do zera: różnica (ujemna ilość i wartość brutto) z treścią przed korektą (pozycja faktury
+     * korygowanej) i po korekcie (zero).
+     *
+     * @return array<string, mixed>
+     */
+    private static function correctionPosition(InvoiceItem $item): array
+    {
+        $tax = TaxRateCode::of($item->tax, $item->tax_percent);
+        $before = ['name' => $item->name, 'quantity' => -(float) $item->quantity, 'total_price_gross' => -(float) $item->gross, 'tax' => $tax, 'kind' => 'correction_before'];
+
+        return [
+            'name' => $item->name,
+            'quantity' => (float) $item->quantity,
+            'total_price_gross' => (float) $item->gross,
+            'tax' => $tax,
+            'kind' => 'correction',
+            'correction_before_attributes' => $before,
+            'correction_after_attributes' => ['name' => $item->name, 'quantity' => 0, 'total_price_gross' => 0, 'tax' => $tax, 'kind' => 'correction_after'],
+        ];
+    }
+
+    private static function correctedId(Invoice $invoice): ?int
+    {
+        $id = $invoice->correctedInvoice?->external_id;
+
+        return $id === null ? null : (int) $id;
     }
 
     /**

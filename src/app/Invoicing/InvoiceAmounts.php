@@ -18,7 +18,8 @@ use Simplysmart\Polygon\Enums\InvoiceTax;
 /**
  * Kwoty pozycji faktury liczone na liczbach dziesiętnych (bcmath, bez float): netto = ilość × cena netto, VAT = netto ×
  * procent stawki (bez VAT-u dla „zw” i „np”), brutto = netto + VAT — każda zaokrąglona do groszy (połówki w górę).
- * decimal() czyta liczbę z formularza (kropka albo przecinek, do SCALE miejsc), sum() dodaje kwoty.
+ * ofGross() liczy od ceny brutto (netto z brutto), decimal() czyta liczbę z formularza (kropka albo przecinek, do SCALE
+ * miejsc), sum() dodaje kwoty (także ujemne — korekty), negate() odwraca znak.
  */
 final class InvoiceAmounts
 {
@@ -37,6 +38,32 @@ final class InvoiceAmounts
     }
 
     /**
+     * Kwoty pozycji od ceny brutto: brutto = ilość × cena brutto, netto = brutto × 100 / (100 + procent stawki) (bez
+     * stawki — netto = brutto), VAT = brutto − netto; brutto i netto zaokrąglone do groszy (połówki w górę).
+     *
+     * @return array{net: numeric-string, vat: numeric-string, gross: numeric-string}
+     */
+    public static function ofGross(string $quantity, string $unitPriceGross, InvoiceTax $tax, ?string $percent): array
+    {
+        $gross = self::round(bcmul(self::number($quantity), self::number($unitPriceGross), self::SCALE));
+        $net = $tax->hasPercentage()
+            ? self::round(bcdiv(bcmul($gross, '100', self::SCALE), bcadd('100', self::number($percent ?? '0'), self::SCALE), self::SCALE))
+            : $gross;
+
+        return ['net' => $net, 'vat' => bcsub($gross, $net, 2), 'gross' => $gross];
+    }
+
+    /**
+     * Kwota z przeciwnym znakiem (pozycje faktury korygującej do zera).
+     *
+     * @return numeric-string
+     */
+    public static function negate(string $amount): string
+    {
+        return bcsub('0', is_numeric($amount) ? $amount : '0', 2);
+    }
+
+    /**
      * @param iterable<string> $amounts
      *
      * @return numeric-string
@@ -46,7 +73,7 @@ final class InvoiceAmounts
         $sum = '0.00';
 
         foreach ($amounts as $amount) {
-            $sum = bcadd($sum, self::number($amount), 2);
+            $sum = bcadd($sum, is_numeric($amount) ? $amount : '0', 2);
         }
 
         return $sum;

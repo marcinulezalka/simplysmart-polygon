@@ -549,6 +549,19 @@ w Fakturowni są pobierane do kart kontrahentów (tylko do odczytu).
   odmowa — `InvoicingRejected` z polem (`items.<i>.<pole>`). Błąd przejściowy zostawia fakturę w kolejce, trwały daje
   „błąd wysyłki”; `SendInvoice::resend()`, komenda `polygon:invoicing:invoices-send [--failed]`. PDF przez serwer —
   `Invoicing\InvoicePdf`. Odczyt: `Queries\Invoices\InvoiceList` (filtry kontrahenta, stanu, rodzaju i frazy).
+- **Faktury od brutto** (`InvoiceItemData::gross()`): wszystkie pozycje z ceną jednostkową brutto (`unit_price_gross`)
+  albo żadna. Faktura ma wtedy `prices_gross`:
+  - kwoty liczy `InvoiceAmounts::ofGross()`: brutto = ilość × cena brutto, a netto wylicza się z brutto, więc suma
+    brutto zgadza się z zapłaconą kwotą;
+  - Fakturownia dostaje `price_gross` i `total_price_gross` z `calculating_strategy` `keep_gross`, bez cen netto.
+- **Korekty do zera** (`IssueInvoice::correct()`, `InvoiceKind::Correction`):
+  - Faktura VAT bez wcześniejszej korekty dostaje fakturę korygującą z `corrected_invoice_id` i
+    `correction_reason`. Każda pozycja ma `corrected_item_id`, przeciwną ilość i ujemne kwoty.
+  - Fakturownia dostaje `kind` `correction` z `invoice_id` i `from_invoice_id` faktury korygowanej. Każda pozycja
+    niesie różnicę z treścią przed korektą (`correction_before_attributes`) i po niej (`correction_after_attributes`
+    — zero).
+  - Korekta czeka w kolejce jako błąd przejściowy, dopóki faktura korygowana nie ma `external_id`.
+  - Korekt nie pobiera się z Fakturowni (`InvoiceKind::importable()`).
 - **Pobieranie faktur** (`Invoicing\ImportInvoices`): faktury VAT i pro forma (`kinds[]`) wystawione od 1 stycznia
   poprzedniego roku, z pozycjami, od ostatnio zmienionych (`order=updated_at.desc` — API nie filtruje po dacie zmiany);
   pobranie przyrostowe kończy się na pierwszej fakturze niezmienionej od `invoices_synced_at` (zapas 10 minut).

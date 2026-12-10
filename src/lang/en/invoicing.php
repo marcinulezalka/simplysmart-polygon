@@ -38,4 +38,7 @@ return [
     'invoice_tax_unknown' => 'Item “:item” has an unsupported VAT rate “:tax”.',
     'invoice_client_missing' => 'The invoice client no longer exists in Fakturownia.',
     'invoice_buyer_missing' => 'The invoice buyer could not be determined.',
+    'items_mixed_prices' => 'Either all items have a net price or all have a gross price.',
+    'correction_not_allowed' => 'Only a VAT invoice without an earlier correction can be corrected.',
+    'correction_waiting' => 'The correction waits until the corrected invoice is sent to Fakturownia.',
 ];

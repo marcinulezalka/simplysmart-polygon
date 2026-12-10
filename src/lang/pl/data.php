@@ -320,6 +320,9 @@ return [
         'sent_at' => 'Wysłano',
         'error' => 'Błąd wysyłki',
         'notes' => 'Uwagi',
+        'prices_gross' => 'Liczona od brutto',
+        'corrected_invoice_id' => 'Faktura korygowana',
+        'correction_reason' => 'Przyczyna korekty',
     ],
     'invoice_item' => [
         'invoice_id' => 'Faktura',
@@ -333,5 +336,7 @@ return [
         'net' => 'Netto',
         'vat' => 'VAT',
         'gross' => 'Brutto',
+        'unit_price_gross' => 'Cena jednostkowa brutto',
+        'corrected_item_id' => 'Pozycja korygowana',
     ],
 ];

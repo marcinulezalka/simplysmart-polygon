@@ -38,4 +38,7 @@ return [
     'invoice_tax_unknown' => 'Pozycja „:item” ma nieobsługiwaną stawkę VAT „:tax”.',
     'invoice_client_missing' => 'Klient faktury nie istnieje już w Fakturowni.',
     'invoice_buyer_missing' => 'Nie udało się ustalić nabywcy faktury.',
+    'items_mixed_prices' => 'Wszystkie pozycje muszą mieć cenę netto albo wszystkie — cenę brutto.',
+    'correction_not_allowed' => 'Korygować można tylko fakturę VAT bez wcześniejszej korekty.',
+    'correction_waiting' => 'Korekta czeka na wysłanie faktury korygowanej do Fakturowni.',
 ];

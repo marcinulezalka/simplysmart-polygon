@@ -15,6 +15,7 @@ namespace Simplysmart\Polygon\Invoicing;
 
 use Carbon\CarbonImmutable;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Enums\InvoiceKind;
 use Simplysmart\Polygon\Enums\InvoiceStatus;
 use Simplysmart\Polygon\Integrations\Fakturownia\FakturowniaClients;
 use Simplysmart\Polygon\Integrations\Fakturownia\FakturowniaFailed;
@@ -31,7 +32,8 @@ use Simplysmart\Polygon\Models\InvoicingAccount;
  * faktury. Odmowa z powodu zajętego `oid` (Fakturownia pilnuje `oid_unique`) kończy się tym samym odczytem. Po sukcesie
  * faktura ma `external_id`, `external_token`, numer, adres i stan „wysłana”. Błąd przejściowy (brak połączenia, limit,
  * błąd serwera) zostawia fakturę w kolejce i wraca wyjątkiem do ponowienia; inna odmowa daje stan „błąd wysyłki”
- * z komunikatem w `error`. resend() wraca fakturę z błędem do kolejki.
+ * z komunikatem w `error`. Korekta czeka w kolejce (błąd przejściowy), dopóki faktura korygowana nie ma
+ * identyfikatora w Fakturowni. resend() wraca fakturę z błędem do kolejki.
  */
 final readonly class SendInvoice
 {
@@ -57,6 +59,12 @@ final readonly class SendInvoice
             return $this->fail($invoice, PackageText::get('invoicing.account_missing'));
         }
 
+        $corrected = $invoice->kind === InvoiceKind::Correction ? $invoice->correctedInvoice : null;
+        if ($invoice->kind === InvoiceKind::Correction && $corrected?->external_id === null) {
+            $invoice->forceFill([Invoice::ERROR => PackageText::get('invoicing.correction_waiting')])->save();
+
+            throw FakturowniaFailed::unreachable(PackageText::get('invoicing.correction_waiting'));
+        }
         try {
             $client = $this->clients->for($account);
             $link = $this->contractors->push($account, $contractor);

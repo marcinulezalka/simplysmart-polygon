@@ -68,7 +68,7 @@ final class RemoteInvoiceMapper
             throw new RemoteInvoiceRejected(PackageText::get('invoicing.invoice_without_id'));
         }
 
-        if ($kind === null) {
+        if ($kind === null || ! $kind->importable()) {
             throw new RemoteInvoiceRejected(PackageText::get('invoicing.invoice_kind_unsupported', ['kind' => (string) self::text($remote, 'kind')]));
         }
 

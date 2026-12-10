@@ -320,6 +320,9 @@ return [
         'sent_at' => 'Sent',
         'error' => 'Sending error',
         'notes' => 'Notes',
+        'prices_gross' => 'Calculated from gross',
+        'corrected_invoice_id' => 'Corrected invoice',
+        'correction_reason' => 'Correction reason',
     ],
     'invoice_item' => [
         'invoice_id' => 'Invoice',
@@ -333,5 +336,7 @@ return [
         'net' => 'Net',
         'vat' => 'VAT',
         'gross' => 'Gross',
+        'unit_price_gross' => 'Gross unit price',
+        'corrected_item_id' => 'Corrected item',
     ],
 ];

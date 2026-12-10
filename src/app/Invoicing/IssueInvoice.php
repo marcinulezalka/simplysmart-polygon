@@ -13,9 +13,12 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Invoicing;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Config\Repository as Config;
 use Illuminate\Database\ConnectionInterface;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Enums\InvoiceKind;
+use Simplysmart\Polygon\Enums\InvoiceSource;
 use Simplysmart\Polygon\Enums\InvoiceStatus;
 use Simplysmart\Polygon\Enums\InvoiceTax;
 use Simplysmart\Polygon\Integrations\Fakturownia\TaxRateCode;
@@ -35,7 +38,9 @@ use Throwable;
  * systemu fakturowego. Numer nadaje Fakturownia — do wysyłki faktura ma numer roboczy. Wymagane: aktywne konto
  * organizacji, kontrahent z organizacji objętej kontem, co najmniej jedna pozycja z nazwą, ilością większą od zera,
  * ceną i stawką tłumaczalną na format Fakturowni, termin płatności nie wcześniejszy niż data wystawienia.
- * Odmowa to InvoicingRejected z polem formularza (pozycje: `items.<indeks>.<pole>`).
+ * Odmowa to InvoicingRejected z polem formularza (pozycje: `items.<indeks>.<pole>`). Pozycje z ceną brutto
+ * (InvoiceItemData::gross(), wszystkie albo żadna) dają fakturę liczoną od brutto (`prices_gross`); correct() wystawia
+ * fakturę korygującą do zera.
  */
 final readonly class IssueInvoice
 {
@@ -84,6 +89,7 @@ final readonly class IssueInvoice
                 Invoice::PAYMENT_DUE => $data->paymentDue?->toDateString(),
                 Invoice::PAYMENT_METHOD => $data->paymentMethod,
                 Invoice::CURRENCY_CODE => $currency,
+                Invoice::PRICES_GROSS => $data->items[0]->unitPriceGross !== null,
                 Invoice::TOTAL_NET => InvoiceAmounts::sum(array_map(static fn(array $item): string => $item['amounts']['net'], $items)),
                 Invoice::TOTAL_VAT => InvoiceAmounts::sum(array_map(static fn(array $item): string => $item['amounts']['vat'], $items)),
                 Invoice::TOTAL_GROSS => InvoiceAmounts::sum(array_map(static fn(array $item): string => $item['amounts']['gross'], $items)),
@@ -123,6 +129,54 @@ final readonly class IssueInvoice
     }
 
     /**
+     * Faktura korygująca do zera wysłanej (albo czekającej w kolejce) faktury VAT: każda pozycja z przeciwną ilością
+     * i kwotami, z przyczyną korekty; korekta czeka na wysyłkę faktury korygowanej (SendInvoice).
+     *
+     * @throws InvoicingRejected gdy faktura nie jest fakturą VAT albo ma już korektę
+     */
+    public function correct(Invoice $invoice, string $reason, ?CarbonImmutable $issueDate = null): Invoice
+    {
+        if ($invoice->kind !== InvoiceKind::Vat || $invoice->corrections()->exists()) {
+            throw new InvoicingRejected(Invoice::CORRECTED_INVOICE_ID, PackageText::get('invoicing.correction_not_allowed'));
+        }
+        $issueDate ??= CarbonImmutable::today();
+        $invoice->loadMissing('items');
+        $correction = $this->db->transaction(function () use ($invoice, $reason, $issueDate): Invoice {
+            $correction = $invoice->replicate([ColumnNames::TOKEN, Invoice::EXTERNAL_ID, Invoice::EXTERNAL_TOKEN, Invoice::EXTERNAL_NUMBER, Invoice::EXTERNAL_URL, Invoice::EXTERNAL_STATUS, Invoice::EXTERNAL_UPDATED_AT, Invoice::PAID_AT, Invoice::SENT_AT, Invoice::ERROR]);
+            $correction->setRelations([]);
+            $correction->forceFill([
+                ColumnNames::NAME => self::DRAFT_PREFIX . $issueDate->format('Ymd') . '/' . strtoupper(bin2hex(random_bytes(3))),
+                ColumnNames::STATUS => InvoiceStatus::Queued,
+                Invoice::KIND => InvoiceKind::Correction,
+                Invoice::SOURCE => InvoiceSource::Local,
+                Invoice::ISSUE_DATE => $issueDate->toDateString(),
+                Invoice::CORRECTED_INVOICE_ID => $invoice->id,
+                Invoice::CORRECTION_REASON => mb_substr(trim($reason), 0, 255),
+                Invoice::TOTAL_NET => InvoiceAmounts::negate($invoice->total_net),
+                Invoice::TOTAL_VAT => InvoiceAmounts::negate($invoice->total_vat),
+                Invoice::TOTAL_GROSS => InvoiceAmounts::negate($invoice->total_gross),
+            ])->save();
+            foreach ($invoice->items as $item) {
+                $line = $item->replicate([ColumnNames::TOKEN]);
+                $line->setRelations([]);
+                $line->forceFill([
+                    Invoice::FOREIGN_KEY => $correction->id,
+                    InvoiceItem::CORRECTED_ITEM_ID => $item->id,
+                    InvoiceItem::QUANTITY => bcsub('0', is_numeric($item->quantity) ? $item->quantity : '0', 3),
+                    InvoiceItem::NET => InvoiceAmounts::negate($item->net),
+                    InvoiceItem::VAT => InvoiceAmounts::negate($item->vat),
+                    InvoiceItem::GROSS => InvoiceAmounts::negate($item->gross),
+                ])->save();
+            }
+
+            return $correction;
+        });
+        SendInvoiceJob::dispatch($correction->id);
+
+        return $correction;
+    }
+
+    /**
      * Pozycje jako atrybuty modelu i policzone kwoty.
      *
      * @return list<array{attributes: array<string, mixed>, amounts: array{net: numeric-string, vat: numeric-string, gross: numeric-string}}>
@@ -141,7 +195,11 @@ final readonly class IssueInvoice
             $field = static fn(string $name): string => 'items.' . $index . '.' . $name;
             $name = trim($item->name);
             $quantity = InvoiceAmounts::decimal($item->quantity);
-            $price = InvoiceAmounts::decimal($item->unitPriceNet);
+            $gross = $item->unitPriceGross === null ? null : InvoiceAmounts::decimal($item->unitPriceGross);
+            $price = $item->unitPriceGross === null ? InvoiceAmounts::decimal($item->unitPriceNet) : $gross;
+            if (($item->unitPriceGross === null) !== ($data->items[0]->unitPriceGross === null)) {
+                throw new InvoicingRejected('items', PackageText::get('invoicing.items_mixed_prices'));
+            }
             $percent = $item->tax->hasPercentage() ? InvoiceAmounts::decimal($item->taxPercent) : null;
 
             if ($name === '') {
@@ -153,7 +211,7 @@ final readonly class IssueInvoice
             }
 
             if ($price === null) {
-                throw new InvoicingRejected($field(InvoiceItem::UNIT_PRICE_NET), PackageText::get('invoicing.item_price_invalid'));
+                throw new InvoicingRejected($field($gross === null && $item->unitPriceGross === null ? InvoiceItem::UNIT_PRICE_NET : InvoiceItem::UNIT_PRICE_GROSS), PackageText::get('invoicing.item_price_invalid'));
             }
 
             try {
@@ -163,17 +221,19 @@ final readonly class IssueInvoice
             }
 
             $unit = trim((string) $item->unit);
+            $amounts = $gross === null ? InvoiceAmounts::of($quantity, $price, $item->tax, $percent) : InvoiceAmounts::ofGross($quantity, $gross, $item->tax, $percent);
             $items[] = [
                 'attributes' => [
                     ColumnNames::NAME => $name,
                     InvoiceItem::QUANTITY => $quantity,
                     InvoiceItem::UNIT => $unit === '' ? null : $unit,
-                    InvoiceItem::UNIT_PRICE_NET => $price,
+                    InvoiceItem::UNIT_PRICE_NET => $gross === null ? $price : bcdiv($amounts['net'], $quantity, 2),
+                    InvoiceItem::UNIT_PRICE_GROSS => $gross,
                     InvoiceItem::TAX_RATE_ID => $item->taxRateId,
                     InvoiceItem::TAX => $item->tax,
                     InvoiceItem::TAX_PERCENT => $item->tax === InvoiceTax::Rate ? $percent : null,
                 ],
-                'amounts' => InvoiceAmounts::of($quantity, $price, $item->tax, $percent),
+                'amounts' => $amounts,
             ];
         }
 

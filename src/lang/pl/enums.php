@@ -119,6 +119,7 @@ return [
         'fakturownia' => 'Fakturownia',
     ],
     'invoice_kind' => [
+        'correction' => 'faktura korygująca',
         'vat' => 'faktura VAT',
         'proforma' => 'pro forma',
     ],

@@ -17,7 +17,8 @@ use Simplysmart\Polygon\Enums\InvoiceTax;
 
 /**
  * Pozycja wystawianej faktury z formularza: nazwa, ilość i cena jednostkowa netto jako teksty dziesiętne (kropka albo
- * przecinek), jednostka, opodatkowanie z procentem stawki (bez procentu dla „zw” i „np”) i opcjonalne id stawki słownika.
+ * przecinek), jednostka, opodatkowanie z procentem stawki (bez procentu dla „zw” i „np”) i opcjonalne id stawki słownika; gross() — pozycja z ceną jednostkową brutto (`$unitPriceGross`, wtedy cena netto
+ * jest pomijana).
  */
 final readonly class InvoiceItemData
 {
@@ -29,5 +30,14 @@ final readonly class InvoiceItemData
         public ?string $taxPercent = null,
         public ?string $unit = null,
         public ?int $taxRateId = null,
+        public ?string $unitPriceGross = null,
     ) {}
+
+    /**
+     * Pozycja z ceną jednostkową brutto (faktura liczona od brutto — netto wylicza się z brutto).
+     */
+    public static function gross(string $name, string $quantity, string $unitPriceGross, InvoiceTax $tax = InvoiceTax::Rate, ?string $taxPercent = null, ?string $unit = null, ?int $taxRateId = null): self
+    {
+        return new self($name, $quantity, '0', $tax, $taxPercent, $unit, $taxRateId, $unitPriceGross);
+    }
 }

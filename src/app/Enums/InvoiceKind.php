@@ -16,13 +16,20 @@ namespace Simplysmart\Polygon\Enums;
 use Simplysmart\Polygon\Localization\PackageText;
 
 /**
- * Rodzaj faktury (`invoices.kind`): faktura VAT albo pro forma. Wartości są zgodne z polem `kind` API Fakturowni.
+ * Rodzaj faktury (`invoices.kind`): faktura VAT, pro forma albo faktura korygująca (`corrected_invoice_id`). Wartości są zgodne z polem `kind` API Fakturowni.
  * Teksty: `enums.invoice_kind.<value>`.
  */
 enum InvoiceKind: string
 {
     case Vat = 'vat';
     case Proforma = 'proforma';
+    case Correction = 'correction';
+
+    /** Rodzaj pobierany z Fakturowni (korekty wystawia tylko aplikacja). */
+    public function importable(): bool
+    {
+        return $this !== self::Correction;
+    }
 
     public function label(): string
     {

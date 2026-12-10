@@ -28,6 +28,8 @@ use Simplysmart\Polygon\Models\Dictionaries\TaxRate;
  * @property string $quantity
  * @property string|null $unit
  * @property string $unit_price_net
+ * @property string|null $unit_price_gross
+ * @property int|null $corrected_item_id
  * @property int|null $tax_rate_id
  * @property InvoiceTax $tax
  * @property string|null $tax_percent
@@ -46,6 +48,12 @@ final class InvoiceItem extends DataModel
     public const string UNIT = 'unit';
 
     public const string UNIT_PRICE_NET = 'unit_price_net';
+
+    /** Cena jednostkowa brutto pozycji faktury liczonej od brutto; null — faktura od netto. */
+    public const string UNIT_PRICE_GROSS = 'unit_price_gross';
+
+    /** Pozycja korygowana (pozycja faktury korygującej). */
+    public const string CORRECTED_ITEM_ID = 'corrected_item_id';
 
     public const string TAX_RATE_ID = 'tax_rate_id';
 
@@ -92,6 +100,8 @@ final class InvoiceItem extends DataModel
             self::QUANTITY => 'decimal:3',
             self::UNIT => 'string',
             self::UNIT_PRICE_NET => 'decimal:2',
+            self::UNIT_PRICE_GROSS => 'decimal:2',
+            self::CORRECTED_ITEM_ID => 'integer',
             self::TAX_RATE_ID => 'integer',
             self::TAX => InvoiceTax::class,
             self::TAX_PERCENT => 'decimal:2',

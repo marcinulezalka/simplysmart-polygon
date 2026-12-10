@@ -72,6 +72,11 @@ use Simplysmart\Polygon\Models\Relations\BelongsToOrganization;
  * @property CarbonImmutable|null $sent_at
  * @property string|null $error
  * @property string|null $notes
+ * @property bool $prices_gross
+ * @property int|null $corrected_invoice_id
+ * @property string|null $correction_reason
+ * @property-read Invoice|null $correctedInvoice
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Invoice> $corrections
  * @property-read Organization|null $organization
  * @property-read Contractor|null $contractor
  * @property-read \Illuminate\Database\Eloquent\Collection<int, InvoiceItem> $items
@@ -149,6 +154,14 @@ final class Invoice extends DataModel
 
     public const string NOTES = 'notes';
 
+    /** Faktura liczona od cen brutto (pozycje mają `unit_price_gross`). */
+    public const string PRICES_GROSS = 'prices_gross';
+
+    /** Faktura korygowana (tylko przy rodzaju `correction`). */
+    public const string CORRECTED_INVOICE_ID = 'corrected_invoice_id';
+
+    public const string CORRECTION_REASON = 'correction_reason';
+
     /** Stan zapłaconej faktury w `external_status`. */
     public const string PAID_STATUS = 'paid';
 
@@ -169,6 +182,7 @@ final class Invoice extends DataModel
         self::TOTAL_NET => '0.00',
         self::TOTAL_VAT => '0.00',
         self::TOTAL_GROSS => '0.00',
+        self::PRICES_GROSS => false,
     ];
 
     public function usesRecordStatus(): bool
@@ -196,6 +210,22 @@ final class Invoice extends DataModel
         $items->orderBy(ColumnNames::ID);
 
         return $items;
+    }
+
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
+    public function correctedInvoice(): BelongsTo
+    {
+        return $this->belongsTo(self::class, self::CORRECTED_INVOICE_ID);
+    }
+
+    /**
+     * @return HasMany<Invoice, $this>
+     */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(self::class, self::CORRECTED_INVOICE_ID);
     }
 
     /**
@@ -263,6 +293,9 @@ final class Invoice extends DataModel
             self::SENT_AT => 'immutable_datetime',
             self::ERROR => 'string',
             self::NOTES => 'string',
+            self::PRICES_GROSS => 'boolean',
+            self::CORRECTED_INVOICE_ID => 'integer',
+            self::CORRECTION_REASON => 'string',
         ];
     }
 }

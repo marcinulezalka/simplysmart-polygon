@@ -6,6 +6,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Faktury od cen brutto: `InvoiceItemData::gross()` i `InvoiceAmounts::ofGross()`. Netto wylicza się z brutto, więc
+  suma faktury równa się zapłaconej kwocie, a Fakturownia dostaje ceny brutto (`keep_gross`). Nowe kolumny:
+  `invoices.prices_gross` i `invoice_items.unit_price_gross`.
+- Faktury korygujące do zera: `IssueInvoice::correct()` i rodzaj `correction`. Korekta wskazuje fakturę korygowaną
+  i przyczynę (`corrected_invoice_id`, `correction_reason`, `invoice_items.corrected_item_id`). Do Fakturowni idzie
+  jako korekta z treścią przed i po, po wysłaniu faktury korygowanej.
+
 - Wdrożenie tworzy link dysku publicznego (`php artisan storage:link`) po assetach paczek, tylko gdy brak
   `public/storage` — pliki z dysku `public` (np. zdjęcia produktów) są dostępne pod `/storage` bez ręcznego kroku.
 - Publiczna witryna Polygon tylko na wdrożeniu simplysmart.pl (`POLYGON_PUBLIC_SITE=true`, domyślnie wyłączona,
