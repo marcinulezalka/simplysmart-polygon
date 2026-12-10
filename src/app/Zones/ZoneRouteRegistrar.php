@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Zones;
 
+use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use InvalidArgumentException;
 use LogicException;
@@ -41,6 +42,9 @@ final readonly class ZoneRouteRegistrar
         'zone.php' => AccessTier::Authenticated,
     ];
 
+    /** Trasa wejścia strefy (`public.php`): przekierowanie na pulpit albo logowanie. */
+    public const string HOME_ROUTE = 'home';
+
     public function __construct(
         private Router $router,
         private DictionaryLocales $locales,
@@ -48,6 +52,32 @@ final readonly class ZoneRouteRegistrar
         private AccountRoutes $account,
         private DocumentationRoutes $documentation,
     ) {}
+
+    /**
+     * Trasa wejścia (`<prefiks>.home`) strefy bez segmentu URL (slug ''), czyli `GET /` strefy — null dla strefy ze
+     * slugiem. Pobrana zaraz po register(), zanim trasy aplikacji (routes/web.php) zastąpią `/` w kolekcji.
+     */
+    public function rootRoute(ZoneDefinition $zone): ?Route
+    {
+        if ($zone->slug !== '') {
+            return null;
+        }
+
+        $routes = $this->router->getRoutes();
+        $routes->refreshNameLookups();
+        $home = $routes->getByName($zone->routeName(self::HOME_ROUTE));
+
+        return $home !== null && $home->uri() === '/' ? $home : null;
+    }
+
+    /**
+     * Przywraca trasę wejścia strefy na `GET /` po trasach aplikacji (wywołanie w `booted`), więc stockowa `/`
+     * projektu jej nie przesłania.
+     */
+    public function claimRoot(Route $root): void
+    {
+        $this->router->getRoutes()->add($root);
+    }
 
     /**
      * @throws InvalidArgumentException Gdy slug strefy jest kodem włączonego języka.

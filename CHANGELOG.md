@@ -185,6 +185,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- Strefa bez segmentu URL (slug '') przejmuje `GET /` także wtedy, gdy projekt ma stockową trasę `/`
+  w routes/web.php: `Zones\ZoneRouteRegistrar::rootRoute()` zapamiętuje trasę wejścia strefy, a `claimRoot()`
+  przywraca ją po trasach aplikacji (`booted`).
 - `POLYGON_TRUSTED_PROXIES=*` ufa każdemu proxy — wcześniej `*` jako element listy nie pasował do żadnego adresu.
 - `FreeSlots::blocksOn()` ładuje wykonawcę bloków — przeliczenie kolejki dnia z dwoma blokami wykonawcy nie kończy się
   błędem leniwego ładowania.

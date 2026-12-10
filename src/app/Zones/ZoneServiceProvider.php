@@ -59,6 +59,11 @@ abstract class ZoneServiceProvider extends ServiceProvider
 
         if (! ($this->app instanceof CachesRoutes && $this->app->routesAreCached())) {
             $routes->register($zone);
+            $root = $routes->rootRoute($zone);
+
+            if ($root !== null) {
+                $this->app->booted(static fn() => $routes->claimRoot($root));
+            }
         }
     }
 }

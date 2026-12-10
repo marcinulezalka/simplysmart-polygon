@@ -14,11 +14,14 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\Zones;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use InvalidArgumentException;
 use LogicException;
 use Illuminate\Routing\Router;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Http\Middleware\RecordHistoryActor;
+use Simplysmart\Polygon\Zones\ZoneRouteRegistrar;
 use Simplysmart\Polygon\Zones\ZoneServiceProvider;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
 
@@ -60,6 +63,21 @@ class ZoneRegistrationTest extends ZoneTestCase
         $this->registerZone($this->zone(['name' => 'renamed', 'slug' => 'panel/v2'], 'renamed', 'open'));
 
         $this->assertSame(url('/panel/v2'), route('renamed.home'));
+    }
+
+    public function test_a_zone_without_a_slug_takes_the_root_over_the_stock_route(): void
+    {
+        $this->registerZone($this->zone(['name' => 'rooted', 'slug' => ''], 'rooted', 'open'));
+        $registrar = $this->app->make(ZoneRouteRegistrar::class);
+        $root = $registrar->rootRoute($this->app->make(ZoneRegistry::class)->get('rooted'));
+        $this->assertNotNull($root);
+        $this->assertNull($registrar->rootRoute($this->app->make(ZoneRegistry::class)->get('alpha')));
+        Route::get('/', static fn(): string => 'stock');
+        $this->assertNull(Route::getRoutes()->match(Request::create('/'))->getName());
+
+        $registrar->claimRoot($root);
+
+        $this->assertSame('rooted.home', Route::getRoutes()->match(Request::create('/'))->getName());
     }
 
     public function test_a_zone_name_cannot_be_registered_twice(): void
