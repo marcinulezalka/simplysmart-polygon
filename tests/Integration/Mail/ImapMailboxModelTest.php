@@ -34,8 +34,11 @@ class ImapMailboxModelTest extends TestCase
     {
         $mailbox = self::mailbox([ImapMailbox::PASSWORD => 'tajne-haslo']);
 
-        $this->assertNotSame('tajne-haslo', $mailbox->getAttributes()[ImapMailbox::PASSWORD]);
-        $this->assertSame('tajne-haslo', decrypt($mailbox->getAttributes()[ImapMailbox::PASSWORD], false));
+        $stored = $mailbox->getAttributes()[ImapMailbox::PASSWORD];
+
+        $this->assertIsString($stored);
+        $this->assertNotSame('tajne-haslo', $stored);
+        $this->assertSame('tajne-haslo', decrypt($stored, false));
         $this->assertArrayNotHasKey(ImapMailbox::PASSWORD, $mailbox->toArray());
     }
 
