@@ -34,6 +34,7 @@ use Simplysmart\Polygon\Invoicing\SaveInvoicingAccount;
 use Simplysmart\Polygon\Jobs\SendInvoiceJob;
 use Simplysmart\Polygon\Models\Contractor;
 use Simplysmart\Polygon\Models\Invoice;
+use Simplysmart\Polygon\Models\InvoiceItem;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Tests\Fixtures\Fakturownia\FakturowniaStubs;
 use Tests\TestCase;
@@ -74,7 +75,7 @@ class InvoiceGrossAndCorrectionTest extends TestCase
     {
         $invoice = $this->issue();
         $this->assertSame([true, '510.41', '100.89', '611.30'], [$invoice->prices_gross, $invoice->total_net, $invoice->total_vat, $invoice->total_gross], 'Suma brutto to zapłacona kwota: 2 × 250 + 96,30 + 15.');
-        $this->assertSame(['250.00', '203.25'], [$invoice->items[0]->unit_price_gross, $invoice->items[0]->unit_price_net]);
+        $this->assertSame(['250.00', '203.25'], [$this->firstItem($invoice)->unit_price_gross, $this->firstItem($invoice)->unit_price_net]);
 
         $this->send($invoice, '9001');
 
@@ -104,7 +105,7 @@ class InvoiceGrossAndCorrectionTest extends TestCase
         $correction = $this->app->make(IssueInvoice::class)->correct($invoice, 'Anulowanie zamówienia');
 
         $this->assertSame([InvoiceKind::Correction, $invoice->id, '-611.30', 'Anulowanie zamówienia'], [$correction->kind, $correction->corrected_invoice_id, $correction->total_gross, $correction->correction_reason]);
-        $this->assertSame(['-2.000', '-500.00'], [$correction->items[0]->quantity, $correction->items[0]->gross]);
+        $this->assertSame(['-2.000', '-500.00'], [$this->firstItem($correction)->quantity, $this->firstItem($correction)->gross]);
         Queue::assertPushed(SendInvoiceJob::class, static fn(SendInvoiceJob $job): bool => $job->invoiceId === $correction->id);
 
         $this->fakeResponses([]);
@@ -128,11 +129,11 @@ class InvoiceGrossAndCorrectionTest extends TestCase
     public function test_partial_corrections_take_only_what_is_left(): void
     {
         $invoice = $this->issue();
-        $jacket = $invoice->items[0];
+        $jacket = $this->firstItem($invoice);
         $issue = $this->app->make(IssueInvoice::class);
 
         $first = $issue->correctPartially($invoice, 'Zwrot 1 szt.', [new CorrectionLine($jacket->id, '1', '245')]);
-        $this->assertSame(['-1.000', '-245.00', '2.000', '500.00', '-245.00'], [$first->items[0]->quantity, $first->items[0]->gross, $first->items[0]->before_quantity, $first->items[0]->before_gross, $first->total_gross]);
+        $this->assertSame(['-1.000', '-245.00', '2.000', '500.00', '-245.00'], [$this->firstItem($first)->quantity, $this->firstItem($first)->gross, $this->firstItem($first)->before_quantity, $this->firstItem($first)->before_gross, $first->total_gross]);
         $this->assertSame(['1.000', '255.00'], $issue->remaining($invoice)[$jacket->id]);
 
         try {
@@ -143,7 +144,7 @@ class InvoiceGrossAndCorrectionTest extends TestCase
         }
 
         $rest = $issue->correct($invoice, 'Anulowanie');
-        $this->assertSame(['-1.000', '-255.00', '1.000', '255.00'], [$rest->items[0]->quantity, $rest->items[0]->gross, $rest->items[0]->before_quantity, $rest->items[0]->before_gross]);
+        $this->assertSame(['-1.000', '-255.00', '1.000', '255.00'], [$this->firstItem($rest)->quantity, $this->firstItem($rest)->gross, $this->firstItem($rest)->before_quantity, $this->firstItem($rest)->before_gross]);
         $this->assertSame('-366.30', $rest->total_gross);
 
         $invoice->forceFill(['external_id' => '9001', 'status' => InvoiceStatus::Sent])->save();
@@ -152,6 +153,14 @@ class InvoiceGrossAndCorrectionTest extends TestCase
             && data_get($request->data(), 'invoice.positions.0.correction_before_attributes.quantity') === 2.0
             && data_get($request->data(), 'invoice.positions.0.correction_after_attributes.quantity') === 1.0
             && data_get($request->data(), 'invoice.positions.0.correction_after_attributes.total_price_gross') === 255.0);
+    }
+
+    private function firstItem(Invoice $invoice): InvoiceItem
+    {
+        $item = $invoice->items->first();
+        $this->assertInstanceOf(InvoiceItem::class, $item);
+
+        return $item;
     }
 
     private function issue(): Invoice

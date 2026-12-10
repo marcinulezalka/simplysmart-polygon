@@ -59,17 +59,22 @@ class WhistleblowingTest extends ZonePackageTestCase
         $this->post(route('polygon.whistleblowing.store', ['organization' => $this->company->token]), ['category' => 'corruption', 'description' => 'Kierownik bierze łapówki od dostawców.'])
             ->assertRedirect(route('polygon.whistleblowing.submitted', ['organization' => $this->company->token]));
         $page = $this->get(route('polygon.whistleblowing.submitted', ['organization' => $this->company->token]))->assertOk();
-        preg_match('/[A-Z2-9]{4}(-[A-Z2-9]{4}){4}/', (string) $page->getContent(), $match);
-        $this->assertNotEmpty($match);
+        $content = $page->getContent();
+        $this->assertIsString($content);
+        preg_match('/[A-Z2-9]{4}(-[A-Z2-9]{4}){4}/', $content, $match);
+        $code = $match[0] ?? '';
+        $this->assertNotSame('', $code, 'Strona pokazuje kod sprawy.');
         $this->get(route('polygon.whistleblowing.submitted', ['organization' => $this->company->token]))->assertRedirect(route('polygon.whistleblowing.case'));
 
         $report = WhistleblowerReport::query()->sole();
         $this->assertSame([sprintf('SYG/%d/0001', now()->year), true, WhistleblowingCategory::Corruption], [$report->name, $report->anonymous(), $report->category]);
-        $this->assertStringNotContainsString('łapówki', (string) DB::table(WhistleblowerReport::TABLE)->value(WhistleblowerReport::DESCRIPTION));
+        $stored = DB::table(WhistleblowerReport::TABLE)->value(WhistleblowerReport::DESCRIPTION);
+        $this->assertIsString($stored);
+        $this->assertStringNotContainsString('łapówki', $stored);
 
         $this->post(route('polygon.whistleblowing.case.show'), ['code' => 'ZLY-KOD'])->assertSessionHasErrors('code');
-        $this->post(route('polygon.whistleblowing.case.show'), ['code' => strtolower($match[0])])->assertOk()->assertSee($report->name);
-        $this->post(route('polygon.whistleblowing.case.reply'), ['code' => $match[0], 'body' => 'Dodam, że chodzi o dział zakupów.'])->assertOk()->assertSee('Dodam, że chodzi o dział zakupów.');
+        $this->post(route('polygon.whistleblowing.case.show'), ['code' => strtolower($code)])->assertOk()->assertSee($report->name);
+        $this->post(route('polygon.whistleblowing.case.reply'), ['code' => $code, 'body' => 'Dodam, że chodzi o dział zakupów.'])->assertOk()->assertSee('Dodam, że chodzi o dział zakupów.');
         $this->assertTrue(WhistleblowerMessage::query()->sole()->from_reporter);
     }
 
