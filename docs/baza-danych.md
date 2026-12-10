@@ -554,12 +554,16 @@ w Fakturowni są pobierane do kart kontrahentów (tylko do odczytu).
   - kwoty liczy `InvoiceAmounts::ofGross()`: brutto = ilość × cena brutto, a netto wylicza się z brutto, więc suma
     brutto zgadza się z zapłaconą kwotą;
   - Fakturownia dostaje `price_gross` i `total_price_gross` z `calculating_strategy` `keep_gross`, bez cen netto.
-- **Korekty do zera** (`IssueInvoice::correct()`, `InvoiceKind::Correction`):
-  - Faktura VAT bez wcześniejszej korekty dostaje fakturę korygującą z `corrected_invoice_id` i
-    `correction_reason`. Każda pozycja ma `corrected_item_id`, przeciwną ilość i ujemne kwoty.
+- **Korekty** (`InvoiceKind::Correction`):
+  - `IssueInvoice::correctPartially()` z liniami `CorrectionLine` (pozycja, zdejmowana ilość i kwota brutto)
+    przyjmuje najwyżej to, co zostało po wcześniejszych korektach (`remaining()`).
+  - `IssueInvoice::correct()` koryguje to, co zostało, do zera. Tę samą fakturę można korygować kilka razy, dopóki
+    nie zejdzie do zera.
+  - Faktura korygująca ma `corrected_invoice_id` i `correction_reason`. Każda pozycja ma `corrected_item_id`, ujemną
+    ilość i kwoty oraz stan pozycji sprzed tej korekty (`before_quantity`, `before_gross`).
   - Fakturownia dostaje `kind` `correction` z `invoice_id` i `from_invoice_id` faktury korygowanej. Każda pozycja
-    niesie różnicę z treścią przed korektą (`correction_before_attributes`) i po niej (`correction_after_attributes`
-    — zero).
+    niesie różnicę z treścią przed korektą (`correction_before_attributes` — stan sprzed korekty) i po niej
+    (`correction_after_attributes` — stan sprzed korekty plus różnica).
   - Korekta czeka w kolejce jako błąd przejściowy, dopóki faktura korygowana nie ma `external_id`.
   - Korekt nie pobiera się z Fakturowni (`InvoiceKind::importable()`).
 - **Pobieranie faktur** (`Invoicing\ImportInvoices`): faktury VAT i pro forma (`kinds[]`) wystawione od 1 stycznia

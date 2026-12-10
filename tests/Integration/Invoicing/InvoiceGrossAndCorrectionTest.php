@@ -24,6 +24,7 @@ use Simplysmart\Polygon\Contractors\SaveContractor;
 use Simplysmart\Polygon\Enums\InvoiceKind;
 use Simplysmart\Polygon\Enums\InvoiceStatus;
 use Simplysmart\Polygon\Enums\InvoiceTax;
+use Simplysmart\Polygon\Invoicing\CorrectionLine;
 use Simplysmart\Polygon\Invoicing\InvoiceAmounts;
 use Simplysmart\Polygon\Invoicing\InvoiceData;
 use Simplysmart\Polygon\Invoicing\InvoiceItemData;
@@ -118,10 +119,39 @@ class InvoiceGrossAndCorrectionTest extends TestCase
             && data_get($request->data(), 'invoice.kind') === 'correction' && data_get($request->data(), 'invoice.invoice_id') === 9001
             && data_get($request->data(), 'invoice.from_invoice_id') === 9001 && data_get($request->data(), 'invoice.correction_reason') === 'Anulowanie zamówienia'
             && data_get($request->data(), 'invoice.positions.0.quantity') === -2.0 && data_get($request->data(), 'invoice.positions.0.correction_before_attributes.quantity') === 2.0
-            && data_get($request->data(), 'invoice.positions.0.correction_after_attributes.total_price_gross') === 0);
+            && data_get($request->data(), 'invoice.positions.0.correction_after_attributes.total_price_gross') === 0.0);
 
         $this->expectException(InvoicingRejected::class);
-        $this->app->make(IssueInvoice::class)->correct($invoice->refresh(), 'Drugi raz');
+        $this->app->make(IssueInvoice::class)->correct($invoice->refresh(), 'Drugi raz — faktura jest już na zero');
+    }
+
+    public function test_partial_corrections_take_only_what_is_left(): void
+    {
+        $invoice = $this->issue();
+        $jacket = $invoice->items[0];
+        $issue = $this->app->make(IssueInvoice::class);
+
+        $first = $issue->correctPartially($invoice, 'Zwrot 1 szt.', [new CorrectionLine($jacket->id, '1', '245')]);
+        $this->assertSame(['-1.000', '-245.00', '2.000', '500.00', '-245.00'], [$first->items[0]->quantity, $first->items[0]->gross, $first->items[0]->before_quantity, $first->items[0]->before_gross, $first->total_gross]);
+        $this->assertSame(['1.000', '255.00'], $issue->remaining($invoice)[$jacket->id]);
+
+        try {
+            $issue->correctPartially($invoice, 'Za dużo', [new CorrectionLine($jacket->id, '2', '10')]);
+            $this->fail('Korekta ponad pozostały stan powinna zostać odrzucona.');
+        } catch (InvoicingRejected $rejected) {
+            $this->assertSame('items.0', $rejected->field);
+        }
+
+        $rest = $issue->correct($invoice, 'Anulowanie');
+        $this->assertSame(['-1.000', '-255.00', '1.000', '255.00'], [$rest->items[0]->quantity, $rest->items[0]->gross, $rest->items[0]->before_quantity, $rest->items[0]->before_gross]);
+        $this->assertSame('-366.30', $rest->total_gross);
+
+        $invoice->forceFill(['external_id' => '9001', 'status' => InvoiceStatus::Sent])->save();
+        $this->send($first, '9002');
+        Http::assertSent(static fn(Request $request): bool => data_get($request->data(), 'invoice.kind') === 'correction'
+            && data_get($request->data(), 'invoice.positions.0.correction_before_attributes.quantity') === 2.0
+            && data_get($request->data(), 'invoice.positions.0.correction_after_attributes.quantity') === 1.0
+            && data_get($request->data(), 'invoice.positions.0.correction_after_attributes.total_price_gross') === 255.0);
     }
 
     private function issue(): Invoice

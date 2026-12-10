@@ -39,6 +39,8 @@ return [
     'invoice_client_missing' => 'The invoice client no longer exists in Fakturownia.',
     'invoice_buyer_missing' => 'The invoice buyer could not be determined.',
     'items_mixed_prices' => 'Either all items have a net price or all have a gross price.',
-    'correction_not_allowed' => 'Only a VAT invoice without an earlier correction can be corrected.',
+    'correction_not_allowed' => 'Only a VAT invoice can be corrected.',
+    'correction_nothing' => 'The correction has no items — the invoice is already corrected to zero.',
+    'correction_exceeds' => 'The correction item exceeds what is left on the invoice after earlier corrections.',
     'correction_waiting' => 'The correction waits until the corrected invoice is sent to Fakturownia.',
 ];

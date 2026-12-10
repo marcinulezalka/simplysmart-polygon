@@ -338,5 +338,7 @@ return [
         'gross' => 'Brutto',
         'unit_price_gross' => 'Cena jednostkowa brutto',
         'corrected_item_id' => 'Pozycja korygowana',
+        'before_quantity' => 'Ilość przed korektą',
+        'before_gross' => 'Wartość brutto przed korektą',
     ],
 ];

@@ -6,6 +6,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Korekty częściowe: `IssueInvoice::correctPartially()` z `CorrectionLine` (pozycja, ilość i kwota brutto)
+  i `remaining()`. Fakturę można korygować kilka razy, aż zejdzie do zera. Pozycje korekty pamiętają stan sprzed
+  korekty (`invoice_items.before_quantity`, `before_gross`), z którego powstaje treść „przed” i „po” w Fakturowni.
 - Faktury od cen brutto: `InvoiceItemData::gross()` i `InvoiceAmounts::ofGross()`. Netto wylicza się z brutto, więc
   suma faktury równa się zapłaconej kwocie, a Fakturownia dostaje ceny brutto (`keep_gross`). Nowe kolumny:
   `invoices.prices_gross` i `invoice_items.unit_price_gross`.

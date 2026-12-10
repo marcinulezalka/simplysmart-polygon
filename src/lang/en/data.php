@@ -338,5 +338,7 @@ return [
         'gross' => 'Gross',
         'unit_price_gross' => 'Gross unit price',
         'corrected_item_id' => 'Corrected item',
+        'before_quantity' => 'Quantity before correction',
+        'before_gross' => 'Gross value before correction',
     ],
 ];

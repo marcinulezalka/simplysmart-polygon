@@ -90,15 +90,16 @@ final class InvoiceMapper
     }
 
     /**
-     * Pozycja korekty do zera: różnica (ujemna ilość i wartość brutto) z treścią przed korektą (pozycja faktury
-     * korygowanej) i po korekcie (zero).
+     * Pozycja korekty: różnica (ujemna ilość i wartość brutto) z treścią przed korektą (stan pozycji korygowanej po
+     * wcześniejszych korektach) i po niej (stan przed + różnica).
      *
      * @return array<string, mixed>
      */
     private static function correctionPosition(InvoiceItem $item): array
     {
         $tax = TaxRateCode::of($item->tax, $item->tax_percent);
-        $before = ['name' => $item->name, 'quantity' => -(float) $item->quantity, 'total_price_gross' => -(float) $item->gross, 'tax' => $tax, 'kind' => 'correction_before'];
+        $beforeQuantity = (float) ($item->before_quantity ?? -(float) $item->quantity);
+        $beforeGross = (float) ($item->before_gross ?? -(float) $item->gross);
 
         return [
             'name' => $item->name,
@@ -106,8 +107,8 @@ final class InvoiceMapper
             'total_price_gross' => (float) $item->gross,
             'tax' => $tax,
             'kind' => 'correction',
-            'correction_before_attributes' => $before,
-            'correction_after_attributes' => ['name' => $item->name, 'quantity' => 0, 'total_price_gross' => 0, 'tax' => $tax, 'kind' => 'correction_after'],
+            'correction_before_attributes' => ['name' => $item->name, 'quantity' => $beforeQuantity, 'total_price_gross' => $beforeGross, 'tax' => $tax, 'kind' => 'correction_before'],
+            'correction_after_attributes' => ['name' => $item->name, 'quantity' => round($beforeQuantity + (float) $item->quantity, 3), 'total_price_gross' => round($beforeGross + (float) $item->gross, 2), 'tax' => $tax, 'kind' => 'correction_after'],
         ];
     }
 

@@ -40,7 +40,7 @@ use Throwable;
  * ceną i stawką tłumaczalną na format Fakturowni, termin płatności nie wcześniejszy niż data wystawienia.
  * Odmowa to InvoicingRejected z polem formularza (pozycje: `items.<indeks>.<pole>`). Pozycje z ceną brutto
  * (InvoiceItemData::gross(), wszystkie albo żadna) dają fakturę liczoną od brutto (`prices_gross`); correct() wystawia
- * fakturę korygującą do zera.
+ * fakturę korygującą do zera, a correctPartially() — korektę części pozycji (ilość i kwota brutto).
  */
 final readonly class IssueInvoice
 {
@@ -129,19 +129,57 @@ final readonly class IssueInvoice
     }
 
     /**
-     * Faktura korygująca do zera wysłanej (albo czekającej w kolejce) faktury VAT: każda pozycja z przeciwną ilością
-     * i kwotami, z przyczyną korekty; korekta czeka na wysyłkę faktury korygowanej (SendInvoice).
+     * Faktura korygująca do zera: zdejmuje z każdej pozycji to, co zostało po wcześniejszych korektach.
      *
-     * @throws InvoicingRejected gdy faktura nie jest fakturą VAT albo ma już korektę
+     * @throws InvoicingRejected gdy faktura nie jest fakturą VAT albo jest już skorygowana do zera
      */
     public function correct(Invoice $invoice, string $reason, ?CarbonImmutable $issueDate = null): Invoice
     {
-        if ($invoice->kind !== InvoiceKind::Vat || $invoice->corrections()->exists()) {
+        $lines = [];
+        foreach ($this->remaining($invoice) as $itemId => [$quantity, $gross]) {
+            if (bccomp($quantity, '0', 3) === 1 || bccomp($gross, '0', 2) === 1) {
+                $lines[] = new CorrectionLine($itemId, $quantity, $gross);
+            }
+        }
+
+        return $this->correctPartially($invoice, $reason, $lines, $issueDate);
+    }
+
+    /**
+     * Faktura korygująca częściowa (np. zwrot części towaru): każda linia zdejmuje z pozycji ilość i kwotę brutto,
+     * nie więcej, niż zostało po wcześniejszych korektach; pozycja zapamiętuje stan sprzed korekty. Korekta czeka na
+     * wysyłkę faktury korygowanej (SendInvoice).
+     *
+     * @param list<CorrectionLine> $lines
+     *
+     * @throws InvoicingRejected gdy faktura nie jest fakturą VAT, linii brak albo przekraczają pozostały stan
+     */
+    public function correctPartially(Invoice $invoice, string $reason, array $lines, ?CarbonImmutable $issueDate = null): Invoice
+    {
+        if ($invoice->kind !== InvoiceKind::Vat) {
             throw new InvoicingRejected(Invoice::CORRECTED_INVOICE_ID, PackageText::get('invoicing.correction_not_allowed'));
+        }
+        if ($lines === []) {
+            throw new InvoicingRejected('items', PackageText::get('invoicing.correction_nothing'));
         }
         $issueDate ??= CarbonImmutable::today();
         $invoice->loadMissing('items');
-        $correction = $this->db->transaction(function () use ($invoice, $reason, $issueDate): Invoice {
+        $remaining = $this->remaining($invoice);
+        $rows = [];
+        foreach ($lines as $index => $line) {
+            $item = $invoice->items->firstWhere(ColumnNames::ID, $line->itemId);
+            $quantity = InvoiceAmounts::decimal($line->quantity);
+            $gross = InvoiceAmounts::decimal($line->gross);
+            [$leftQuantity, $leftGross] = $remaining[$line->itemId] ?? ['0', '0'];
+            if (! $item instanceof InvoiceItem || $quantity === null || $gross === null
+                || bccomp($quantity, $leftQuantity, 3) === 1 || bccomp($gross, $leftGross, 2) === 1
+                || (bccomp($quantity, '0', 3) === 0 && bccomp($gross, '0', 2) === 0)) {
+                throw new InvoicingRejected('items.' . $index, PackageText::get('invoicing.correction_exceeds'));
+            }
+            $amounts = InvoiceAmounts::fromGross($gross, $item->tax, $item->tax_percent);
+            $rows[] = [$item, $quantity, $amounts, $leftQuantity, $leftGross];
+        }
+        $correction = $this->db->transaction(function () use ($invoice, $reason, $issueDate, $rows): Invoice {
             $correction = $invoice->replicate([ColumnNames::TOKEN, Invoice::EXTERNAL_ID, Invoice::EXTERNAL_TOKEN, Invoice::EXTERNAL_NUMBER, Invoice::EXTERNAL_URL, Invoice::EXTERNAL_STATUS, Invoice::EXTERNAL_UPDATED_AT, Invoice::PAID_AT, Invoice::SENT_AT, Invoice::ERROR]);
             $correction->setRelations([]);
             $correction->forceFill([
@@ -152,20 +190,22 @@ final readonly class IssueInvoice
                 Invoice::ISSUE_DATE => $issueDate->toDateString(),
                 Invoice::CORRECTED_INVOICE_ID => $invoice->id,
                 Invoice::CORRECTION_REASON => mb_substr(trim($reason), 0, 255),
-                Invoice::TOTAL_NET => InvoiceAmounts::negate($invoice->total_net),
-                Invoice::TOTAL_VAT => InvoiceAmounts::negate($invoice->total_vat),
-                Invoice::TOTAL_GROSS => InvoiceAmounts::negate($invoice->total_gross),
+                Invoice::TOTAL_NET => InvoiceAmounts::negate(InvoiceAmounts::sum(array_map(static fn(array $row): string => $row[2]['net'], $rows))),
+                Invoice::TOTAL_VAT => InvoiceAmounts::negate(InvoiceAmounts::sum(array_map(static fn(array $row): string => $row[2]['vat'], $rows))),
+                Invoice::TOTAL_GROSS => InvoiceAmounts::negate(InvoiceAmounts::sum(array_map(static fn(array $row): string => $row[2]['gross'], $rows))),
             ])->save();
-            foreach ($invoice->items as $item) {
+            foreach ($rows as [$item, $quantity, $amounts, $leftQuantity, $leftGross]) {
                 $line = $item->replicate([ColumnNames::TOKEN]);
                 $line->setRelations([]);
                 $line->forceFill([
                     Invoice::FOREIGN_KEY => $correction->id,
                     InvoiceItem::CORRECTED_ITEM_ID => $item->id,
-                    InvoiceItem::QUANTITY => bcsub('0', is_numeric($item->quantity) ? $item->quantity : '0', 3),
-                    InvoiceItem::NET => InvoiceAmounts::negate($item->net),
-                    InvoiceItem::VAT => InvoiceAmounts::negate($item->vat),
-                    InvoiceItem::GROSS => InvoiceAmounts::negate($item->gross),
+                    InvoiceItem::BEFORE_QUANTITY => $leftQuantity,
+                    InvoiceItem::BEFORE_GROSS => $leftGross,
+                    InvoiceItem::QUANTITY => bcsub('0', $quantity, 3),
+                    InvoiceItem::NET => InvoiceAmounts::negate($amounts['net']),
+                    InvoiceItem::VAT => InvoiceAmounts::negate($amounts['vat']),
+                    InvoiceItem::GROSS => InvoiceAmounts::negate($amounts['gross']),
                 ])->save();
             }
 
@@ -174,6 +214,31 @@ final readonly class IssueInvoice
         SendInvoiceJob::dispatch($correction->id);
 
         return $correction;
+    }
+
+    /**
+     * Pozostały stan pozycji faktury po korektach: id pozycji → [ilość, wartość brutto].
+     *
+     * @return array<int, array{numeric-string, numeric-string}>
+     */
+    public function remaining(Invoice $invoice): array
+    {
+        $invoice->loadMissing('items');
+        $state = [];
+        foreach ($invoice->items as $item) {
+            $state[$item->id] = [is_numeric($item->quantity) ? $item->quantity : '0', is_numeric($item->gross) ? $item->gross : '0'];
+        }
+        $query = InvoiceItem::query();
+        $query->whereIn(InvoiceItem::CORRECTED_ITEM_ID, array_keys($state));
+        foreach ($query->get() as $line) {
+            $id = (int) $line->corrected_item_id;
+            $state[$id] = [
+                bcadd($state[$id][0], is_numeric($line->quantity) ? $line->quantity : '0', 3),
+                bcadd($state[$id][1], is_numeric($line->gross) ? $line->gross : '0', 2),
+            ];
+        }
+
+        return $state;
     }
 
     /**

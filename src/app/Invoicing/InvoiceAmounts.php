@@ -54,6 +54,16 @@ final class InvoiceAmounts
     }
 
     /**
+     * Kwoty z wartości brutto (korekta kwoty): netto = brutto × 100 / (100 + procent stawki), VAT = brutto − netto.
+     *
+     * @return array{net: numeric-string, vat: numeric-string, gross: numeric-string}
+     */
+    public static function fromGross(string $gross, InvoiceTax $tax, ?string $percent): array
+    {
+        return self::ofGross('1', $gross, $tax, $percent);
+    }
+
+    /**
      * Kwota z przeciwnym znakiem (pozycje faktury korygującej do zera).
      *
      * @return numeric-string

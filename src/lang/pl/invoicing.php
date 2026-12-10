@@ -39,6 +39,8 @@ return [
     'invoice_client_missing' => 'Klient faktury nie istnieje już w Fakturowni.',
     'invoice_buyer_missing' => 'Nie udało się ustalić nabywcy faktury.',
     'items_mixed_prices' => 'Wszystkie pozycje muszą mieć cenę netto albo wszystkie — cenę brutto.',
-    'correction_not_allowed' => 'Korygować można tylko fakturę VAT bez wcześniejszej korekty.',
+    'correction_not_allowed' => 'Korygować można tylko fakturę VAT.',
+    'correction_nothing' => 'Korekta nie ma pozycji — faktura jest już skorygowana do zera.',
+    'correction_exceeds' => 'Pozycja korekty przekracza to, co zostało na fakturze po wcześniejszych korektach.',
     'correction_waiting' => 'Korekta czeka na wysłanie faktury korygowanej do Fakturowni.',
 ];
