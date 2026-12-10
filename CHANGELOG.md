@@ -152,7 +152,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   po pęknięciu błyskawicy zostaje na miejscu — bez paska odliczania i bez powrotu do animacji. Formularz zapisu zamiast
   checkboxów brakujących aplikacji (usunięty `Prelaunch\PrelaunchApp`) ma jedno opcjonalne pole „Branża” (`industry`,
   do 120 znaków), przekazywane w mailu `Mail\PrelaunchSignUpMail`; polityka prywatności opisuje nazwę branży zamiast
-  aplikacji.
+  aplikacji. Nagłówek formularza: „Zamów wdrożenie” zamiast „Zapisz się na start”.
 - Panel na telefonie: tabele układają wiersze w karty „etykieta — wartość” (`resources/js/responsive-tables.js`) zamiast
   przewijać się w bok, strona nie przewija się już w poziomie (ukryte nagłówki kolumn wychodziły poza `.pg-table-wrap`),
   bieżąca zakładka przewija się do widoku, a krawędź paska z kolejnymi zakładkami wygasa (`resources/js/scroll-hints.js`).

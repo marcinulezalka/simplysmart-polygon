@@ -39,7 +39,7 @@ return [
     ],
 
     'form' => [
-        'title' => 'Sign up for the launch',
+        'title' => 'Request implementation',
         'subtitle' => 'Get notified when Polygon launches',
         'close' => 'Close the form and return to the animation',
         'email' => 'Email',

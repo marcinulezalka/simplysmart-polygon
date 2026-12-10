@@ -39,7 +39,7 @@ return [
     ],
 
     'form' => [
-        'title' => 'Zapisz się na start',
+        'title' => 'Zamów wdrożenie',
         'subtitle' => 'Powiadomienie o premierze Polygon',
         'close' => 'Zamknij formularz i wróć do animacji',
         'email' => 'E-mail',
