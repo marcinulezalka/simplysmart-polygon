@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Deploy\Deployment;
 
+use Simplysmart\Polygon\Deploy\Checks\InstalledPackages;
 use Simplysmart\Polygon\Deploy\Console\Confirmation;
 use Simplysmart\Polygon\Deploy\Console\ExitCode;
 use Simplysmart\Polygon\Deploy\Console\Output;
@@ -84,7 +85,7 @@ final readonly class DeployCommand
 
         if ($options->dryRun) {
             $this->deployLock->build($private, true, $output);
-            array_map($output->line(...), (new DeployPlan($project, $options->production, $options->fresh))->lines());
+            array_map($output->line(...), (new DeployPlan($project, $options->production, $options->fresh, self::artisan($project, $options->root)))->lines());
 
             return ExitCode::SUCCESS;
         }
@@ -108,7 +109,8 @@ final readonly class DeployCommand
         $manifest = $files === [] ? null : PrivatePackages::DEPLOY_MANIFEST;
         $installSource = $project->installSource();
         $installTarget = $installSource === null ? null : $project->installTarget();
-        $preproduction = $this->preproduction($project, $files, $manifest, $installSource, $options->fresh, $output);
+        $artisan = self::artisan($project, $options->root);
+        $preproduction = $this->preproduction($project, $files, $manifest, $installSource, $options->fresh, $artisan, $output);
 
         if ($preproduction !== ExitCode::SUCCESS) {
             return $preproduction;
@@ -134,10 +136,16 @@ final readonly class DeployCommand
             $this->uploadInstallFile($project, $installSource, $output);
         }
 
+        $productionEnv = $project->productionEnvSource();
+
+        if ($productionEnv !== null) {
+            $this->uploadEnv($project, $productionEnv, $output);
+        }
+
         $exitCode = $this->runScript(
             "==> Uruchamiam wdrożenie na {$project->productionTarget()}",
             $this->script->remoteCommand($project),
-            $this->script->production($project, $manifest, $installTarget, $options->fresh),
+            $this->script->production($project, $manifest, $installTarget, $options->fresh, $artisan),
             null,
             'Wdrożenie na serwerze zakończyło się błędem',
             $output,
@@ -157,12 +165,13 @@ final readonly class DeployCommand
      * @param  string|null  $manifest  Nazwa manifestu dla remote.sh.
      * @param  string|null  $installSource  Plik instalacji projektu; null — bez pliku.
      * @param  bool  $fresh  Baza od nowa (`migrate:fresh` + `db:seed`) zamiast migracji.
+     * @param  list<string>  $artisan  Publikacje paczek projektu (polecenia artisana).
      *
      * @throws DeployException Gdy katalog nie jest klonem projektu albo manifestu nie da się skopiować.
      * @throws ProcessException Gdy basha nie da się uruchomić.
      * @throws PrivatePackagesException Gdy starego manifestu nie da się usunąć.
      */
-    private function preproduction(ProjectConfig $project, array $files, ?string $manifest, ?string $installSource, bool $fresh, Output $output): int
+    private function preproduction(ProjectConfig $project, array $files, ?string $manifest, ?string $installSource, bool $fresh, array $artisan, Output $output): int
     {
         $directory = $project->preproductionPath;
 
@@ -182,10 +191,17 @@ final readonly class DeployCommand
             $this->copyInstallFile($installSource, "{$directory}/{$project->installTarget()}");
         }
 
+        $envSource = $project->preproductionEnvSource();
+
+        if ($envSource !== null) {
+            $output->line('==> Kopiuję środowisko przed-produkcji (' . basename($envSource) . ' → ' . RemoteScript::PRODUCTION_ENV . ')');
+            $this->copySecret($envSource, "{$directory}/" . RemoteScript::PRODUCTION_ENV, 'wzorca środowiska przed-produkcji');
+        }
+
         return $this->runScript(
             "==> Aktualizuję przed-produkcję {$directory}",
             $this->script->localCommand(),
-            $this->script->preproduction($project, $manifest, $installSource === null ? null : $project->installTarget(), $fresh),
+            $this->script->preproduction($project, $manifest, $installSource === null ? null : $project->installTarget(), $fresh, $envSource === null, $artisan),
             $directory,
             'Aktualizacja przed-produkcji zakończyła się błędem — produkcja nie została wdrożona',
             $output,
@@ -216,11 +232,46 @@ final readonly class DeployCommand
      */
     private function copyInstallFile(string $source, string $target): void
     {
+        $this->copySecret($source, $target, 'pliku instalacji');
+    }
+
+    /**
+     * Kopiuje plik z sekretami (plik instalacji, wzorzec środowiska) z uprawnieniami tylko dla właściciela.
+     */
+    private function copySecret(string $source, string $target, string $what): void
+    {
         $directory = dirname($target);
 
         if ((! is_dir($directory) && ! mkdir($directory, 0o775, true)) || ! copy($source, $target) || ! chmod($target, 0o600)) {
-            throw new DeployException('Nie udało się skopiować pliku instalacji do ' . $target . '.');
+            throw new DeployException("Nie udało się skopiować {$what} do {$target}.");
         }
+    }
+
+    /**
+     * Wysyła wzorzec środowiska produkcji jako `.env.production` w katalogu aplikacji (remote.sh tworzy z niego `.env`
+     * i ustawia mu uprawnienia 600); treść nie trafia na wyjście.
+     */
+    private function uploadEnv(ProjectConfig $project, string $source, Output $output): void
+    {
+        $output->line('==> Wysyłam środowisko produkcji (' . basename($source) . ") na {$project->productionTarget()}");
+
+        if ($this->processes->run(['scp', '-q', $source, "{$project->productionTarget()}/" . RemoteScript::PRODUCTION_ENV]) !== ExitCode::SUCCESS) {
+            throw new DeployException("Nie udało się wysłać środowiska produkcji na {$project->productionTarget()}.");
+        }
+    }
+
+    /**
+     * Polecenia artisana (publikacje) paczek wdrażanego projektu — DEPLOY_PACKAGES albo `simplysmart/<projekt>` z ich
+     * zależnościami (Checks\InstalledPackages, `extra.simplysmart.deploy.artisan`); paczki innych projektów pomijane.
+     *
+     * @return list<string>
+     */
+    private static function artisan(ProjectConfig $project, string $root): array
+    {
+        $installed = InstalledPackages::in($root);
+        $roots = $project->packages !== [] ? $project->packages : ($installed->has($project->name) ? [$project->name] : []);
+
+        return $roots === [] ? [] : $installed->artisan($installed->forProject($project->name, $roots));
     }
 
     /**

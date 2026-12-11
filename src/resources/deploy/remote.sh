@@ -3,21 +3,23 @@
 # Część serwerowa wdrożenia (wysyłana przez `vendor/bin/deploy <projekt>` albo uruchamiana ręcznie
 # w katalogu aplikacji):
 #   1. Composer 2.8+ w ~/bin/composer (instaluje, gdy go nie ma; oficjalny instalator ze sprawdzeniem sumy),
-#   2. .env (kopia .env.production leżącego na serwerze w katalogu aplikacji — deploy nie wysyła środowiska; APP_KEY
-#      serwera zostaje, gdy plik go nie podaje; bez .env.production .env zostaje bez zmian), git pull --ff-only,
+#   2. .env (kopia .env.production z katalogu aplikacji — deploy wysyła go ze wzorca <projekt>.env.production, a do
+#      przed-produkcji kopiuje wzorzec <projekt>.env.local; APP_KEY serwera zostaje, gdy plik go nie podaje; bez
+#      .env.production .env zostaje bez zmian), git pull --ff-only,
 #   3. token GitHub dla Composera (GITHUB_TOKEN, jeśli podany),
 #   4. paczki z composer.lock (--no-dev) albo z manifestu wdrożeniowego przesłanego przez deploy
 #      (DEPLOY_COMPOSER_MANIFEST, np. composer.deploy.json z composer.deploy.lock — paczki z repozytoriów git),
 #   5. APP_KEY, migracje, typy jednostek i organizacja hero (polygon:organizations:seed), pliki instalacji (polygon:install: uprawnienia, role i konta z plików paczek, POLYGON_INSTALL_FILES
 #      z .env i pliku przesłanego przez deploy — DEPLOY_INSTALL_FILE), assety paczek (polygon:assets), link dysku publicznego
-#      (storage:link, gdy brak public/storage), cache konfiguracji, tras i widoków: czyszczone zaraz
+#      (storage:link, gdy brak public/storage), publikacje paczek wdrażanego projektu (DEPLOY_ARTISAN — polecenia artisana
+#      z extra.simplysmart.deploy.artisan, jedno w wierszu), cache konfiguracji, tras i widoków: czyszczone zaraz
 #      po instalacji paczek (nowy kod nie działa ze starym cache tras i widoków) i budowane od nowa na końcu, restart
 #      workerów kolejki (queue:restart) i opcjonalne polecenie DEPLOY_RELOAD (np. przeładowanie PHP-FPM — opcache
 #      serwera trzyma stary kod i stary plik tras, a artisan czyści tylko cache CLI).
 #      Z DEPLOY_FRESH=1 (vendor/bin/deploy --fresh, po potwierdzeniu) zamiast migracji, seedera typów jednostek i instalacji:
 #      baza od nowa — migrate:fresh (USUWA WSZYSTKIE DANE) i db:seed z tymi samymi plikami instalacji.
-# Z DEPLOY_KEEP_ENV=1 (przed-produkcja na komputerze deweloperskim) .env zostaje bez zmian, a bez COMPOSER_BIN
-# i ~/bin/composer skrypt bierze composer z PATH zamiast go instalować.
+# Z DEPLOY_LOCAL=1 (przed-produkcja na komputerze deweloperskim) bez COMPOSER_BIN i ~/bin/composer skrypt bierze composer
+# z PATH zamiast go instalować; z DEPLOY_KEEP_ENV=1 (przed-produkcja bez wzorca środowiska) .env zostaje bez zmian.
 # Zatrzymuje się przy pierwszym błędzie.
 #
 # Użycie na serwerze:
@@ -30,6 +32,8 @@ php_bin="${DEPLOY_PHP:?Ustaw DEPLOY_PHP na polecenie PHP 8.4 (np. DEPLOY_PHP=php
 # Plik Composera na serwerze: COMPOSER_BIN (np. composer.phar w katalogu aplikacji), domyślnie ~/bin/composer.
 composer_bin="${COMPOSER_BIN:-$HOME/bin/composer}"
 keep_env="${DEPLOY_KEEP_ENV:-}"
+local_run="${DEPLOY_LOCAL:-$keep_env}"
+artisan_commands="${DEPLOY_ARTISAN:-}"
 manifest="${DEPLOY_COMPOSER_MANIFEST:-}"
 install_file="${DEPLOY_INSTALL_FILE:-}"
 fresh="${DEPLOY_FRESH:-}"
@@ -42,7 +46,7 @@ command -v "$php_bin" >/dev/null || fail "Brak $php_bin. Ustaw DEPLOY_PHP na pol
 "$php_bin" -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || fail "$php_bin to nie PHP 8.4 ($("$php_bin" -r 'echo PHP_VERSION;'))."
 [[ -f artisan && -f composer.json ]] || fail "Uruchom w katalogu aplikacji (brak artisan / composer.json w $(pwd))."
 
-if [[ ! -f "$composer_bin" && "$keep_env" == 1 && -z "${COMPOSER_BIN:-}" ]] && command -v composer >/dev/null; then
+if [[ ! -f "$composer_bin" && "$local_run" == 1 && -z "${COMPOSER_BIN:-}" ]] && command -v composer >/dev/null; then
     composer_bin="$(command -v composer)"
 fi
 if [[ ! -f "$composer_bin" ]]; then
@@ -64,10 +68,12 @@ fi
 step "$("${composer[@]}" --version --no-ansi 2>/dev/null | head -n1)"
 
 rm -f .env.deploy
+# Wzorzec środowiska zawiera sekrety: tylko dla właściciela, niezależnie od uprawnień, z jakimi przyszedł.
+[[ -f .env.production ]] && chmod 600 .env.production
 if [[ "$keep_env" == 1 ]]; then
     step "Przed-produkcja: .env zostaje bez zmian"
 elif [[ -f .env.production ]]; then
-    step "Kopiuję .env.production serwera jako .env"
+    step "Kopiuję .env.production jako .env"
     # Plik bez APP_KEY dostaje klucz z obecnego .env: nowy klucz unieważniłby sesje i zaszyfrowane dane.
     env_new="$(mktemp .env.XXXXXX)"
     if [[ -f .env ]]; then chmod --reference=.env "$env_new"; else chmod 600 "$env_new"; fi
@@ -169,7 +175,18 @@ else
     "$php_bin" artisan storage:link --no-interaction
 fi
 
-step "Cache konfiguracji, tras i widoków"
+if [[ -n "$artisan_commands" ]]; then
+    # Publikacje paczek (np. dokumenty, treści startowe): idempotentne polecenia z composer.json paczek, po migracjach
+    # i instalacji, przed zbudowaniem cache — sama nazwa polecenia, bez argumentów.
+    while IFS= read -r artisan_command; do
+        [[ -z "$artisan_command" ]] && continue
+        [[ "$artisan_command" =~ ^[a-z][a-z0-9_-]*(:[a-z0-9_-]+)*$ ]] || fail "Niedozwolone polecenie publikacji paczki: $artisan_command"
+        step "Publikacja paczki: artisan $artisan_command"
+        "$php_bin" artisan "$artisan_command" --no-interaction
+    done <<< "$artisan_commands"
+fi
+
+step "Odświeżam cache konfiguracji, tras i widoków"
 "$php_bin" artisan optimize:clear >/dev/null
 "$php_bin" artisan config:cache
 "$php_bin" artisan route:cache

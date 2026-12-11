@@ -37,9 +37,31 @@ final class RemoteScriptTest extends TestCase
     public function preproduction_keeps_env_and_never_gets_the_token(): void
     {
         $this->assertSame(
-            "export DEPLOY_PHP='php'\nexport DEPLOY_KEEP_ENV='1'\ncd '/var/www/pp shop' || exit 1\necho remote\n",
+            "export DEPLOY_PHP='php'\nexport DEPLOY_LOCAL='1'\nexport DEPLOY_KEEP_ENV='1'\ncd '/var/www/pp shop' || exit 1\necho remote\n",
             (new RemoteScript("echo remote\n"))->preproduction($this->config()),
         );
+    }
+
+    #[Test]
+    public function preproduction_with_an_env_template_lets_the_script_rebuild_env(): void
+    {
+        $script = (new RemoteScript("echo remote\n"))->preproduction($this->config(), keepEnv: false);
+
+        $this->assertStringContainsString("export DEPLOY_LOCAL='1'\n", $script);
+        $this->assertStringNotContainsString('DEPLOY_KEEP_ENV', $script);
+    }
+
+    #[Test]
+    public function package_publications_are_passed_one_per_line_and_run_before_caching(): void
+    {
+        $script = RemoteScript::fromFile();
+
+        $this->assertStringContainsString("export DEPLOY_ARTISAN='shop:catalog:publish\nshop:pages:publish'\n", $script->production($this->config(), artisan: ['shop:catalog:publish', 'shop:pages:publish']));
+        $this->assertStringNotContainsString('export DEPLOY_ARTISAN', $script->preproduction($this->config()));
+
+        $server = $script->production($this->config());
+        $this->assertGreaterThan((int) strpos($server, 'artisan polygon:assets'), (int) strpos($server, 'artisan "$artisan_command"'));
+        $this->assertLessThan((int) strpos($server, 'artisan view:cache'), (int) strpos($server, 'artisan "$artisan_command"'));
     }
 
     #[Test]

@@ -56,6 +56,18 @@ final readonly class ProjectConfig
     /** Polecenie po wdrożeniu produkcji na serwerze (np. przeładowanie PHP-FPM). */
     public const string RELOAD = 'DEPLOY_RELOAD';
 
+    /**
+     * Paczki projektu do bramek wdrożenia (package-check): krótkie albo pełne nazwy rozdzielone przecinkami lub spacjami,
+     * np. `shop, board`; bez klucza — paczka `simplysmart/<projekt>`.
+     */
+    public const string PACKAGES = 'DEPLOY_PACKAGES';
+
+    /** Wzorzec środowiska przed-produkcji obok konfiguracji (`<projekt>.env.local`). */
+    public const string PREPRODUCTION_ENV = '.env.local';
+
+    /** Wzorzec środowiska produkcji obok konfiguracji (`<projekt>.env.production`). */
+    public const string PRODUCTION_ENV = '.env.production';
+
     /** Domyślne PHP przed-produkcji. */
     public const string DEFAULT_PREPRODUCTION_PHP = 'php';
 
@@ -88,6 +100,7 @@ final readonly class ProjectConfig
      * @param  string  $directory  Katalog, w którym leży `<projekt>.env` (katalog projektu albo katalog konfiguracji).
      * @param  string|null  $reload  Polecenie powłoki na serwerze po wdrożeniu (DEPLOY_RELOAD); null — brak.
      * @param  string|null  $preproductionReload  Polecenie po wdrożeniu przed-produkcji (PREPRODUCTION_RELOAD); null — brak.
+     * @param  list<string>  $packages  Paczki projektu do bramek wdrożenia (DEPLOY_PACKAGES, krótkie nazwy); [] — `simplysmart/<projekt>`.
      */
     public function __construct(
         public string $name,
@@ -102,6 +115,7 @@ final readonly class ProjectConfig
         public string $directory,
         public ?string $reload = null,
         public ?string $preproductionReload = null,
+        public array $packages = [],
     ) {}
 
     /**
@@ -156,6 +170,7 @@ final readonly class ProjectConfig
             directory: $projectDirectory,
             reload: self::optional($values, self::RELOAD),
             preproductionReload: self::optional($values, self::PREPRODUCTION_RELOAD),
+            packages: self::packages($values[self::PACKAGES] ?? ''),
         );
     }
 
@@ -219,6 +234,28 @@ final readonly class ProjectConfig
     /**
      * Cel produkcji w formacie ssh: `konto:katalog`.
      */
+    /**
+     * Wzorzec środowiska przed-produkcji (`<projekt>.env.local` obok konfiguracji) albo null, gdy go nie ma — deploy
+     * kopiuje go do przed-produkcji jako `.env.production`, a remote.sh z niego tworzy `.env`.
+     */
+    public function preproductionEnvSource(): ?string
+    {
+        $file = "{$this->directory}/{$this->name}" . self::PREPRODUCTION_ENV;
+
+        return is_file($file) ? $file : null;
+    }
+
+    /**
+     * Wzorzec środowiska produkcji (`<projekt>.env.production` obok konfiguracji) albo null, gdy go nie ma — deploy
+     * wysyła go na serwer jako `.env.production`, a remote.sh z niego tworzy `.env`.
+     */
+    public function productionEnvSource(): ?string
+    {
+        $file = "{$this->directory}/{$this->name}" . self::PRODUCTION_ENV;
+
+        return is_file($file) ? $file : null;
+    }
+
     public function productionTarget(): string
     {
         return "{$this->ssh}:{$this->path}";
@@ -255,6 +292,16 @@ final readonly class ProjectConfig
         }
 
         return $hosts[0] ?? $directory;
+    }
+
+    /**
+     * @return list<string> Krótkie nazwy paczek z `DEPLOY_PACKAGES`.
+     */
+    private static function packages(string $value): array
+    {
+        $names = preg_split('/[\s,]+/', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return array_values(array_unique(array_map(static fn(string $name): string => str_starts_with($name, 'simplysmart/') ? substr($name, strlen('simplysmart/')) : $name, $names)));
     }
 
     /**

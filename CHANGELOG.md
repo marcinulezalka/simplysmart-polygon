@@ -6,6 +6,15 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Wdrożenie sprawdza tylko zmiany: `package-check --changed` (krok `composer deploy`) pomija paczkę, której bramki
+  przeszły już dla jej bieżącego commitu (lokalny `infrastructure/deploy/package-check.json`), a zmieniona paczka
+  sprawdza też paczki, które z niej korzystają. Paczka określa swoje bramki w `extra.simplysmart.deploy` (`check`,
+  `tests` — ścieżki testów integracyjnych), a projekt bez własnej paczki wskazuje paczki w `DEPLOY_PACKAGES`.
+- Publikacje paczek przy wdrożeniu: polecenia artisana z `extra.simplysmart.deploy.artisan` paczek wdrażanego projektu
+  uruchamiane na serwerze po instalacji, przed odświeżeniem cache widoków (`DEPLOY_ARTISAN` w `remote.sh`).
+- Deploy publikuje środowiska ze wzorców obok konfiguracji: `<projekt>.env.production` wysyła na serwer, a
+  `<projekt>.env.local` kopiuje do przed-produkcji — oba jako `.env.production` (uprawnienia 600), z którego `remote.sh`
+  tworzy `.env`; bez wzorca zachowanie jak dotąd.
 - Kanał zgłoszeń sygnalistów dla każdej organizacji (docs/baza-danych.md §25):
   - Publiczny formularz `/polygon/sygnalista/{organizacja}` przyjmuje zgłoszenia, także anonimowe, i daje kod sprawy
     pokazany raz. Pod tym kodem sygnalista widzi stan, informację zwrotną i wiadomości.

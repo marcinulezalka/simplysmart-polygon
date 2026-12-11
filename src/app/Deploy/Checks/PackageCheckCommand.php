@@ -13,24 +13,35 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Deploy\Checks;
 
+namespace Simplysmart\Polygon\Deploy\Checks;
+
 use Simplysmart\Polygon\Deploy\Console\CommandLine;
 use Simplysmart\Polygon\Deploy\Console\ExitCode;
 use Simplysmart\Polygon\Deploy\Console\Output;
+use Simplysmart\Polygon\Deploy\Deployment\DeployException;
+use Simplysmart\Polygon\Deploy\Deployment\ProjectConfig;
 use Simplysmart\Polygon\Deploy\Process\ProcessException;
 use Simplysmart\Polygon\Deploy\Process\ProcessRunner;
 
 /**
- * Polecenie `vendor/bin/package-check [<projekt>]` (`composer check:packages` i krok `composer deploy` projektu): bramki
- * paczek simplysmart, każda paczka osobno — jej `composer check` (gdy go definiuje) i jej testy integracyjne
- * (`tests/Integration`) uruchomione z katalogu projektu. Z projektem sprawdza paczkę `simplysmart/<projekt>` i paczki,
- * z których korzysta (InstalledPackages::forProject()), więc wdrożenie jednej paczki nie uruchamia testów innej;
- * bez projektu albo gdy projekt nie ma swojej paczki — wszystkie paczki. Inne opcje (np. `--with-push` z deploy) są
- * pomijane. Pierwsza nieudana bramka zatrzymuje polecenie z jej kodem wyjścia.
+ * Polecenie `vendor/bin/package-check [<projekt>] [--changed]` (`composer check:packages` i krok `composer deploy`
+ * projektu): bramki paczek simplysmart, każda paczka osobno — jej `composer check` i jej testy integracyjne
+ * uruchomione z katalogu projektu, tak jak paczka je określa (InstalledPackages, `extra.simplysmart.deploy`). Z projektem
+ * sprawdza paczki z `DEPLOY_PACKAGES` jego konfiguracji wdrożenia, a bez niej paczkę `simplysmart/<projekt>` — z paczkami,
+ * z których korzystają (InstalledPackages::forProject()), więc wdrożenie jednej paczki nie uruchamia testów innej; bez
+ * projektu albo gdy projekt nie ma swojej paczki — wszystkie paczki.
+ *
+ * Z `--changed` (wdrożenie) pomija paczkę, której bramki przeszły już dla jej bieżącego commitu (CheckedPackages),
+ * o ile nie sprawdza żadnej paczki, od której ona zależy — zmiana zależności sprawdza też paczki, które jej używają.
+ * Inne opcje (np. `--with-push` z deploy) są pomijane. Pierwsza nieudana bramka zatrzymuje polecenie z jej kodem wyjścia.
  */
 final readonly class PackageCheckCommand
 {
-    /** Katalog testów integracyjnych paczki (uruchamianych z katalogu projektu). */
-    public const string INTEGRATION_TESTS = 'tests/Integration';
+    /** Domyślny katalog testów integracyjnych paczki (uruchamianych z katalogu projektu). */
+    public const string INTEGRATION_TESTS = InstalledPackages::INTEGRATION_TESTS;
+
+    /** Tylko paczki zmienione od ostatnich udanych bramek (CheckedPackages). */
+    public const string CHANGED = '--changed';
 
     private const string OPTION_PREFIX = '-';
 
@@ -43,27 +54,31 @@ final readonly class PackageCheckCommand
     ) {}
 
     /**
-     * @param  list<string>  $arguments  Argumenty bez nazwy skryptu: opcjonalny projekt, `--root=<katalog>`.
-     * @param  string  $workingDirectory  Domyślny katalog projektu.
-     * @return int Kod wyjścia: ExitCode::SUCCESS, ExitCode::FAILURE albo kod bramki, która się nie powiodła.
+     * @param  list<string>  $arguments
      */
     public function run(array $arguments, string $workingDirectory, Output $output): int
     {
         $root = $workingDirectory;
         $project = null;
+        $changedOnly = false;
 
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, CommandLine::ROOT_OPTION)) {
                 $root = substr($argument, strlen(CommandLine::ROOT_OPTION));
+            } elseif ($argument === self::CHANGED) {
+                $changedOnly = true;
             } elseif ($project === null && ! str_starts_with($argument, self::OPTION_PREFIX)) {
                 $project = $argument;
             }
         }
 
         $installed = InstalledPackages::in($root);
-        $packages = $installed->forProject($project);
+        $roots = $project === null ? [] : self::configuredPackages($root, $project);
+        $packages = $installed->forProject($project, $roots);
 
-        if ($project !== null && ! $installed->has($project)) {
+        if ($roots !== []) {
+            $output->line("==> Projekt {$project}: paczki z " . ProjectConfig::PACKAGES . ' — ' . implode(', ', $roots));
+        } elseif ($project !== null && ! $installed->has($project)) {
             $output->line("==> Projekt {$project} nie ma paczki " . InstalledPackages::VENDOR_PREFIX . "{$project} — sprawdzam wszystkie paczki");
         }
 
@@ -74,7 +89,7 @@ final readonly class PackageCheckCommand
         }
 
         try {
-            return $this->check($installed, $packages, $root, $output);
+            return $this->check($installed, $packages, $root, $changedOnly ? CheckedPackages::in($root, $this->processes) : null, $output);
         } catch (ProcessException $exception) {
             $output->error($exception->getMessage());
 
@@ -83,17 +98,39 @@ final readonly class PackageCheckCommand
     }
 
     /**
-     * Bramki kolejnych paczek; pierwsza nieudana kończy sprawdzanie.
+     * Paczki projektu z jego konfiguracji wdrożenia (`DEPLOY_PACKAGES`); bez konfiguracji — brak.
      *
-     * @param  list<string>  $packages
-     *
-     * @throws ProcessException
+     * @return list<string>
      */
-    private function check(InstalledPackages $installed, array $packages, string $root, Output $output): int
+    private static function configuredPackages(string $root, string $project): array
     {
+        try {
+            return ProjectConfig::load("{$root}/" . ProjectConfig::DIRECTORY, $project)->packages;
+        } catch (DeployException) {
+            return [];
+        }
+    }
+
+    /**
+     * @param  list<string>  $packages
+     */
+    private function check(InstalledPackages $installed, array $packages, string $root, ?CheckedPackages $checked, Output $output): int
+    {
+        $tested = [];
+
         foreach ($packages as $package) {
             $name = InstalledPackages::VENDOR_PREFIX . $package;
             $directory = InstalledPackages::DIRECTORY . "/{$package}";
+            $revision = $checked?->revision("{$root}/{$directory}");
+            $changedDependencies = array_values(array_intersect($installed->requires($package), $tested));
+
+            if ($checked !== null && $changedDependencies === [] && $checked->passed($package, $revision)) {
+                $output->line("==> {$name}: bez zmian od ostatnich bramek (" . substr((string) $revision, 0, 7) . ') — pomijam');
+
+                continue;
+            }
+
+            $tested[] = $package;
 
             if ($installed->hasCheck($package)) {
                 $output->line("==> {$name}: composer " . InstalledPackages::CHECK_SCRIPT);
@@ -106,9 +143,13 @@ final readonly class PackageCheckCommand
                 }
             }
 
-            if (is_dir("{$root}/{$directory}/" . self::INTEGRATION_TESTS)) {
-                $output->line("==> {$name}: testy integracyjne");
-                $exitCode = $this->processes->run([$this->php, 'artisan', 'test', '--compact', "{$directory}/" . self::INTEGRATION_TESTS], null, $root);
+            foreach ($installed->tests($package) as $tests) {
+                if (! file_exists("{$root}/{$directory}/{$tests}")) {
+                    continue;
+                }
+
+                $output->line("==> {$name}: testy integracyjne {$tests}");
+                $exitCode = $this->processes->run([$this->php, 'artisan', 'test', '--compact', "{$directory}/{$tests}"], null, $root);
 
                 if ($exitCode !== ExitCode::SUCCESS) {
                     $output->error("Testy integracyjne paczki {$name} nie przeszły (kod {$exitCode}).");
@@ -116,6 +157,8 @@ final readonly class PackageCheckCommand
                     return $exitCode;
                 }
             }
+
+            $checked?->record($package, $revision);
         }
 
         return ExitCode::SUCCESS;

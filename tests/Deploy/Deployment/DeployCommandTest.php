@@ -398,6 +398,68 @@ final class DeployCommandTest extends TestCase
         $this->assertStringContainsString('Nie udało się wysłać pliku instalacji', $stderr);
     }
 
+    #[Test]
+    public function env_templates_go_to_preproduction_and_production_without_printing_them(): void
+    {
+        $vendors = "{$this->root}/" . ProjectConfig::DIRECTORY;
+        file_put_contents("{$vendors}/shop.env.local", "APP_KEY=lokalny-sekret\n");
+        file_put_contents("{$vendors}/shop.env.production", "APP_KEY=produkcyjny-sekret\n");
+
+        [$exitCode, $stdout, $stderr] = $this->deploy(['shop', '--production']);
+
+        $this->assertSame(ExitCode::SUCCESS, $exitCode, $stderr);
+        $this->assertFileEquals("{$vendors}/shop.env.local", "{$this->preproduction}/.env.production");
+        $this->assertSame('600', substr(sprintf('%o', fileperms("{$this->preproduction}/.env.production")), -3));
+        $this->assertStringNotContainsString('DEPLOY_KEEP_ENV', (string) $this->processes->runs[0]['input']);
+        $this->assertSame(['scp', '-q', "{$vendors}/shop.env.production", 'shop@prod:~/shop.pl/.env.production'], $this->processes->runs[1]['command']);
+        $this->assertSame('ssh', $this->processes->runs[2]['command'][0]);
+        $this->assertStringNotContainsString('sekret', $stdout . $stderr);
+    }
+
+    #[Test]
+    public function a_failed_env_upload_stops_before_the_server_script(): void
+    {
+        file_put_contents("{$this->root}/" . ProjectConfig::DIRECTORY . '/shop.env.production', "APP_ENV=production\n");
+        $this->processes->exitCodes = ['scp' => 1];
+
+        [$exitCode, , $stderr] = $this->deploy(['shop', '--production']);
+
+        $this->assertSame(ExitCode::FAILURE, $exitCode);
+        $this->assertSame(['bash', 'scp'], $this->processes->programs());
+        $this->assertStringContainsString('Nie udało się wysłać środowiska produkcji', $stderr);
+    }
+
+    #[Test]
+    public function only_the_project_packages_publish_after_installation(): void
+    {
+        $this->installedPackage('core', [], ['core:publish']);
+        $this->installedPackage('shop', ['simplysmart/core' => '@dev'], ['shop:catalog:publish', 'bad; rm -rf /']);
+        $this->installedPackage('board', ['simplysmart/core' => '@dev'], ['board:publish']);
+
+        [$exitCode, $stdout] = $this->deploy(['shop', '--production']);
+
+        $this->assertSame(ExitCode::SUCCESS, $exitCode);
+        $this->assertStringContainsString("export DEPLOY_ARTISAN='core:publish\nshop:catalog:publish'", (string) $this->processes->runs[0]['input']);
+        $this->assertStringContainsString("export DEPLOY_ARTISAN='core:publish\nshop:catalog:publish'", (string) $this->processes->runs[1]['input']);
+        $this->assertStringNotContainsString('board:publish', (string) $this->processes->runs[1]['input']);
+
+        [, $plan] = $this->deploy(['shop', '--dry-run']);
+        $this->assertStringContainsString('Publikacje paczek po instalacji (extra.simplysmart.deploy.artisan): core:publish, shop:catalog:publish.', $plan);
+    }
+
+    /**
+     * Paczka `vendor/simplysmart/<nazwa>` projektu z publikacjami w `extra.simplysmart.deploy.artisan`.
+     *
+     * @param  array<string, string>  $require
+     * @param  list<string>  $artisan
+     */
+    private function installedPackage(string $name, array $require, array $artisan): void
+    {
+        $directory = "{$this->root}/vendor/simplysmart/{$name}";
+        mkdir($directory, recursive: true);
+        file_put_contents("{$directory}/composer.json", (string) json_encode(['name' => "simplysmart/{$name}", 'require' => $require, 'extra' => ['simplysmart' => ['deploy' => ['artisan' => $artisan]]]]));
+    }
+
     /**
      * Projekt z repozytorium path `packages/*\/*` i wymaganą paczką acme/core z `origin`.
      */

@@ -61,8 +61,21 @@ Oba pliki dodaj do `.gitignore` projektu.
 1. Z `--with-push` najpierw wypycha paczki z repozytoriów path wymagane przez projekt, które mają commity nieobecne w ich `origin` (`git push --set-upstream origin HEAD`, więc także paczkę bez gałęzi śledzonej), potem projekt; błąd `git push` zatrzymuje wdrożenie, a `--dry-run` tylko wymienia paczki do wypchnięcia.
    Potem sprawdza, czy repozytorium projektu jest wypchnięte. Niewypchnięte commity projektu zatrzymują wdrożenie, chyba że podasz `--with-push`; niewypchnięta paczka bez `--with-push` daje tylko ostrzeżenie (krok 2).
 2. Buduje świeży manifest wdrożeniowy (jak `composer-private --deploy`; `--dry-run` tylko wymienia paczki). Błąd zatrzymuje wdrożenie.
-3. Aktualizuje przed-produkcję (`PREPRODUCTION_PATH`, klon repozytorium na tym komputerze): kopiuje do niej manifest (i plik instalacji, niżej) i uruchamia `remote.sh`: `git pull`, `composer install --no-dev` z manifestu (bez niego z `composer.lock`), migracje, `polygon:install`, assety paczek (`polygon:assets`, [assety.md](assety.md)), link dysku publicznego (`storage:link`, tylko gdy brak `public/storage` — np. zdjęcia produktów), cache. Jej `.env` zostaje bez zmian (środowisko serwera i kolejka — niżej).
-4. Pyta, czy wdrożyć produkcję (bez terminala odpowiedź to „nie”; `--production` / `--no-production` pomija pytanie), wysyła manifest do `DEPLOY_PATH` (`scp`) i uruchamia ten sam skrypt na serwerze przez `ssh`. Skrypt dostaje nazwę manifestu w `DEPLOY_COMPOSER_MANIFEST`; bez niej (ręczne uruchomienie) instaluje z `composer.lock`.
+3. Aktualizuje przed-produkcję (`PREPRODUCTION_PATH`, klon repozytorium na tym komputerze): kopiuje do niej manifest (i plik instalacji, niżej) i uruchamia `remote.sh`: `git pull`, `composer install --no-dev` z manifestu (bez niego z `composer.lock`), migracje, `polygon:install`, assety paczek (`polygon:assets`, [assety.md](assety.md)), link dysku publicznego (`storage:link`, tylko gdy brak `public/storage` — np. zdjęcia produktów), publikacje paczek projektu (niżej), odświeżony cache konfiguracji, tras i widoków. Gdy obok konfiguracji leży wzorzec `<projekt>.env.local`, kopiuje go jako `.env.production` przed-produkcji (uprawnienia 600), a skrypt tworzy z niego `.env`; bez wzorca `.env` zostaje bez zmian (środowisko serwera i kolejka — niżej).
+4. Pyta, czy wdrożyć produkcję (bez terminala odpowiedź to „nie”; `--production` / `--no-production` pomija pytanie), wysyła manifest i wzorzec środowiska `<projekt>.env.production` (gdy jest) do `DEPLOY_PATH` (`scp`) i uruchamia ten sam skrypt na serwerze przez `ssh`. Skrypt dostaje nazwę manifestu w `DEPLOY_COMPOSER_MANIFEST`; bez niej (ręczne uruchomienie) instaluje z `composer.lock`.
+
+### Publikacje paczek (`extra.simplysmart.deploy.artisan`)
+
+Paczka wymienia w `composer.json` polecenia artisana, które muszą się wykonać na serwerze po każdej instalacji (np.
+publikacja dokumentów albo treści startowych — polecenia idempotentne, sama nazwa bez argumentów):
+
+```json
+"extra": {"simplysmart": {"deploy": {"artisan": ["shop:catalog:publish"]}}}
+```
+
+Deploy zbiera je z paczek wdrażanego projektu (`DEPLOY_PACKAGES` albo `simplysmart/<projekt>` z zależnościami — paczki
+innych projektów zainstalowane na tym samym serwerze są pomijane) i przekazuje skryptowi w `DEPLOY_ARTISAN`; `remote.sh`
+uruchamia je po migracjach, `polygon:install` i assetach, a przed zbudowaniem cache widoków. `--dry-run` je wymienia.
 
 ### Cache i opcache
 
@@ -120,11 +133,11 @@ composer deploy -- <projekt> --fresh --production      # obie bazy od nowa (dwa 
 Wzorcem środowiska serwera jest plik na komputerze deweloperskim, w katalogu projektu obok konfiguracji wdrożenia:
 `infrastructure/deploy/vendors/<projekt>/<projekt>.env.production` (przed-produkcja:
 `<projekt>.env.local`; poza repozytorium, z sekretami). Zmianę środowiska (np. `<STREFA>_SLUG`, `QUEUE_CONNECTION`, poczta)
-wprowadza się najpierw w tym pliku, a potem przenosi go ręcznie na serwer jako `.env.production` w `DEPLOY_PATH`
-(np. `scp`) — deploy go **nie wysyła**. Przy każdym wdrożeniu `remote.sh` kopiuje `.env.production` serwera jako `.env`
-(APP_KEY serwera zostaje, gdy plik go nie podaje), więc zmiana wpisana tylko w `.env` na serwerze zniknie przy
-najbliższym wdrożeniu, a zmiana tylko w pliku wzorcowym nie zadziała, dopóki nie trafi na serwer. `.env` przed-produkcji
-deploy zostawia bez zmian.
+wprowadza się w tym pliku — deploy przy każdym wdrożeniu produkcji wysyła go (`scp`, treść nie trafia na wyjście) jako
+`.env.production` do `DEPLOY_PATH`, a `remote.sh` ustawia mu uprawnienia 600 i kopiuje go jako `.env` (APP_KEY serwera
+zostaje, gdy plik go nie podaje). Zmiana wpisana tylko w `.env` na serwerze zniknie więc przy najbliższym wdrożeniu.
+Bez wzorca deploy nic nie wysyła i skrypt bierze `.env.production` leżący na serwerze. Przed-produkcja dostaje tak samo
+wzorzec `<projekt>.env.local` (kopiowany lokalnie); bez niego jej `.env` zostaje bez zmian.
 
 Zasady bezpieczeństwa plików środowiska: każde środowisko (lokalne, przed-produkcja, produkcja) ma własny `APP_KEY` —
 klucz szyfruje dane osobowe i sesje, więc kopia produkcyjnego na komputerze deweloperskim odsłania produkcję;
@@ -243,19 +256,35 @@ composer check     # wszystkie trzy; projekt uruchamia go przez `vendor/bin/pack
 ## Bramki paczek w projekcie (`vendor/bin/package-check`)
 
 Każda paczka jest sprawdzana osobno: jej `composer check` (gdy go definiuje) i jej testy integracyjne
-(`vendor/simplysmart/<paczka>/tests/Integration`, `php artisan test` z katalogu projektu). Projekt nie zbiera testów
+(domyślnie `vendor/simplysmart/<paczka>/tests/Integration`, `php artisan test` z katalogu projektu). Co sprawdzać,
+paczka określa sama w `composer.json`:
+
+```json
+"extra": {"simplysmart": {"deploy": {"check": true, "tests": ["tests/Integration/Landing", "tests/Integration/Zone"]}}}
+```
+
+`check: false` pomija jej `composer check`, `tests` zastępuje domyślny katalog listą ścieżek względem paczki (`[]` — bez
+testów integracyjnych; nieistniejąca ścieżka jest pomijana). Projekt nie zbiera testów
 paczek w jeden zestaw PHPUnit, więc błąd zawsze wskazuje paczkę, a pierwsza nieudana bramka zatrzymuje polecenie.
 
 ```bash
 vendor/bin/package-check            # wszystkie paczki (composer check:packages projektu)
 vendor/bin/package-check <projekt>  # paczka simplysmart/<projekt> i paczki, z których korzysta
+vendor/bin/package-check <projekt> --changed  # tylko paczki zmienione od ostatnich udanych bramek (deploy)
 ```
 
 Z projektem sprawdza tylko paczkę `simplysmart/<projekt>` i jej zależności simplysmart z `require` (także pośrednie),
 w kolejności zależności — wdrożenie paczki bazowej nie uruchamia testów paczek, które z niej korzystają, a wdrożenie
-paczki aplikacji testuje też paczkę bazową. Projekt bez własnej paczki sprawdza wszystkie. `composer deploy -- <projekt>`
-uruchamia najpierw bramki samego projektu (`check:project`), potem `package-check <projekt>` (inne opcje deploy są
-pomijane), a dopiero potem `vendor/bin/deploy`.
+paczki aplikacji testuje też paczkę bazową. Projekt, którego nazwa nie jest paczką (np. konfiguracja nazwana od klienta),
+wskazuje swoje paczki w konfiguracji wdrożenia: `DEPLOY_PACKAGES=<paczka>[, <paczka>]` — bez tego sprawdza wszystkie.
+`composer deploy -- <projekt>` uruchamia najpierw bramki samego projektu (`check:project`), potem
+`package-check --changed <projekt>` (inne opcje deploy są pomijane), a dopiero potem `vendor/bin/deploy`.
+
+Z `--changed` paczka, której bramki przeszły już dla jej bieżącego commitu, jest pomijana — rewizje zapisuje lokalny
+plik `infrastructure/deploy/package-check.json` (poza repozytorium). Zmieniona paczka sprawdza też paczki, które z niej
+korzystają (zmiana polygonu testuje paczkę projektu, zmiana tylko paczki projektu — już nie polygon). Paczka
+z niezacommitowanymi zmianami albo bez repozytorium git jest sprawdzana zawsze i nie trafia do pliku. Pełne bramki bez
+pomijania: `composer check:packages -- <projekt>` albo usunięcie pliku.
 
 Przed commitem w paczce wystarczą testy obejmujące zmianę (`composer test -- <pliki>`), pełny `check` uruchamia deploy projektu.
 
