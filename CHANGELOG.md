@@ -6,6 +6,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- `CurrentAccount::requireOf($class)`: konto strefy z modelem danej klasy, inaczej 403 — jedno miejsce zawężenia
+  konta dla kontekstów stref w paczkach (docs/strefy.md → „Konto strefy”).
 - Wdrożenie sprawdza tylko zmiany: `package-check --changed` (krok `composer deploy`) pomija paczkę, której bramki
   przeszły już dla jej bieżącego commitu (lokalny `infrastructure/deploy/package-check.json`), a zmieniona paczka
   sprawdza też paczki, które z niej korzystają. Paczka określa swoje bramki w `extra.simplysmart.deploy` (`check`,

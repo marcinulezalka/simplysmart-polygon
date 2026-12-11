@@ -38,4 +38,17 @@ interface CurrentAccount
      * @throws AccessDeniedHttpException Gdy żądanie nie ma takiego konta.
      */
     public function require(): ZoneAccount;
+
+    /**
+     * Konto strefy z modelem danej klasy — jedno miejsce zawężenia konta do modelu strefy dla kontekstów paczek.
+     *
+     * @template TAccount of ZoneAccount
+     *
+     * @param class-string<TAccount> $class
+     *
+     * @return TAccount
+     *
+     * @throws AccessDeniedHttpException Gdy żądanie nie ma konta tej klasy.
+     */
+    public function requireOf(string $class): ZoneAccount;
 }

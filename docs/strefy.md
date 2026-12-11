@@ -237,6 +237,17 @@ z `Mail\OrganizationMailer`) dostaje w widokach `$mailLogo` (`Mail\MailLogo`: lo
 `<img src="{{ $mailLogo->source($message ?? null) }}" alt="{{ $mailLogo->name }}">` (w podglądzie bez `$message` — data URI).
 Layout strefy `polygon` robi to sam, a bez logo pokazuje nazwę aplikacji.
 
+## Konto strefy
+
+Konto zalogowane w strefie bieżącego żądania daje `Contracts\CurrentAccount` (`Zones\RequestAccount`, zawsze z guardu
+strefy):
+
+| Metoda | Wynik |
+| --- | --- |
+| `get()`, `id()` | konto albo null (gość, strefa bez logowania, żądanie poza strefą) |
+| `require()` | konto z modelem `Models\ZoneAccount`, inaczej 403 |
+| `requireOf(Model::class)` | konto z modelem danej klasy, inaczej 403 — kontekst paczki zawęża nim konto do modelu swojej strefy (`requireOf(BoardAccount::class)`) zamiast własnego `instanceof` |
+
 ## Kontekst organizacji
 
 Konto zalogowane w strefie pracuje w kontekście jednej organizacji (docs/baza-danych.md §16). Odczyt i wybór daje

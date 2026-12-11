@@ -55,4 +55,11 @@ final readonly class RequestAccount implements CurrentAccount
 
         return $account instanceof ZoneAccount ? $account : throw new AccessDeniedHttpException();
     }
+
+    public function requireOf(string $class): ZoneAccount
+    {
+        $account = $this->require();
+
+        return $account instanceof $class ? $account : throw new AccessDeniedHttpException();
+    }
 }
