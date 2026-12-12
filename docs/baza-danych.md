@@ -629,7 +629,9 @@ z `.env` (`config('mail.default')`).
 
 - **Zmiany** (`Legal\LegalDocuments`): jeden szkic dokumentu (zaczyna się od treści bieżącej wersji), zapis tytułu
   i treści w językach interfejsu i publikacja szkicu jako kolejnej wersji — tylko z tytułem i treścią w języku
-  domyślnym (inaczej `LegalDocumentRejected`). Opublikowanej wersji się nie zmienia.
+  domyślnym (inaczej `LegalDocumentRejected`). Opublikowanej wersji się nie zmienia. Publikacja z panelu zapisuje imię
+  i nazwisko publikującego konta w `json_attributes.published_by` (`LegalDocument::publishedBy()`; null — publikacja bez
+  konta, np. z seedera).
 - **Odczyty** (`Queries\Legal\LegalDocumentVersions`): bieżąca wersja, szkic, opublikowane od najnowszej i dokumenty
   z opublikowaną wersją.
 - **Pierwsze wersje**: `LegalDocumentsSeeder` (w `DatabaseSeeder`, komenda `polygon:legal:seed`) publikuje szablony

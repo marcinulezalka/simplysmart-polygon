@@ -6,6 +6,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Autor wersji dokumentu prawnego: publikacja z panelu ustawień zapisuje imię i nazwisko publikującego konta
+  (`LegalDocument::publishedBy()`, `LegalDocuments::publish(..., $publishedBy)`), żeby strony dokumentów mogły je pokazać.
+
 - `CurrentAccount::requireOf($class)`: konto strefy z modelem danej klasy, inaczej 403 — jedno miejsce zawężenia
   konta dla kontekstów stref w paczkach (docs/strefy.md → „Konto strefy”).
 - Wdrożenie sprawdza tylko zmiany: `package-check --changed` (krok `composer deploy`) pomija paczkę, której bramki

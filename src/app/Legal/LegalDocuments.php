@@ -68,9 +68,12 @@ final readonly class LegalDocuments
     }
 
     /**
+     * Publikuje szkic jako kolejną wersję; $publishedBy — imię i nazwisko konta, które publikuje (LegalDocument::publishedBy(),
+     * null przy publikacji bez konta, np. z seedera).
+     *
      * @throws LegalDocumentRejected Gdy dokument nie ma szkicu albo szkic nie ma tytułu i treści w języku `$defaultLocale`.
      */
-    public function publish(LegalDocumentType $type, string $defaultLocale): LegalDocument
+    public function publish(LegalDocumentType $type, string $defaultLocale, ?string $publishedBy = null): LegalDocument
     {
         $draft = $this->versions->draft($type) ?? throw LegalDocumentRejected::because('there is no draft to publish.');
         $content = $draft->content($defaultLocale);
@@ -79,12 +82,14 @@ final readonly class LegalDocuments
             throw LegalDocumentRejected::because('the draft needs a title and content in the default language.');
         }
 
-        return $this->db->transaction(function () use ($type, $draft): LegalDocument {
+        return $this->db->transaction(function () use ($type, $draft, $publishedBy): LegalDocument {
             $version = ($this->versions->current($type)->version ?? 0) + 1;
+            $attributes = $draft->getAttribute(ColumnNames::JSON_ATTRIBUTES);
             $draft->forceFill([
                 ColumnNames::NAME => PackageText::get('legal.version_name', ['document' => $type->label(), 'version' => (string) $version]),
                 'version' => $version,
                 'published_at' => Carbon::now(),
+                ColumnNames::JSON_ATTRIBUTES => [...(is_array($attributes) ? $attributes : []), ...($publishedBy === null ? [] : [LegalDocument::PUBLISHED_BY => $publishedBy])],
             ])->save();
 
             return $draft;

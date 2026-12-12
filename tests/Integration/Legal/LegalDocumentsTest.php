@@ -51,12 +51,14 @@ class LegalDocumentsTest extends TestCase
 
         $this->assertSame(1, $first->version);
         $this->assertNotNull($first->published_at);
+        $this->assertNull($first->publishedBy());
         $this->assertSame('Treść 1', $this->documents->draft(LegalDocumentType::Privacy)->content('pl')['body']);
 
         $this->documents->saveDraft(LegalDocumentType::Privacy, ['pl' => ['title' => 'Polityka', 'body' => 'Treść 2']]);
-        $second = $this->documents->publish(LegalDocumentType::Privacy, 'pl');
+        $second = $this->documents->publish(LegalDocumentType::Privacy, 'pl', 'Anna Nowak');
 
         $this->assertSame(2, $second->version);
+        $this->assertSame('Anna Nowak', $second->refresh()->publishedBy());
         $this->assertSame($second->id, $this->versions->current(LegalDocumentType::Privacy)?->id);
         $this->assertSame([LegalDocumentType::Privacy], $this->versions->publishedTypes());
         $this->assertSame('Treść 1', $first->refresh()->content('pl')['body']);

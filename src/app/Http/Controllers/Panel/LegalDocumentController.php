@@ -19,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Simplysmart\Polygon\Contracts\InterfaceLocales;
+use Simplysmart\Polygon\Contracts\CurrentAccount;
 use Simplysmart\Polygon\Enums\LegalDocumentType;
 use Simplysmart\Polygon\Http\StatusMessage;
 use Simplysmart\Polygon\Legal\LegalDocumentRejected;
@@ -91,10 +92,10 @@ final readonly class LegalDocumentController
         return $this->back($document)->with(StatusMessage::KEY, PackageText::get('panel.legal.saved', ['document' => $document->label()]));
     }
 
-    public function publish(LegalDocumentType $document, LegalDocuments $documents): RedirectResponse
+    public function publish(LegalDocumentType $document, LegalDocuments $documents, CurrentAccount $account): RedirectResponse
     {
         try {
-            $published = $documents->publish($document, $this->locales->default());
+            $published = $documents->publish($document, $this->locales->default(), $account->require()->name);
         } catch (LegalDocumentRejected) {
             return $this->back($document)->withErrors(['document' => PackageText::get('panel.legal.rejected', ['locale' => strtoupper($this->locales->default())])]);
         }

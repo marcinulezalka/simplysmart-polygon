@@ -31,7 +31,7 @@ use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
 /**
- * Sekcje ustawień panelu: dokumenty prawne (szkic, publikacja, odmowa bez treści) i prośby o aktualizację słowników
+ * Sekcje ustawień panelu: dokumenty prawne (szkic, publikacja z autorem — kontem publikującym, odmowa bez treści) i prośby o aktualizację słowników
  * (zatwierdzenie w kolejce, odrzucenie, decyzja tylko raz); bez uprawnień — 403.
  */
 class PanelSettingsTest extends ZoneTestCase
@@ -48,7 +48,7 @@ class PanelSettingsTest extends ZoneTestCase
 
     public function test_a_legal_document_draft_is_saved_and_published(): void
     {
-        $this->signedIn($this->support(), 'polygon');
+        $this->signedIn($support = $this->support(), 'polygon');
 
         $this->get(route('polygon.legal-documents.index'))->assertOk()->assertSee('Polityka prywatności')->assertSee('Zapisz szkic');
         $this->put(route('polygon.legal-documents.update', ['document' => 'gdpr']), ['title' => ['pl' => 'RODO'], 'body' => ['pl' => '']])
@@ -60,6 +60,7 @@ class PanelSettingsTest extends ZoneTestCase
         $this->post(route('polygon.legal-documents.publish', ['document' => 'gdpr']));
 
         $this->assertSame([1], LegalDocument::query()->whereNotNull('published_at')->pluck('version')->all());
+        $this->assertSame($support->name, $this->app->make(LegalDocumentVersions::class)->current(LegalDocumentType::Gdpr)?->publishedBy());
         $this->get(route('polygon.legal-documents.index', ['document' => 'gdpr']))->assertOk()->assertSee('Opublikowano: RODO, wersja 1.')->assertSee('Bieżąca');
         $this->get('/polygon/settings/legal/unknown')->assertNotFound();
     }

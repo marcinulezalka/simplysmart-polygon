@@ -30,7 +30,20 @@ final class LegalDocument extends DataModel
 {
     public const string TABLE = 'legal_documents';
 
+    /** Klucz `json_attributes` z imieniem i nazwiskiem konta, które opublikowało wersję (zapis z chwili publikacji). */
+    public const string PUBLISHED_BY = 'published_by';
+
     protected $table = self::TABLE;
+
+    /**
+     * Imię i nazwisko konta, które opublikowało wersję; null — publikacja bez konta (np. seeder przy wdrożeniu).
+     */
+    public function publishedBy(): ?string
+    {
+        $name = $this->jsonAttribute(self::PUBLISHED_BY);
+
+        return is_string($name) && trim($name) !== '' ? $name : null;
+    }
 
     /**
      * Tytuł i treść w języku `$locale` (puste, gdy brak tłumaczenia).
