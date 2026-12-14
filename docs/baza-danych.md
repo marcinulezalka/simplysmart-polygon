@@ -686,3 +686,40 @@ Przechowywanie:
   historii.
 - Panel nie wysyła maili do sygnalisty: anonimowy kontakt idzie tylko przez kod sprawy.
 
+## 26. Synchronizacja słowników i Rejestr Produktów Leczniczych
+
+Wspólny silnik (`DictionarySync\`) dla słowników pobieranych ze źródeł zewnętrznych — w polygon RPL, w paczkach stref np.
+ICD-10. Słownik implementuje `Contracts\SyncableDictionary` (`sync(string $syncToken, TemporaryFiles $files):
+DictionarySyncResult`; `update()` z `Contracts\DictionaryUpdater` daje trait `RunsThroughSyncRunner`) i rejestruje się
+w `DictionaryUpdates\DictionaryUpdaters`.
+
+| Tabela | Model | Kolumny domenowe |
+| --- | --- | --- |
+| `dictionary_syncs` | `DictionarySync` | `dictionary` (klucz słownika), `status` (`Enums\DictionarySyncStatus`), `trigger` (`Enums\DictionarySyncTrigger`), `zone`, `account_id` (bez klucza obcego), `sync_token`, `result` (JSON `DictionarySyncResult`), `error`, `started_at`, `finished_at`, `duration_ms` |
+| `medicinal_products` | `MedicinalProduct` | `rpl_id` (UNIQUE), `name`, `common_name`, `strength`, `form`, `kind`, `atc_codes`, `marketing_authorisation_holder`, `authorisation_number`, `authorisation_validity`, `procedure_type`, `last_sync_token` |
+| `medicinal_product_packages` | `MedicinalProductPackage` | `medicinal_product_id`, `source_id` (UNIQUE z produktem), `name` (opis jednostek), `gtin` (nullable, bez UNIQUE), `availability_category`, `last_sync_token` |
+
+Przebieg:
+- **Start** — `DictionarySyncs::begin()` zakłada wpis „trwa” (najwyżej jeden na słownik, `lockForUpdate`; przebieg
+  starszy niż `polygon.dictionary_sync.unique_for` uznaje się za przerwany), inaczej `DictionarySyncBusy`; `start()`
+  dodatkowo wysyła `RunDictionarySync` (`ShouldBeUnique` po kluczu słownika). Wejścia: panel (`Admin`), strefa wprost
+  (`Zone`), komenda i harmonogram (`Schedule`), zatwierdzona prośba (`Request` — `DictionaryUpdateRequests::run()`
+  z kontem i strefą prośby, od razu w zadaniu prośby).
+- **Wykonanie** — `DictionarySyncRunner::run()` jest jedynym miejscem zapisu stanu: wynik („zakończona”) albo błąd
+  („nieudana”), czas trwania; pliki tymczasowe przebiegu usuwa zawsze (`finally`).
+- **Zapis** — `DictionaryUpsert`: paczki po `polygon.dictionary_sync.batch_size` (500); przed paczką jedno zapytanie o
+  istniejące klucze dzieli wiersze na dodane, zmienione (inny `checksum` liczony jak przy zapisie modelu — §10 — albo
+  rekord wycofany / usunięty) i bez zmian (tylko `total`, sam `last_sync_token`). `deactivateMissing()` wycofuje
+  (`is_active = false`, przez model — checksum i historia) rekordy, których przebieg nie widział. Nic nie jest
+  kasowane. `last_sync_token` jest kolumną techniczną poza sumą kontrolną (`ColumnNames::CHECKSUM_EXCLUDED`).
+- **Odczyt** — `Queries\DictionarySyncs\LatestDictionarySync::for($klucz)`: ostatni przebieg globalnie, z opisem
+  inicjatora (nazwa konta strefy; bez konta — etykieta sposobu uruchomienia; brak konta — „konto usunięte”).
+
+RPL (`MedicinalProducts\`): źródło `Contracts\MedicinalProductSource` (domyślnie `RplXmlReport` — pełny raport XML
+eksportu danych v6 z `polygon.medicinal_products.url`, pobierany strumieniowo i czytany `XMLReader` po jednym
+produkcie; ucięty albo uszkodzony plik kończy przebieg błędem, zanim cokolwiek zostanie wycofane). `MedicinalProductsUpdater`
+(klucz `medicinal-products`) zapisuje paczkę produktów i ich opakowań w transakcji; opakowania skasowane w rejestrze nie
+trafiają do zapisu. Wycofania liczone raz, na końcu przebiegu: najpierw produkty, potem opakowania. Komenda
+`polygon:medicinal-products:sync` (`--now` — bez kolejki); harmonogram w niedzielę o
+`polygon.medicinal_products.schedule_at` (`MEDICINAL_PRODUCTS_SCHEDULE`, `MEDICINAL_PRODUCTS_SCHEDULE_AT`). Zakładka
+panelu: docs/panel.md → „Słowniki”.

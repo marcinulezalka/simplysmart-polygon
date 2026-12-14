@@ -6,6 +6,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Wspólny silnik synchronizacji słowników ze źródeł zewnętrznych (`DictionarySync`, tabela `dictionary_syncs`): jeden
+  przebieg naraz na słownik, stan, inicjator, wynik (dodane / zmienione / wycofane) albo błąd, zapis paczkami z sumą
+  kontrolną i wycofaniem zamiast usuwania (docs/baza-danych.md §26). Zatwierdzona prośba strefy o aktualizację takiego
+  słownika zapisuje przebieg z kontem i strefą prośby.
+- Rejestr Produktów Leczniczych: produkty i opakowania z raportu XML rejestry.ezdrowie.gov.pl, zakładka „Leki (RPL)”
+  w słownikach panelu (wyszukiwanie po nazwie, substancji, ATC, GTIN; „Synchronizuj teraz”), komenda
+  `polygon:medicinal-products:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby słowników.
 - Paczki pominięte we wdrożeniu: klucz `DEPLOY_WITHOUT` konfiguracji projektu (i `composer-private --deploy
   --without=`) usuwa wskazane paczki z manifestu wdrożeniowego, więc przed-produkcja i serwer ich nie instalują — jeden
   projekt wdraża się na serwer bez paczek innych serwisów (docs/deploy.md → „Manifest wdrożeniowy”).

@@ -24,6 +24,7 @@ use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\ExchangeRateControll
 use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\HolidayController;
 use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\LanguageController;
 use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\MeasureUnitController;
+use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\MedicinalProductController;
 use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\TaxRateController;
 use Simplysmart\Polygon\Http\Controllers\Panel\Dictionaries\TranslationController;
 use Simplysmart\Polygon\Http\Controllers\Panel\DictionaryUpdateController;
@@ -126,6 +127,7 @@ Route::middleware(ZonePermission::middleware(PolygonPermission::DictionariesView
     Route::get(DictionaryTab::TaxRates->value, [TaxRateController::class, 'index'])->name(DictionaryTab::TaxRates->value);
     Route::get(DictionaryTab::MeasureUnits->value, [MeasureUnitController::class, 'index'])->name(DictionaryTab::MeasureUnits->value);
     Route::get(DictionaryTab::Translations->value, [TranslationController::class, 'index'])->name(DictionaryTab::Translations->value);
+    Route::get(DictionaryTab::MedicinalProducts->value, [MedicinalProductController::class, 'index'])->name(DictionaryTab::MedicinalProducts->value);
 
     Route::middleware('throttle:60,1')->prefix('translations')->name('translations.')->group(static function (): void {
         Route::get('download/{language}', [TranslationController::class, 'download'])->where('language', '[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?')->name('download');
@@ -142,6 +144,7 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesMan
     Route::delete('exchange-rates/{rate}', [ExchangeRateController::class, 'destroy'])->name('exchange-rates.destroy');
     Route::post('holidays', [HolidayController::class, 'store'])->name('holidays.store');
     Route::post('holidays/sync', [HolidayController::class, 'sync'])->middleware('throttle:6,1')->name('holidays.sync');
+    Route::post('medicinal-products/sync', [MedicinalProductController::class, 'sync'])->middleware('throttle:6,1')->name('medicinal-products.sync');
     Route::delete('holidays/{country}/{holiday}', [HolidayController::class, 'destroy'])->where('country', '[A-Za-z]{2}')->name('holidays.destroy');
     Route::post('tax-rates', [TaxRateController::class, 'store'])->name('tax-rates.store');
     Route::put('tax-rates/{country}/{rate}', [TaxRateController::class, 'end'])->where('country', '[A-Za-z]{2}')->name('tax-rates.end');

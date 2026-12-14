@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<produktyLecznicze stanNaDzien="2026-12-21" xmlns="http://rejestry.ezdrowie.gov.pl/rpl/eksport-danych-v6.0.0">
+    <produktLeczniczy nazwaProduktu="Zoledronic acid Test" rodzajPreparatu="ludzki" nazwaPowszechnieStosowana="Acidum zoledronicum" moc="4 mg/5 ml" nazwaPostaciFarmaceutycznej="Koncentrat do sporządzania roztworu do infuzji" podmiotOdpowiedzialny="Testowy Podmiot Sp. z o.o." typProcedury="DCP" numerPozwolenia="20708" waznoscPozwolenia="Bezterminowe" id="P1">
+        <kodyATC>
+            <kodATC>M05BA08</kodATC>
+        </kodyATC>
+        <opakowania>
+            <opakowanie kodGTIN="05909991023652" kategoriaDostepnosci="Rpz" skasowane="NIE" id="11">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="1" rodzajOpakowania="fiol." pojemnosc="5" jednostkaPojemnosci="ml" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+            <opakowanie kodGTIN="" kategoriaDostepnosci="Rpz" skasowane="NIE" id="12">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="4" rodzajOpakowania="fiol." pojemnosc="5" jednostkaPojemnosci="ml" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+        </opakowania>
+    </produktLeczniczy>
+    <produktLeczniczy nazwaProduktu="Edelan Forte Test" rodzajPreparatu="ludzki" nazwaPowszechnieStosowana="Mometasoni furoas" moc="1 mg/g" nazwaPostaciFarmaceutycznej="Krem" podmiotOdpowiedzialny="Testowa Farmacja S.A." typProcedury="NAR" numerPozwolenia="20899" waznoscPozwolenia="Bezterminowe" id="P2">
+        <kodyATC>
+            <kodATC>D07AC13</kodATC>
+        </kodyATC>
+        <opakowania>
+            <opakowanie kodGTIN="05909991023683" kategoriaDostepnosci="Rp" skasowane="NIE" id="21">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="1" rodzajOpakowania="tuba" pojemnosc="15" jednostkaPojemnosci="g" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+        </opakowania>
+    </produktLeczniczy>
+    <produktLeczniczy nazwaProduktu="Ibuprofen Test" rodzajPreparatu="ludzki" nazwaPowszechnieStosowana="Ibuprofenum" moc="200 mg" nazwaPostaciFarmaceutycznej="Tabletki powlekane" podmiotOdpowiedzialny="Testowa Farmacja S.A." typProcedury="NAR" numerPozwolenia="10002" waznoscPozwolenia="2030-01-31" id="P4">
+        <kodyATC>
+            <kodATC>M01AE01</kodATC>
+        </kodyATC>
+        <opakowania>
+            <opakowanie kodGTIN="05909990000041" kategoriaDostepnosci="OTC" skasowane="NIE" id="41">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="24" rodzajOpakowania="tabl." pojemnosc="" jednostkaPojemnosci="" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+        </opakowania>
+    </produktLeczniczy>
+</produktyLecznicze>

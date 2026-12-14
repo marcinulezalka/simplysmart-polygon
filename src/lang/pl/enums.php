@@ -21,6 +21,19 @@ return [
         'rejected' => 'Odrzucona',
     ],
 
+    'dictionary_sync_status' => [
+        'running' => 'Trwa',
+        'completed' => 'Zakończona',
+        'failed' => 'Nieudana',
+    ],
+
+    'dictionary_sync_trigger' => [
+        'zone' => 'Konto strefy',
+        'admin' => 'Administrator',
+        'schedule' => 'Harmonogram',
+        'request' => 'Zatwierdzona prośba',
+    ],
+
     'tax_rate_exempt_short' => 'zw',
     'record_status' => [
         'draft' => 'Szkic',

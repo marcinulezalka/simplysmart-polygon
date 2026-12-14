@@ -21,6 +21,19 @@ return [
         'rejected' => 'Rejected',
     ],
 
+    'dictionary_sync_status' => [
+        'running' => 'In progress',
+        'completed' => 'Completed',
+        'failed' => 'Failed',
+    ],
+
+    'dictionary_sync_trigger' => [
+        'zone' => 'Zone account',
+        'admin' => 'Administrator',
+        'schedule' => 'Schedule',
+        'request' => 'Approved request',
+    ],
+
     'tax_rate_exempt_short' => 'exempt',
     'record_status' => [
         'draft' => 'Draft',

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<produktyLecznicze stanNaDzien="2026-12-14" xmlns="http://rejestry.ezdrowie.gov.pl/rpl/eksport-danych-v6.0.0">
+    <produktLeczniczy nazwaProduktu="Zoledronic acid Test" rodzajPreparatu="ludzki" nazwaPowszechnieStosowana="Acidum zoledronicum" moc="4 mg/5 ml" nazwaPostaciFarmaceutycznej="Koncentrat do sporządzania roztworu do infuzji" podmiotOdpowiedzialny="Testowy Podmiot Sp. z o.o." typProcedury="DCP" numerPozwolenia="20708" waznoscPozwolenia="Bezterminowe" id="P1">
+        <kodyATC>
+            <kodATC>M05BA08</kodATC>
+        </kodyATC>
+        <opakowania>
+            <opakowanie kodGTIN="05909991023652" kategoriaDostepnosci="Rpz" skasowane="NIE" id="11">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="1" rodzajOpakowania="fiol." pojemnosc="5" jednostkaPojemnosci="ml" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+            <opakowanie kodGTIN="" kategoriaDostepnosci="Rpz" skasowane="NIE" id="12">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="4" rodzajOpakowania="fiol." pojemnosc="5" jednostkaPojemnosci="ml" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+        </opakowania>
+    </produktLeczniczy>
+    <produktLeczniczy nazwaProduktu="Edelan Test" rodzajPreparatu="ludzki" nazwaPowszechnieStosowana="Mometasoni furoas" moc="1 mg/g" nazwaPostaciFarmaceutycznej="Krem" podmiotOdpowiedzialny="Testowa Farmacja S.A." typProcedury="NAR" numerPozwolenia="20899" waznoscPozwolenia="Bezterminowe" id="P2">
+        <kodyATC>
+            <kodATC>D07AC13</kodATC>
+        </kodyATC>
+        <opakowania>
+            <opakowanie kodGTIN=" 0590-9991-023683 " kategoriaDostepnosci="Rp" skasowane="NIE" id="21">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="1" rodzajOpakowania="tuba" pojemnosc="15" jednostkaPojemnosci="g" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+        </opakowania>
+    </produktLeczniczy>
+    <produktLeczniczy nazwaProduktu="Paracetamol Test" rodzajPreparatu="ludzki" nazwaPowszechnieStosowana="Paracetamolum" moc="500 mg" nazwaPostaciFarmaceutycznej="Tabletki" podmiotOdpowiedzialny="Testowa Farmacja S.A." typProcedury="NAR" numerPozwolenia="10001" waznoscPozwolenia="Bezterminowe" id="P3">
+        <kodyATC>
+            <kodATC>N02BE01</kodATC>
+        </kodyATC>
+        <opakowania>
+            <opakowanie kodGTIN="" kategoriaDostepnosci="OTC" skasowane="NIE" id="31">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="10" rodzajOpakowania="tabl." pojemnosc="" jednostkaPojemnosci="" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+            <opakowanie kodGTIN="05909990000032" kategoriaDostepnosci="OTC" skasowane="TAK" id="32">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="20" rodzajOpakowania="tabl." pojemnosc="" jednostkaPojemnosci="" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+            <opakowanie kodGTIN="05909990000033" kategoriaDostepnosci="OTC" skasowane="NIE" id="33">
+                <jednostkiOpakowania>
+                    <jednostkaOpakowania liczbaOpakowan="50" rodzajOpakowania="tabl." pojemnosc="" jednostkaPojemnosci="" informacjeDodatkowe=""/>
+                </jednostkiOpakowania>
+            </opakowanie>
+        </opakowania>
+    </produktLeczniczy>
+</produktyLecznicze>

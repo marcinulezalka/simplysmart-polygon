@@ -31,6 +31,7 @@ enum DictionaryTab: string implements HasLabel
     case TaxRates = 'tax-rates';
     case MeasureUnits = 'measure-units';
     case Translations = 'translations';
+    case MedicinalProducts = 'medicinal-products';
 
     /** Przedrostek krótkich nazw tras słowników panelu. */
     public const string ROUTE_PREFIX = 'dictionaries.';

@@ -48,6 +48,27 @@ final class PolygonConfig
     /** Comiesięczna synchronizacja świąt w harmonogramie (`HOLIDAYS_SCHEDULE`). */
     public const string HOLIDAYS_SCHEDULE = self::KEY . '.holidays.schedule';
 
+    /** Wielkość paczki zapisu synchronizacji słowników (`DICTIONARY_SYNC_BATCH_SIZE`; DictionarySync\DictionaryUpsert). */
+    public const string DICTIONARY_SYNC_BATCH_SIZE = self::KEY . '.dictionary_sync.batch_size';
+
+    /** Limit czasu zapytania HTTP synchronizacji słownika w sekundach (`DICTIONARY_SYNC_TIMEOUT`). */
+    public const string DICTIONARY_SYNC_TIMEOUT = self::KEY . '.dictionary_sync.timeout_seconds';
+
+    /** Liczba ponowień zapytania HTTP synchronizacji słownika (`DICTIONARY_SYNC_RETRIES`). */
+    public const string DICTIONARY_SYNC_RETRIES = self::KEY . '.dictionary_sync.retries';
+
+    /** Po ilu sekundach przebieg „trwa” uznaje się za przerwany (`DICTIONARY_SYNC_UNIQUE_FOR`). */
+    public const string DICTIONARY_SYNC_UNIQUE_FOR = self::KEY . '.dictionary_sync.unique_for';
+
+    /** Adres pełnego raportu XML Rejestru Produktów Leczniczych (`MEDICINAL_PRODUCTS_URL`). */
+    public const string MEDICINAL_PRODUCTS_URL = self::KEY . '.medicinal_products.url';
+
+    /** Cotygodniowa synchronizacja Rejestru Produktów Leczniczych w harmonogramie (`MEDICINAL_PRODUCTS_SCHEDULE`). */
+    public const string MEDICINAL_PRODUCTS_SCHEDULE = self::KEY . '.medicinal_products.schedule';
+
+    /** Godzina cotygodniowej synchronizacji RPL (`HH:MM`, `MEDICINAL_PRODUCTS_SCHEDULE_AT`). */
+    public const string MEDICINAL_PRODUCTS_SCHEDULE_AT = self::KEY . '.medicinal_products.schedule_at';
+
     /** Godzina nocnej synchronizacji z systemem fakturowym (`HH:MM`, `INVOICING_SYNC_AT`). */
     public const string INVOICING_SYNC_AT = self::KEY . '.invoicing.sync_at';
 

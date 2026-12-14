@@ -96,6 +96,32 @@ return [
 
     ],
 
+    'dictionary_sync' => [
+
+        /*
+         * Wspólny silnik synchronizacji słowników ze źródeł zewnętrznych (DictionarySync\DictionarySyncRunner):
+         * wielkość paczki zapisu, limit czasu i liczba ponowień zapytania HTTP oraz czas, po którym przebieg „trwa”
+         * uznaje się za przerwany (blokada zadania ShouldBeUnique i DictionarySyncs::begin()).
+         */
+        'batch_size' => $envInt('DICTIONARY_SYNC_BATCH_SIZE', 500),
+        'timeout_seconds' => $envInt('DICTIONARY_SYNC_TIMEOUT', 120),
+        'retries' => $envInt('DICTIONARY_SYNC_RETRIES', 2),
+        'unique_for' => $envInt('DICTIONARY_SYNC_UNIQUE_FOR', 3600),
+
+    ],
+
+    'medicinal_products' => [
+
+        /*
+         * Rejestr Produktów Leczniczych (MedicinalProducts\RplXmlReport, komenda `polygon:medicinal-products:sync`):
+         * adres pełnego raportu XML (numer wersji w ścieżce się zmienia) i cotygodniowa synchronizacja w nocy.
+         */
+        'url' => $envString('MEDICINAL_PRODUCTS_URL', 'https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/public-pl-report/6.0.0/overall.xml'),
+        'schedule' => (bool) env('MEDICINAL_PRODUCTS_SCHEDULE', true),
+        'schedule_at' => $envString('MEDICINAL_PRODUCTS_SCHEDULE_AT', '03:15'),
+
+    ],
+
     'zones' => [
 
         /*

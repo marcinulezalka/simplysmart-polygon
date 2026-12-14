@@ -56,11 +56,18 @@ final class ColumnNames
     public const string DELETED_AT = 'deleted_at';
 
     /**
+     * Znacznik ostatniego przebiegu synchronizacji słownika, który widział rekord (DictionarySync\DictionaryUpsert);
+     * kolumna techniczna słowników synchronizowanych, poza sumą kontrolną.
+     */
+    public const string LAST_SYNC_TOKEN = 'last_sync_token';
+
+    /**
      * Kolumny techniczne pomijane w sumie kontrolnej rekordu (docs/baza-danych.md §10).
      *
      * @var list<string>
      */
     public const array CHECKSUM_EXCLUDED = [
+        self::LAST_SYNC_TOKEN,
         self::ID,
         self::TOKEN,
         self::CHECKSUM,

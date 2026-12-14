@@ -16,8 +16,15 @@ namespace Simplysmart\Polygon\DictionaryUpdates;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Carbon;
 use Simplysmart\Polygon\Auth\AccountKey;
+use Simplysmart\Polygon\Contracts\SyncableDictionary;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\DictionarySync\DictionarySyncBusy;
+use Simplysmart\Polygon\DictionarySync\DictionarySyncRunner;
+use Simplysmart\Polygon\DictionarySync\DictionarySyncSummary;
+use Simplysmart\Polygon\Enums\DictionarySyncStatus;
+use Simplysmart\Polygon\Enums\DictionarySyncTrigger;
 use Simplysmart\Polygon\Enums\DictionaryUpdateStatus;
+use Simplysmart\Polygon\Localization\PackageText;
 use Simplysmart\Polygon\Models\DictionaryUpdateRequest;
 use Simplysmart\Polygon\Models\ZoneAccount;
 use Simplysmart\Polygon\Queries\DictionaryUpdates\DictionaryUpdateRequestList;
@@ -26,8 +33,9 @@ use Throwable;
 
 /**
  * Prośby o aktualizację słowników: konto strefy prosi (jedna otwarta prośba na słownik — kolejna zwraca istniejącą),
- * administrator zatwierdza (zadanie RunDictionaryUpdate w kolejce) albo odrzuca, a zadanie zapisuje wynik. Tylko tu
- * zmienia się stan prośby.
+ * administrator zatwierdza (zadanie RunDictionaryUpdate w kolejce) albo odrzuca, a zadanie zapisuje wynik. Słownik
+ * wspólnego silnika (Contracts\SyncableDictionary) wykonuje się jako przebieg „prośba” ze strefą i kontem prośby
+ * (DictionarySync\DictionarySyncRunner). Tylko tu zmienia się stan prośby.
  */
 final readonly class DictionaryUpdateRequests
 {
@@ -35,6 +43,7 @@ final readonly class DictionaryUpdateRequests
         private DictionaryUpdaters $updaters,
         private DictionaryUpdateRequestList $requests,
         private Dispatcher $bus,
+        private DictionarySyncRunner $runner,
     ) {}
 
     /**
@@ -94,8 +103,12 @@ final readonly class DictionaryUpdateRequests
         $updater = $this->updaters->find($request->dictionary);
 
         try {
-            $result = $updater?->update() ?? throw DictionaryUpdateRejected::because("unknown dictionary [{$request->dictionary}].");
-            $status = DictionaryUpdateStatus::Done;
+            if ($updater instanceof SyncableDictionary) {
+                [$status, $result] = $this->runSync($request);
+            } else {
+                $result = $updater?->update() ?? throw DictionaryUpdateRejected::because("unknown dictionary [{$request->dictionary}].");
+                $status = DictionaryUpdateStatus::Done;
+            }
         } catch (Throwable $exception) {
             report($exception);
             $result = $exception->getMessage();
@@ -103,6 +116,25 @@ final readonly class DictionaryUpdateRequests
         }
 
         $request->forceFill(['status' => $status, 'result' => mb_substr($result, 0, 1000), 'completed_at' => Carbon::now()])->save();
+    }
+
+    /**
+     * Słownik wspólnego silnika: przebieg „prośba” ze strefą i kontem prośby, od razu (zadanie już działa w kolejce).
+     * Trwający inny przebieg kończy prośbę jako nieudaną — strefa może wysłać nową.
+     *
+     * @return array{DictionaryUpdateStatus, string}
+     */
+    private function runSync(DictionaryUpdateRequest $request): array
+    {
+        try {
+            $sync = $this->runner->runNow($request->dictionary, DictionarySyncTrigger::Request, $request->zone, $request->account_id);
+        } catch (DictionarySyncBusy) {
+            return [DictionaryUpdateStatus::Failed, PackageText::get('dictionary_sync.busy_request')];
+        }
+
+        $status = $sync->status === DictionarySyncStatus::Completed ? DictionaryUpdateStatus::Done : DictionaryUpdateStatus::Failed;
+
+        return [$status, DictionarySyncSummary::ofSync($sync)];
     }
 
     private function decide(DictionaryUpdateRequest $request, int|string $adminId, DictionaryUpdateStatus $status): void

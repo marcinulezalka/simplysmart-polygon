@@ -391,6 +391,7 @@ return [
             'tax-rates' => 'Stawki VAT',
             'measure-units' => 'Jednostki miar',
             'translations' => 'Tłumaczenia',
+            'medicinal-products' => 'Leki (RPL)',
         ],
         'search' => 'Szukaj po nazwie albo kodzie',
         'search_action' => 'Szukaj',

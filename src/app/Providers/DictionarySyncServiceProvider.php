@@ -18,16 +18,23 @@ use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Support\ServiceProvider;
 use Simplysmart\Polygon\Console\Commands\SyncExchangeRates;
 use Simplysmart\Polygon\Console\Commands\SyncHolidays;
+use Simplysmart\Polygon\Console\Commands\SyncMedicinalProducts;
 use Simplysmart\Polygon\Contracts\ExchangeRateProvider;
 use Simplysmart\Polygon\Contracts\HolidayProvider;
+use Simplysmart\Polygon\Contracts\MedicinalProductSource;
+use Simplysmart\Polygon\DictionaryUpdates\DictionaryUpdaters;
 use Simplysmart\Polygon\ExchangeRates\NbpTableA;
 use Simplysmart\Polygon\Holidays\NagerDate;
+use Simplysmart\Polygon\MedicinalProducts\MedicinalProductsUpdater;
+use Simplysmart\Polygon\MedicinalProducts\RplXmlReport;
 use Simplysmart\Polygon\Support\PolygonConfig;
 
 /**
- * Synchronizacja słowników z zewnętrznych źródeł (docs/baza-danych.md): kursy walut z tabeli A NBP i święta z Nager.Date.
- * Dostawców projekt podmienia własnym wiązaniem kontraktu (`bindIf`). Harmonogram: kursy w dni robocze o godzinie
- * `polygon.exchange_rates.schedule_at` (pusta — bez harmonogramu), święta raz w miesiącu (`polygon.holidays.schedule`).
+ * Synchronizacja słowników z zewnętrznych źródeł (docs/baza-danych.md): kursy walut z tabeli A NBP, święta z Nager.Date
+ * i Rejestr Produktów Leczniczych (raport XML, słownik `medicinal-products` wspólnego silnika DictionarySync). Dostawców
+ * projekt podmienia własnym wiązaniem kontraktu (`bindIf`). Harmonogram: kursy w dni robocze o godzinie
+ * `polygon.exchange_rates.schedule_at` (pusta — bez harmonogramu), święta raz w miesiącu (`polygon.holidays.schedule`),
+ * RPL w każdą niedzielę o `polygon.medicinal_products.schedule_at` (`polygon.medicinal_products.schedule`).
  */
 final class DictionarySyncServiceProvider extends ServiceProvider
 {
@@ -35,6 +42,10 @@ final class DictionarySyncServiceProvider extends ServiceProvider
     {
         $this->app->bindIf(ExchangeRateProvider::class, NbpTableA::class);
         $this->app->bindIf(HolidayProvider::class, NagerDate::class);
+        $this->app->bindIf(MedicinalProductSource::class, RplXmlReport::class);
+        $this->callAfterResolving(DictionaryUpdaters::class, static function (DictionaryUpdaters $updaters): void {
+            $updaters->add(MedicinalProductsUpdater::class);
+        });
     }
 
     public function boot(): void
@@ -43,7 +54,7 @@ final class DictionarySyncServiceProvider extends ServiceProvider
             return;
         }
 
-        $this->commands([SyncExchangeRates::class, SyncHolidays::class]);
+        $this->commands([SyncExchangeRates::class, SyncHolidays::class, SyncMedicinalProducts::class]);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $config = $this->app->make(Config::class);
             $at = $config->get(PolygonConfig::EXCHANGE_RATES_SCHEDULE_AT);
@@ -54,6 +65,12 @@ final class DictionarySyncServiceProvider extends ServiceProvider
 
             if ((bool) $config->get(PolygonConfig::HOLIDAYS_SCHEDULE)) {
                 $schedule->command(SyncHolidays::class)->monthly()->withoutOverlapping();
+            }
+
+            $medicinesAt = $config->get(PolygonConfig::MEDICINAL_PRODUCTS_SCHEDULE_AT);
+
+            if ((bool) $config->get(PolygonConfig::MEDICINAL_PRODUCTS_SCHEDULE) && is_string($medicinesAt) && $medicinesAt !== '') {
+                $schedule->command(SyncMedicinalProducts::class)->weeklyOn(0, $medicinesAt)->withoutOverlapping();
             }
         });
     }

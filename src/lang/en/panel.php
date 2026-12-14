@@ -391,6 +391,7 @@ return [
             'tax-rates' => 'VAT rates',
             'measure-units' => 'Units of measure',
             'translations' => 'Translations',
+            'medicinal-products' => 'Medicines (RPL)',
         ],
         'search' => 'Search by name or code',
         'search_action' => 'Search',
