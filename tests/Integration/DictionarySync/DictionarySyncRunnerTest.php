@@ -23,6 +23,7 @@ use Simplysmart\Polygon\DictionarySync\DictionarySyncBusy;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncResult;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncRunner;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncs;
+use Simplysmart\Polygon\DictionarySync\DictionarySyncState;
 use Simplysmart\Polygon\DictionarySync\DictionaryUpsert;
 use Simplysmart\Polygon\DictionarySync\RunDictionarySync;
 use Simplysmart\Polygon\DictionarySync\RunsThroughSyncRunner;
@@ -171,22 +172,33 @@ class DictionarySyncRunnerTest extends ZoneTestCase
         $this->assertNull($none);
 
         $runner->runNow(TestSyncableDictionary::KEY, DictionarySyncTrigger::Schedule);
-        $this->assertSame('Harmonogram', $latest->for(TestSyncableDictionary::KEY)?->initiator);
+        $this->assertSame('Harmonogram', $this->latestState($latest)->initiator);
 
         $this->travel(1)->minutes();
         $runner->runNow(TestSyncableDictionary::KEY, DictionarySyncTrigger::Admin);
-        $this->assertSame('Administrator', $latest->for(TestSyncableDictionary::KEY)?->initiator);
+        $this->assertSame('Administrator', $this->latestState($latest)->initiator);
 
         $this->travel(1)->minutes();
         $account = $this->account(AlphaAccount::class);
         $runner->runNow(TestSyncableDictionary::KEY, DictionarySyncTrigger::Zone, 'alpha', $account->id);
-        $state = $latest->for(TestSyncableDictionary::KEY);
-        $this->assertSame($account->name, $state?->initiator);
+        $state = $this->latestState($latest);
+        $this->assertSame($account->name, $state->initiator);
         $this->assertSame('Dodano: 0, zmieniono: 0, wycofano: 0 (wierszy źródła: 2).', $state->summary());
 
         $this->travel(1)->minutes();
         $runner->runNow(TestSyncableDictionary::KEY, DictionarySyncTrigger::Zone, 'alpha', 999999);
-        $this->assertSame('konto usunięte', $latest->for(TestSyncableDictionary::KEY)?->initiator);
+        $this->assertSame('konto usunięte', $this->latestState($latest)->initiator);
+    }
+
+    /**
+     * Ostatni przebieg słownika testowego — test wymaga, żeby istniał.
+     */
+    private function latestState(LatestDictionarySync $latest): DictionarySyncState
+    {
+        $state = $latest->for(TestSyncableDictionary::KEY);
+        $this->assertInstanceOf(DictionarySyncState::class, $state);
+
+        return $state;
     }
 
     public function test_an_approved_request_runs_as_a_request_sync_with_the_requesting_zone_and_account(): void
