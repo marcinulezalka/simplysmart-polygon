@@ -41,18 +41,19 @@ final readonly class DeployManifest
      * albo bez repozytoriów path nie ma takich paczek.
      *
      * @param  array<string, string>  $private  Paczki prywatne (nazwa => wersja).
+     * @param  list<string>  $without  Paczki pominięte we wdrożeniu (pełne nazwy, `DEPLOY_WITHOUT`).
      * @return array<string, string>
      *
      * @throws PrivatePackagesException Gdy composer.json projektu albo paczki jest nieczytelny.
      */
-    public function packages(array $private): array
+    public function packages(array $private, array $without = []): array
     {
         if (! is_file($this->path(PrivatePackages::PUBLIC_MANIFEST))) {
             return [];
         }
 
         $manifest = $this->decode($this->path(PrivatePackages::PUBLIC_MANIFEST));
-        $required = [...array_keys(self::map($manifest->require ?? null)), ...array_keys(self::map($manifest->{'require-dev'} ?? null)), ...array_keys($private)];
+        $required = array_diff([...array_keys(self::map($manifest->require ?? null)), ...array_keys(self::map($manifest->{'require-dev'} ?? null)), ...array_keys($private)], $without);
         $packages = [];
 
         foreach (PathRepositories::fromManifest($manifest) as $pattern) {
@@ -72,14 +73,16 @@ final readonly class DeployManifest
     }
 
     /**
-     * Treść composer.deploy.json.
+     * Treść composer.deploy.json. Paczki z `$without` znikają z `require` i `require-dev` (także prywatne), więc
+     * composer usuwa je z composer.deploy.lock, a serwer ich nie instaluje.
      *
      * @param  array<string, string>  $private  Paczki prywatne (nazwa => wersja).
      * @param  array<string, string>  $packages  Paczki z katalogów (nazwa => katalog), zob. packages().
+     * @param  list<string>  $without  Paczki pominięte we wdrożeniu (pełne nazwy, `DEPLOY_WITHOUT`).
      *
      * @throws PrivatePackagesException Gdy paczka nie ma repozytorium z `origin` albo manifest jest nieczytelny.
      */
-    public function manifest(array $private, array $packages): string
+    public function manifest(array $private, array $packages, array $without = []): string
     {
         $manifest = $this->decode($this->path(PrivatePackages::PUBLIC_MANIFEST));
         $require = $manifest->require ?? new stdClass();
@@ -90,6 +93,14 @@ final readonly class DeployManifest
 
         foreach ($private as $name => $constraint) {
             $require->{$name} = $constraint;
+        }
+
+        foreach ($without as $name) {
+            unset($require->{$name});
+
+            if (($manifest->{'require-dev'} ?? null) instanceof stdClass) {
+                unset($manifest->{'require-dev'}->{$name});
+            }
         }
 
         $repositories = PathRepositories::withoutPath($manifest);

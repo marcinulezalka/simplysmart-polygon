@@ -44,6 +44,12 @@ bez `origin` to błąd. Projekt bez paczek z repozytoriów `path` manifestu nie 
 deweloperskim potrzebuje dostępu do prywatnych repozytoriów (`composer config -g github-oauth.github.com <token>`).
 Oba pliki dodaj do `.gitignore` projektu.
 
+Paczki pominięte we wdrożeniu (`--without=shop,board`, a w `vendor/bin/deploy` klucz `DEPLOY_WITHOUT` konfiguracji
+projektu; nazwa bez dostawcy oznacza `simplysmart/<nazwa>`) znikają z `require` i `require-dev` manifestu, także gdy są
+prywatne, więc `composer update` usuwa je z `composer.deploy.lock`, a przed-produkcja i serwer ich nie instalują. Tak jeden
+projekt wdraża się na serwer bez paczek innych serwisów. Ich tabel i wierszy `migrations` deploy nie rusza — usuwa się je
+ręcznie (po kopii bazy). Pominięta paczka wymagana przez inną wdrażaną kończy budowę manifestu błędem composera.
+
 ## Struktura
 
 - `bin/`: punkty wejścia (`deploy`, `package-check`, `version-release`) i wspólny `autoload.php`, który bierze autoloader Composera projektu.

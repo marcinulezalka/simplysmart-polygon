@@ -6,6 +6,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Paczki pominięte we wdrożeniu: klucz `DEPLOY_WITHOUT` konfiguracji projektu (i `composer-private --deploy
+  --without=`) usuwa wskazane paczki z manifestu wdrożeniowego, więc przed-produkcja i serwer ich nie instalują — jeden
+  projekt wdraża się na serwer bez paczek innych serwisów (docs/deploy.md → „Manifest wdrożeniowy”).
 - Autor wersji dokumentu prawnego: publikacja z panelu ustawień zapisuje imię i nazwisko publikującego konta
   (`LegalDocument::publishedBy()`, `LegalDocuments::publish(..., $publishedBy)`), żeby strony dokumentów mogły je pokazać.
 

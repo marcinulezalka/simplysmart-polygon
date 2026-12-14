@@ -73,11 +73,12 @@ final readonly class DeployLock
 
     /**
      * @param  bool  $dryRun  Tylko sprawdza paczki i ich repozytoria; nie zapisuje plików i nie uruchamia composera.
+     * @param  list<string>  $without  Paczki pominięte we wdrożeniu (pełne nazwy, `DEPLOY_WITHOUT`): bez nich w manifeście i locku.
      * @return int Kod wyjścia: ExitCode::SUCCESS albo kod composera (po błędzie manifestu nie ma).
      *
      * @throws PrivatePackagesException Gdy lista paczek albo manifest jest nieczytelny, albo paczka nie ma `origin`.
      */
-    public function build(PrivatePackages $private, bool $dryRun, Output $output): int
+    public function build(PrivatePackages $private, bool $dryRun, Output $output, array $without = []): int
     {
         if (! $dryRun) {
             $private->removeDeploy();
@@ -85,7 +86,11 @@ final readonly class DeployLock
 
         $packages = $private->packages();
         $deploy = new DeployManifest($private->root(), $this->repositories);
-        $sources = $deploy->packages($packages);
+        $sources = $deploy->packages($packages, $without);
+
+        if ($without !== []) {
+            $output->line('Pomijam we wdrożeniu: ' . implode(', ', $without) . '.');
+        }
 
         if ($sources === []) {
             $output->line('Brak paczek z repozytoriów path — manifest wdrożeniowy niepotrzebny (' . PrivatePackages::PUBLIC_LOCK . ').');
@@ -93,7 +98,7 @@ final readonly class DeployLock
             return ExitCode::SUCCESS;
         }
 
-        $manifest = $deploy->manifest($packages, $sources);
+        $manifest = $deploy->manifest($packages, $sources, $without);
 
         foreach ($deploy->unpushed($sources) as $name) {
             $output->error("Uwaga: {$name} ma niewypchnięte commity — lock wskaże kod z repozytorium zdalnego.");

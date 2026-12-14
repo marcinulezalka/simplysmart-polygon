@@ -170,6 +170,22 @@ final class PrivatePackagesCommandTest extends TestCase
         $this->assertSame(['update', 'acme/core', 'acme/secret', '--no-install', '--no-scripts', '--no-interaction'], array_slice($run['command'], -6));
     }
 
+    public function test_deploy_mode_leaves_out_the_packages_given_with_without(): void
+    {
+        $this->withPathPackages();
+        $this->writeList('{"require": {"acme/secret": "@dev"}}');
+        $this->processes->captures = ['remote' => 'https://example.test/acme/secret.git', 'rev-list' => '0'];
+
+        [$exitCode, $output] = $this->runCommand(['--deploy', '--without=acme/secret']);
+
+        $this->assertSame(ExitCode::SUCCESS, $exitCode, $output->stderr());
+        $this->assertSame("Pomijam we wdrożeniu: acme/secret.\nPaczki z repozytoriów git: acme/core.\n", $output->stdout());
+        $manifest = json_decode((string) file_get_contents("{$this->root}/composer.deploy.json"), true);
+        $this->assertIsArray($manifest);
+        $this->assertSame(['php' => '^8.4', 'acme/core' => '@dev'], $manifest['require']);
+        $this->assertSame(['update', 'acme/core', '--no-install', '--no-scripts', '--no-interaction'], array_slice($this->processes->runs[0]['command'], -5));
+    }
+
     public function test_deploy_mode_without_path_packages_writes_no_manifest(): void
     {
         file_put_contents("{$this->root}/composer.deploy.json", '{}');

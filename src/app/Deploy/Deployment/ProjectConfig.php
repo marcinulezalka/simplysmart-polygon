@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Deploy\Deployment;
 
+use Simplysmart\Polygon\Deploy\PrivatePackages\PackageNames;
+
 /**
  * Konfiguracja wdrożenia projektu z `infrastructure/deploy/vendors/<projekt>/<projekt>.env` (katalog projektu),
  * `infrastructure/deploy/vendors/<projekt>.env` (układ płaski) albo `infrastructure/deploy/vendors/<katalog>/<projekt>.env`
@@ -62,6 +64,12 @@ final readonly class ProjectConfig
      */
     public const string PACKAGES = 'DEPLOY_PACKAGES';
 
+    /**
+     * Paczki projektu pominięte w tym wdrożeniu (manifest wdrożeniowy bez nich, więc serwer ich nie instaluje): krótkie
+     * albo pełne nazwy rozdzielone przecinkami lub spacjami, np. `shop, board`; bez klucza — wszystkie paczki projektu.
+     */
+    public const string WITHOUT = 'DEPLOY_WITHOUT';
+
     /** Wzorzec środowiska przed-produkcji obok konfiguracji (`<projekt>.env.local`). */
     public const string PREPRODUCTION_ENV = '.env.local';
 
@@ -101,6 +109,7 @@ final readonly class ProjectConfig
      * @param  string|null  $reload  Polecenie powłoki na serwerze po wdrożeniu (DEPLOY_RELOAD); null — brak.
      * @param  string|null  $preproductionReload  Polecenie po wdrożeniu przed-produkcji (PREPRODUCTION_RELOAD); null — brak.
      * @param  list<string>  $packages  Paczki projektu do bramek wdrożenia (DEPLOY_PACKAGES, krótkie nazwy); [] — `simplysmart/<projekt>`.
+     * @param  list<string>  $without  Paczki pominięte we wdrożeniu (DEPLOY_WITHOUT, pełne nazwy); [] — żadna.
      */
     public function __construct(
         public string $name,
@@ -116,6 +125,7 @@ final readonly class ProjectConfig
         public ?string $reload = null,
         public ?string $preproductionReload = null,
         public array $packages = [],
+        public array $without = [],
     ) {}
 
     /**
@@ -171,6 +181,7 @@ final readonly class ProjectConfig
             reload: self::optional($values, self::RELOAD),
             preproductionReload: self::optional($values, self::PREPRODUCTION_RELOAD),
             packages: self::packages($values[self::PACKAGES] ?? ''),
+            without: PackageNames::parse($values[self::WITHOUT] ?? ''),
         );
     }
 

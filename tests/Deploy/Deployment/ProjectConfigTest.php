@@ -53,7 +53,16 @@ final class ProjectConfigTest extends TestCase
         $this->assertNull($config->githubToken);
         $this->assertNull($config->reload);
         $this->assertNull($config->preproductionReload);
+        $this->assertSame([], $config->without);
         $this->assertSame('shop@prod:~/shop.pl', $config->productionTarget());
+    }
+
+    #[Test]
+    public function packages_left_out_of_the_deploy_get_full_names(): void
+    {
+        $this->write('shop', "PREPRODUCTION_PATH=/var/www/pp-shop\nDEPLOY_SSH=shop@prod\nDEPLOY_PATH=~/shop.pl\nDEPLOY_WITHOUT=\"board, acme/extra board\"\n");
+
+        $this->assertSame(['simplysmart/board', 'acme/extra'], ProjectConfig::load($this->directory, 'shop')->without);
     }
 
     #[Test]

@@ -84,7 +84,7 @@ final readonly class DeployCommand
         }
 
         if ($options->dryRun) {
-            $this->deployLock->build($private, true, $output);
+            $this->deployLock->build($private, true, $output, $project->without);
             array_map($output->line(...), (new DeployPlan($project, $options->production, $options->fresh, self::artisan($project, $options->root)))->lines());
 
             return ExitCode::SUCCESS;
@@ -97,7 +97,7 @@ final readonly class DeployCommand
         }
 
         $output->line('==> Tworzę manifest wdrożeniowy');
-        $lock = $this->deployLock->build($private, false, $output);
+        $lock = $this->deployLock->build($private, false, $output, $project->without);
 
         if ($lock !== ExitCode::SUCCESS) {
             $output->error("Manifest wdrożeniowy nie powstał (kod {$lock}) — nic nie zostało wdrożone.");

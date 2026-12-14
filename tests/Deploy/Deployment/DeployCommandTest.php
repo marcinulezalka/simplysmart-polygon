@@ -430,6 +430,22 @@ final class DeployCommandTest extends TestCase
     }
 
     #[Test]
+    public function packages_left_out_by_the_config_are_missing_from_the_deploy_manifest(): void
+    {
+        $this->withPathPackage();
+        file_put_contents("{$this->root}/composer.json", '{"require": {"acme/core": "@dev", "simplysmart/board": "@dev"}, "repositories": [{"type": "path", "url": "packages/*/*"}]}');
+        file_put_contents("{$this->root}/" . ProjectConfig::DIRECTORY . '/shop.env', "\nDEPLOY_WITHOUT=board\n", FILE_APPEND);
+
+        [$exitCode, $stdout, $stderr] = $this->deploy(['shop', '--no-production']);
+
+        $this->assertSame(ExitCode::SUCCESS, $exitCode, $stderr);
+        $this->assertStringContainsString('Pomijam we wdrożeniu: simplysmart/board.', $stdout);
+        $manifest = json_decode((string) file_get_contents("{$this->preproduction}/composer.deploy.json"), true);
+        $this->assertIsArray($manifest);
+        $this->assertSame(['acme/core' => '@dev'], $manifest['require']);
+    }
+
+    #[Test]
     public function only_the_project_packages_publish_after_installation(): void
     {
         $this->installedPackage('core', [], ['core:publish']);

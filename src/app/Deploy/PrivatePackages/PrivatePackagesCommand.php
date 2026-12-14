@@ -25,10 +25,11 @@ use Simplysmart\Polygon\Deploy\Console\Output;
 final readonly class PrivatePackagesCommand
 {
     public const string USAGE = <<<'USAGE'
-        Użycie: composer-private [--deploy] [--dry-run] [--root=<katalog>]
+        Użycie: composer-private [--deploy [--without=<paczka>[,<paczka>]]] [--dry-run] [--root=<katalog>]
 
           --deploy          manifest wdrożeniowy: composer.deploy.json i composer.deploy.lock z paczkami
                             z repozytoriów git (zamiast katalogów path), bez instalacji
+          --without=<lista> z --deploy: paczki pominięte w manifeście (pełne nazwy albo krótkie simplysmart/*)
           --dry-run         pokazuje paczki; nie zapisuje plików i nie uruchamia composera
           --root=<katalog>  katalog projektu (domyślnie bieżący)
         USAGE;
@@ -40,6 +41,8 @@ final readonly class PrivatePackagesCommand
     private const string DRY_RUN = '--dry-run';
 
     private const string ROOT = '--root=';
+
+    private const string WITHOUT = '--without=';
 
     public function __construct(
         private ComposerUpdate $composer,
@@ -57,12 +60,15 @@ final readonly class PrivatePackagesCommand
         $root = $workingDirectory;
         $dryRun = false;
         $deploy = false;
+        $without = [];
 
         foreach ($arguments as $argument) {
             if ($argument === self::DRY_RUN) {
                 $dryRun = true;
             } elseif ($argument === self::DEPLOY) {
                 $deploy = true;
+            } elseif (str_starts_with($argument, self::WITHOUT)) {
+                $without = [...$without, ...PackageNames::parse(substr($argument, strlen(self::WITHOUT)))];
             } elseif (str_starts_with($argument, self::ROOT)) {
                 $root = substr($argument, strlen(self::ROOT));
             } else {
@@ -76,7 +82,7 @@ final readonly class PrivatePackagesCommand
             $private = new PrivatePackages($root);
 
             if ($deploy) {
-                return $this->deployLock->build($private, $dryRun, $output);
+                return $this->deployLock->build($private, $dryRun, $output, array_values(array_unique($without)));
             }
 
             $packages = $private->packages();
