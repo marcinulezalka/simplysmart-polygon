@@ -13,9 +13,11 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Zones;
 
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Simplysmart\Polygon\Auth\Devices\PeripheralApproval;
+use Simplysmart\Polygon\Auth\Devices\TrustedPeripheralRecord;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Models\ZoneAccount;
 use Simplysmart\Polygon\Organizations\OrganizationMembership;
@@ -42,7 +44,7 @@ class TrustedPeripheralTest extends SignInTestCase
 
         $this->assertDatabaseHas(self::TABLE, ['kind' => 'camera', 'name' => 'Tracer FHD WEB007', 'hardware_id' => self::CAMERA_ID, 'approved_at' => null]);
         $this->withCookie(self::DEVICE_COOKIE, $cookie)->get('/alpha/account/security')->assertOk()
-            ->assertViewHas('peripherals', fn(array $peripherals): bool => count($peripherals) === 1 && $peripherals[0]->stationName !== '')
+            ->assertViewHas('peripherals', fn(array $peripherals): bool => count($peripherals) === 1 && $peripherals[0] instanceof TrustedPeripheralRecord && $peripherals[0]->stationName !== '')
             ->assertViewHas('currentStation', fn(mixed $station): bool => $station !== null)
             ->assertViewHas('pendingPeripherals', null);
     }
@@ -86,7 +88,7 @@ class TrustedPeripheralTest extends SignInTestCase
         $owner = $this->approver($north);
 
         $this->signedIn($owner, 'alpha')->get('/alpha/account/security')->assertOk()
-            ->assertViewHas('pendingPeripherals', fn(array $pending): bool => count($pending) === 1 && $pending[0]->accountName === 'Anna Nowak');
+            ->assertViewHas('pendingPeripherals', fn(array $pending): bool => count($pending) === 1 && $pending[0] instanceof TrustedPeripheralRecord && $pending[0]->accountName === 'Anna Nowak');
         $this->put('/alpha/account/devices/peripherals/' . $this->peripheralToken() . '/approval')->assertRedirect('/alpha/account/security#devices');
 
         $this->assertDatabaseHas(self::TABLE, ['approved_by' => $owner->id]);
@@ -149,6 +151,8 @@ class TrustedPeripheralTest extends SignInTestCase
         Schema::drop(self::TABLE);
 
         $migration = require dirname(__DIR__, 3) . '/src/database/migrations/2026_12_15_100000_create_zone_trusted_peripherals_tables.php';
+        $this->assertInstanceOf(Migration::class, $migration);
+        $this->assertTrue(method_exists($migration, 'up'));
         $migration->up();
 
         $this->assertTrue(Schema::hasTable(self::TABLE));
