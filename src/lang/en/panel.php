@@ -232,6 +232,7 @@ return [
         'due' => 'Due: :date',
         'completed' => 'Done :date',
         'source' => 'Page the task was saved from',
+        'form_values' => 'Form data at the time of the report',
         'commits' => 'Commit links',
         'commit' => 'commit link',
         'commits_hint' => 'One https address per line, at most :max.',

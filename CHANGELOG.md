@@ -6,6 +6,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Zadania konta (`AccountTasks`): opcjonalny rodzaj zadania (`Enums\TaskKind` — zwykłe / poprawka / błąd, plakietka
+  obok stanu na liście zadań panelu) i dane formularza strony w chwili zgłoszenia (para nazwa/wartość, rozwijane pod
+  adresem strony zgłoszenia), w `json_attributes` bez nowych kolumn tabeli.
 - Wspólny silnik synchronizacji słowników ze źródeł zewnętrznych (`DictionarySync`, tabela `dictionary_syncs`): jeden
   przebieg naraz na słownik, stan, inicjator, wynik (dodane / zmienione / wycofane) albo błąd, zapis paczkami z sumą
   kontrolną i wycofaniem zamiast usuwania (docs/baza-danych.md §26). Zatwierdzona prośba strefy o aktualizację takiego

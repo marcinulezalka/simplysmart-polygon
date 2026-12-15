@@ -115,6 +115,11 @@ return [
         'check' => 'Do sprawdzenia',
         'done' => 'Wykonane',
     ],
+    'task_kind' => [
+        'plain' => 'Zgłoszenie',
+        'fix' => 'Poprawka',
+        'bug' => 'Błąd',
+    ],
     'consent_decision' => [
         'accepted' => 'Akceptacja wszystkich',
         'rejected' => 'Tylko niezbędne',

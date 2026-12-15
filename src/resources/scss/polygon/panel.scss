@@ -150,6 +150,9 @@ html { scroll-padding-top: $header + 1rem; }
 .pg-panel__task-title { font: var(--md-sys-typescale-title-small); }
 .pg-panel__task-description { color: var(--md-sys-color-on-surface-variant); white-space: pre-line; overflow-wrap: anywhere; }
 .pg-panel__task-commits { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.pg-panel__task-form-values { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; margin: 0; overflow-wrap: anywhere; }
+.pg-panel__task-form-values dt { color: var(--md-sys-color-on-surface-variant); }
+.pg-panel__task-form-values dd { margin: 0; white-space: pre-line; }
 .pg-panel__entry a { color: var(--md-sys-color-primary); }
 .pg-panel__task-commits code { font: var(--md-sys-typescale-body-medium); font-family: ui-monospace, monospace; }
 .pg-panel__entry-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; }

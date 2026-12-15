@@ -77,7 +77,9 @@ i 20 ostatnio wykonanych.
 
 Strefa paczki może dać swoim kontom tę samą listę we własnym ekranie: `AccountTasks` i `Queries\Tasks\AccountTaskList`
 z właścicielem `Tasks\TaskOwner::of($zone, $account)` (konto z identyfikatorem liczbowym); `AccountTasks::add()` przyjmuje
-też adres strony, z której zadanie zapisano.
+też adres strony, z której zadanie zapisano, opcjonalny rodzaj (`Enums\TaskKind`: zwykłe / poprawka / błąd — plakietka
+obok stanu, gdy inny niż zwykłe) i dane formularza strony w chwili zgłoszenia (para nazwa/wartość, rozwijane pod
+adresem strony). Wszystko to leży w kolumnie `json_attributes`, bez osobnych kolumn w tabeli.
 
 ## Profil konta
 

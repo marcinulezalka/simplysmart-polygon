@@ -16,6 +16,7 @@ namespace Simplysmart\Polygon\Tasks;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Enums\TaskKind;
 use Simplysmart\Polygon\Enums\TaskStatus;
 use Simplysmart\Polygon\Models\AccountTask;
 use Simplysmart\Polygon\Queries\Tasks\AccountTaskList;
@@ -36,9 +37,18 @@ final readonly class AccountTasks
         private ConnectionInterface $db,
     ) {}
 
-    public function add(TaskOwner $owner, string $name, ?string $sourceUrl = null): AccountTask
+    /**
+     * @param array<string, string> $formValues Pola formularza w chwili zgłoszenia (nazwa => wartość); puste — brak.
+     */
+    public function add(TaskOwner $owner, string $name, ?string $sourceUrl = null, ?TaskKind $kind = null, array $formValues = []): AccountTask
     {
-        return $this->db->transaction(function () use ($owner, $name, $sourceUrl): AccountTask {
+        return $this->db->transaction(function () use ($owner, $name, $sourceUrl, $kind, $formValues): AccountTask {
+            $attributes = array_filter([
+                AccountTask::SOURCE_URL => $sourceUrl,
+                AccountTask::KIND => $kind !== null && $kind !== TaskKind::Plain ? $kind->value : null,
+                AccountTask::FORM_VALUES => $formValues === [] ? null : $formValues,
+            ], static fn(mixed $value): bool => $value !== null);
+
             $task = new AccountTask();
             $task->forceFill([
                 ColumnNames::NAME => $name,
@@ -47,7 +57,7 @@ final readonly class AccountTasks
                 AccountTask::ACCOUNT_ID => $owner->accountId,
                 AccountTask::ISSUE => $this->tasks->nextIssue($owner),
                 ColumnNames::STATUS => TaskStatus::Open,
-                ColumnNames::JSON_ATTRIBUTES => $sourceUrl === null ? null : [AccountTask::SOURCE_URL => $sourceUrl],
+                ColumnNames::JSON_ATTRIBUTES => $attributes === [] ? null : $attributes,
             ])->save();
 
             return $task;

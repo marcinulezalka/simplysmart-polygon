@@ -13,9 +13,13 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
+use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Enums\TaskKind;
 use Simplysmart\Polygon\Enums\TaskStatus;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\AccountTask;
+use Simplysmart\Polygon\Tasks\AccountTasks;
+use Simplysmart\Polygon\Tasks\TaskOwner;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
 /**
@@ -85,6 +89,24 @@ class PanelTasksTest extends ZoneTestCase
         $this->post(route('polygon.tasks.toggle', ['task' => $task->token]))->assertNotFound();
         $this->delete(route('polygon.tasks.destroy', ['task' => $task->token]))->assertNotFound();
         $this->post(route('polygon.tasks.store'), ['name' => 'Wsparcie'])->assertSessionHas('status', 'Dodano zadanie #1.');
+    }
+
+    public function test_a_task_added_with_a_kind_and_form_values_shows_its_badge_and_data(): void
+    {
+        $account = $this->polygonAccount();
+        $this->signedIn($account, 'polygon');
+        $owner = TaskOwner::of($this->app->make(ZoneRegistry::class)->get('polygon'), $account);
+
+        $task = $this->app->make(AccountTasks::class)->add($owner, 'Formularz pacjenta się nie zapisuje', 'https://aptis.ulmed.pl/edm/patients/create', TaskKind::Bug, ['pesel' => '44051401458', 'last_name' => 'Kowalski']);
+
+        $this->assertSame(TaskKind::Bug, $task->kind());
+        $this->assertSame(['pesel' => '44051401458', 'last_name' => 'Kowalski'], $task->formValues());
+        $this->assertSame('https://aptis.ulmed.pl/edm/patients/create', $task->sourceUrl());
+        $this->get(route('polygon.tasks.index'))->assertOk()
+            ->assertSee('Błąd')
+            ->assertSee('Formularz pacjenta się nie zapisuje')
+            ->assertSee('Dane formularza w chwili zgłoszenia')
+            ->assertSee('Kowalski');
     }
 
     private function task(int $issue): AccountTask

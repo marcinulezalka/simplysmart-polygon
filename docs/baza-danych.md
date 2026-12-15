@@ -647,7 +647,9 @@ z `.env` (`config('mail.default')`).
 
 - **Zmiany** (`Tasks\AccountTasks`): dodanie z numerem (`nextIssue()` z blokadą w transakcji), zmiana treści, przejścia
   stanu (otwarte → w toku → do sprawdzenia z commitami → wykonane, wykonane → otwarte) i usunięcie (soft delete).
-  Adres strony, z której zadanie zapisano, trafia do `json_attributes.source_url`.
+  Adres strony, z której zadanie zapisano, trafia do `json_attributes.source_url`; rodzaj zadania (`Enums\TaskKind` —
+  pomijane w `json_attributes.kind`, gdy zwykłe) i dane formularza strony w chwili zgłoszenia (para nazwa/wartość)
+  do `json_attributes.form_values`.
 - **Odczyty** (`Queries\Tasks\AccountTaskList`): niewykonane (do sprawdzenia na końcu), ostatnio wykonane i zadanie po
   tokenie — zawsze w obrębie jednego konta.
 

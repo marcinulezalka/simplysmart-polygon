@@ -15,12 +15,15 @@ namespace Simplysmart\Polygon\Models;
 
 use Illuminate\Support\Carbon;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Enums\TaskKind;
 use Simplysmart\Polygon\Enums\TaskStatus;
 
 /**
  * Zadanie z osobistej listy TODO konta strefy (Tasks\AccountTasks): numer zgłoszenia w koncie, nazwa, stan
  * (Enums\TaskStatus — kolumna `status` nie jest tu stanem rekordu), opcjonalny tytuł, opis i termin, chwila wykonania,
- * linki do commitów, które je realizują, oraz adres strony, z której je zapisano (`json_attributes.source_url`).
+ * linki do commitów, które je realizują, adres strony, z której je zapisano (`json_attributes.source_url`), rodzaj
+ * (Enums\TaskKind — `json_attributes.kind`, brak albo nieznana wartość = Plain) i, dla zgłoszeń z formularza, jego
+ * pola w chwili zgłoszenia (`json_attributes.form_values`).
  *
  * @property string $zone
  * @property int $account_id
@@ -55,6 +58,12 @@ final class AccountTask extends DataModel
     /** Klucz `json_attributes` z adresem strony, z której zadanie zapisano. */
     public const string SOURCE_URL = 'source_url';
 
+    /** Klucz `json_attributes` z rodzajem zadania (Enums\TaskKind). */
+    public const string KIND = 'kind';
+
+    /** Klucz `json_attributes` z polami formularza w chwili zgłoszenia (nazwa => wartość). */
+    public const string FORM_VALUES = 'form_values';
+
     protected $table = self::TABLE;
 
     /**
@@ -88,6 +97,42 @@ final class AccountTask extends DataModel
         $commits = $this->getAttribute(self::COMMITS);
 
         return is_array($commits) ? array_values(array_filter($commits, is_string(...))) : [];
+    }
+
+    /**
+     * Rodzaj zadania; Plain, gdy nie zapisano albo wartość jest nieznana.
+     */
+    public function kind(): TaskKind
+    {
+        $attributes = $this->getAttribute(ColumnNames::JSON_ATTRIBUTES);
+        $kind = is_array($attributes) ? ($attributes[self::KIND] ?? null) : null;
+
+        return is_string($kind) ? (TaskKind::tryFrom($kind) ?? TaskKind::Plain) : TaskKind::Plain;
+    }
+
+    /**
+     * Pola formularza zapisane przy zgłoszeniu (nazwa => wartość); pusta tablica, gdy ich nie ma.
+     *
+     * @return array<string, string>
+     */
+    public function formValues(): array
+    {
+        $attributes = $this->getAttribute(ColumnNames::JSON_ATTRIBUTES);
+        $values = is_array($attributes) ? ($attributes[self::FORM_VALUES] ?? null) : null;
+
+        if (! is_array($values)) {
+            return [];
+        }
+
+        $formValues = [];
+
+        foreach ($values as $field => $value) {
+            if (is_string($field) && is_string($value)) {
+                $formValues[$field] = $value;
+            }
+        }
+
+        return $formValues;
     }
 
     /**

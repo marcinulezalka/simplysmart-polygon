@@ -232,6 +232,7 @@ return [
         'due' => 'Termin: :date',
         'completed' => 'Wykonane :date',
         'source' => 'Strona, z której zapisano zadanie',
+        'form_values' => 'Dane formularza w chwili zgłoszenia',
         'commits' => 'Linki do commitów',
         'commit' => 'link do commita',
         'commits_hint' => 'Jeden adres https w wierszu, najwyżej :max.',

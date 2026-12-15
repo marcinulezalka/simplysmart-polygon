@@ -13,6 +13,9 @@ $task: Models\AccountTask, $maxCommits. --}}
             <h3 class="pg-panel__entry-name pg-title-medium" id="{{ $id }}-name"><span class="pg-panel__muted">#{{ $task->issue }}</span> {{ $task->name }}</h3>
             <p class="pg-panel__entry-meta">
                 <span @class(['pg-badge', 'pg-badge--' . $task->status->tone() => $task->status->tone() !== ''])>{{ $task->status->label() }}</span>
+                @if ($task->kind() !== \Simplysmart\Polygon\Enums\TaskKind::Plain)
+                    <span @class(['pg-badge', 'pg-badge--' . $task->kind()->tone() => $task->kind()->tone() !== ''])>{{ $task->kind()->label() }}</span>
+                @endif
                 @if ($task->due_on !== null && ! $done)
                     <span @class(['pg-badge', 'pg-badge--danger' => $task->due_on->isPast() && ! $task->due_on->isToday()])>{{ text('polygon::panel.tasks.due', ['date' => local_date($task->due_on, 'L')]) }}</span>
                 @endif
@@ -30,6 +33,17 @@ $task: Models\AccountTask, $maxCommits. --}}
     @endif
     @if ($task->sourceUrl() !== null)
         <p><a href="{{ $task->sourceUrl() }}">{{ text('polygon::panel.tasks.source') }}</a></p>
+    @endif
+    @if ($task->formValues() !== [])
+        <details class="pg-panel__entry-details">
+            <summary class="pg-button pg-button--text">{{ text('polygon::panel.tasks.form_values') }}</summary>
+            <dl class="pg-panel__task-form-values">
+                @foreach ($task->formValues() as $formField => $formValue)
+                    <dt>{{ $formField }}</dt>
+                    <dd>{{ $formValue }}</dd>
+                @endforeach
+            </dl>
+        </details>
     @endif
     @if ($task->commits() !== [])
         <ul class="pg-panel__task-commits" aria-label="{{ text('polygon::panel.tasks.commits') }}">

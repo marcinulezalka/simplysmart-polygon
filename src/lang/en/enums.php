@@ -115,6 +115,11 @@ return [
         'check' => 'To check',
         'done' => 'Done',
     ],
+    'task_kind' => [
+        'plain' => 'Report',
+        'fix' => 'Fix',
+        'bug' => 'Bug',
+    ],
     'consent_decision' => [
         'accepted' => 'Accepted all',
         'rejected' => 'Necessary only',
