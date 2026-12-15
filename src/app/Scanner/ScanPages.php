@@ -14,11 +14,13 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Scanner;
 
 use Illuminate\Config\Repository;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Simplysmart\Polygon\Support\PolygonConfig;
 
 /**
  * Strony skanu wysyłane przez skaner dokumentów (pole `pages[]` — zdjęcia JPEG z kamery w kolejności stron, pole
- * `name` — nazwa pliku PDF bez rozszerzenia): reguły walidacji z limitami `polygon.scanner`.
+ * `name` — nazwa pliku PDF bez rozszerzenia): reguły walidacji z limitami `polygon.scanner`, każda strona też
+ * naprawdę czytelna jako obrazek (ReadablePage) — inaczej dompdf cicho wstawia do PDF własny obrazek zastępczy.
  */
 final readonly class ScanPages
 {
@@ -46,13 +48,13 @@ final readonly class ScanPages
     }
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<string|ValidationRule>>
      */
     public function rules(): array
     {
         return [
             self::PAGES_FIELD => ['required', 'array', 'min:1', 'max:' . $this->maxPages()],
-            self::PAGES_FIELD . '.*' => ['required', 'file', 'mimes:jpg,jpeg', 'max:' . $this->maxPageKilobytes()],
+            self::PAGES_FIELD . '.*' => ['required', 'file', 'mimes:jpg,jpeg', 'max:' . $this->maxPageKilobytes(), new ReadablePage()],
             self::NAME_FIELD => ['nullable', 'string', 'max:' . self::NAME_LENGTH],
         ];
     }

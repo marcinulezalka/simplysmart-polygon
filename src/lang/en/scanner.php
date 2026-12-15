@@ -30,6 +30,7 @@ return [
     'camera_missing' => 'The approved camera is not connected to this computer.',
     'camera_failed' => 'Could not start the camera.',
     'save_failed' => 'Could not create the PDF — try again.',
+    'page_unreadable' => 'One of the page photos is unreadable — capture it again.',
     'unavailable' => 'Camera scanning works on a workstation with an approved camera.',
     'unavailable_link' => 'Stations and devices',
 ];

@@ -79,6 +79,14 @@ class ScannerTest extends SignInTestCase
         $this->assertNotSame('', $this->sessionError('pages.0'));
     }
 
+    public function test_a_page_that_is_not_a_readable_image_is_rejected(): void
+    {
+        $cookie = $this->stationWithCamera(approved: true);
+
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->scan([UploadedFile::fake()->create('strona.jpg', 10, 'image/jpeg')]);
+        $this->assertNotSame('', $this->sessionError('pages.0'));
+    }
+
     /**
      * Konto z zapamiętaną przeglądarką (stacją) i zgłoszoną na niej kamerą, zatwierdzoną albo nie; zwraca ciasteczko stacji.
      */

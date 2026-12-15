@@ -289,6 +289,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   nagłówek powstał przed skanerem dokumentów i zgłaszaniem kamery stacji, więc przeglądarka potrafiła urwać podgląd
   kamery przy kolejnym żądaniu dostępu w tej samej stronie. Polityka zezwala teraz kamerze własnego pochodzenia
   (`camera=(self)`); mikrofon i lokalizacja zostają zablokowane.
+- Skaner dokumentów: strona skanu ze złą albo pustą klatką kamery (np. zanim przeglądarka dostarczyła pierwszy
+  prawdziwy obraz strumienia) przechodziła walidację `mimes:jpg,jpeg`, mimo że nie dawała się zdekodować jako
+  obrazek — dompdf cicho wstawiał wtedy do gotowego PDF-u własny obrazek zastępczy zamiast strony, bez żadnego
+  komunikatu. Nowa reguła (`Scanner\ReadablePage`, `getimagesize()`) odrzuca taką stronę przy zapisie.
 
 ### Added
 

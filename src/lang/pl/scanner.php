@@ -30,6 +30,7 @@ return [
     'camera_missing' => 'Zatwierdzona kamera nie jest podłączona do tego komputera.',
     'camera_failed' => 'Nie udało się uruchomić kamery.',
     'save_failed' => 'Nie udało się utworzyć PDF — spróbuj ponownie.',
+    'page_unreadable' => 'Jedno ze zdjęć stron jest nieczytelne — zrób je ponownie.',
     'unavailable' => 'Skanowanie kamerą działa na stacji roboczej z zatwierdzoną kamerą.',
     'unavailable_link' => 'Stacje i urządzenia',
 ];
