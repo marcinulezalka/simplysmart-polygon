@@ -225,6 +225,14 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Changed
 
+- Sekcja „Zadania” panelu od nowa w Material Design 3: pole dodania zadania w kontenerze, pasek stanów z liczbą zadań
+  (odnośniki do grup), niewykonane zadania pogrupowane według stanu (w toku, do sprawdzenia, otwarte, zatrzymane)
+  na liście M3 z okrągłym przełącznikiem wykonania, pigułkami (termin z wyróżnieniem „dziś” i „po terminie”, rodzaj,
+  osoby, strona zgłoszenia, repozytorium), linkami do commitów i głównym działaniem zależnym od stanu; zatrzymanie,
+  przerwanie, zakończenie bez wykonania i oznaczenie jako usunięte w menu „więcej” (bez JS jako `<details>`, z JS
+  zamykane kliknięciem obok i Escape). Na telefonie treść wiersza na całą szerokość pod nazwą. Nowe ikony
+  `more-vert`, `calendar`, `play`, `pause`, `send`, `commit`, `chevron-down` (`View\IconPaths`).
+
 - `Mail\NoreplySmtp` składa mailer SMTP nadawcy „noreply” w jednym miejscu dla `Mail\OrganizationMailer`
   i `Mail\SmtpNoreplyMailer` (wcześniej ta sama konfiguracja w obu); `Navigation\ZoneNavigation::grouped()` grupuje
   widoczne pozycje menu strefy etykietą grupy (paski boczne stref bez własnej pętli).

@@ -114,6 +114,10 @@ return [
         'in_progress' => 'In progress',
         'check' => 'To check',
         'done' => 'Done',
+        'stopped' => 'Stopped',
+        'terminated' => 'Terminated',
+        'deleted' => 'Deleted',
+        'wont_fix' => "Won't fix",
     ],
     'task_kind' => [
         'plain' => 'Report',

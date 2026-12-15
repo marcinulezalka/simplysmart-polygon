@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\Enums\TaskKind;
@@ -21,9 +22,10 @@ use Simplysmart\Polygon\Enums\TaskStatus;
 /**
  * Zadanie z osobistej listy TODO konta strefy (Tasks\AccountTasks): numer zgłoszenia w koncie, nazwa, stan
  * (Enums\TaskStatus — kolumna `status` nie jest tu stanem rekordu), opcjonalny tytuł, opis i termin, chwila wykonania,
- * linki do commitów, które je realizują, adres strony, z której je zapisano (`json_attributes.source_url`), rodzaj
- * (Enums\TaskKind — `json_attributes.kind`, brak albo nieznana wartość = Plain) i, dla zgłoszeń z formularza, jego
- * pola w chwili zgłoszenia (`json_attributes.form_values`).
+ * linki do commitów i adres bazowy repozytorium, adres strony, z której je zapisano (`json_attributes.source_url`),
+ * rodzaj (Enums\TaskKind — `json_attributes.kind`, brak albo nieznana wartość = Plain), przypisane konta panelu
+ * `polygon` (`assignees`, wiele na raz) i, dla zgłoszeń z formularza, jego pola w chwili zgłoszenia
+ * (`json_attributes.form_values`).
  *
  * @property string $zone
  * @property int $account_id
@@ -33,10 +35,13 @@ use Simplysmart\Polygon\Enums\TaskStatus;
  * @property ?string $description
  * @property ?Carbon $due_on
  * @property ?Carbon $completed_at
+ * @property ?string $repository_url
  */
 final class AccountTask extends DataModel
 {
     public const string TABLE = 'account_tasks';
+
+    public const string FOREIGN_KEY = 'account_task_id';
 
     public const string ZONE = 'zone';
 
@@ -51,6 +56,8 @@ final class AccountTask extends DataModel
     public const string DUE_ON = 'due_on';
 
     public const string COMPLETED_AT = 'completed_at';
+
+    public const string REPOSITORY_URL = 'repository_url';
 
     /** Linki do commitów realizujących zadanie (lista adresów, jeden na repozytorium). */
     public const string COMMITS = 'json_commits';
@@ -136,6 +143,16 @@ final class AccountTask extends DataModel
     }
 
     /**
+     * Konta panelu `polygon` przypisane do zadania.
+     *
+     * @return BelongsToMany<PolygonAccount, $this>
+     */
+    public function assignees(): BelongsToMany
+    {
+        return $this->belongsToMany(PolygonAccount::class, 'account_task_assignees', self::FOREIGN_KEY, 'polygon_account_id')->withTimestamps();
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -147,6 +164,7 @@ final class AccountTask extends DataModel
             ColumnNames::STATUS => TaskStatus::class,
             self::DUE_ON => 'date',
             self::COMPLETED_AT => 'datetime',
+            self::REPOSITORY_URL => 'string',
             self::COMMITS => 'array',
         ];
     }

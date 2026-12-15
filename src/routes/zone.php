@@ -60,6 +60,12 @@ Route::middleware('throttle:60,1')->prefix('tasks')->name('tasks.')->group(stati
     Route::post('{task}/start', [TaskController::class, 'start'])->name('start');
     Route::post('{task}/check', [TaskController::class, 'check'])->name('check');
     Route::post('{task}/toggle', [TaskController::class, 'toggle'])->name('toggle');
+    Route::post('{task}/stop', [TaskController::class, 'stop'])->name('stop');
+    Route::post('{task}/resume', [TaskController::class, 'resume'])->name('resume');
+    Route::post('{task}/terminate', [TaskController::class, 'terminate'])->name('terminate');
+    Route::post('{task}/wont-fix', [TaskController::class, 'wontFix'])->name('wont-fix');
+    Route::post('{task}/mark-deleted', [TaskController::class, 'markDeleted'])->name('mark-deleted');
+    Route::put('{task}/assignees', [TaskController::class, 'assign'])->name('assignees');
     Route::delete('{task}', [TaskController::class, 'destroy'])->name('destroy');
 });
 

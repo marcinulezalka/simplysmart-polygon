@@ -43,7 +43,7 @@
     ]
   },
   "resources/js/panel.js": {
-    "file": "assets/panel-CFHsBDN7.js",
+    "file": "assets/panel-CqADnOvd.js",
     "name": "panel",
     "src": "resources/js/panel.js",
     "isEntry": true,
@@ -146,7 +146,7 @@
     "isEntry": true
   },
   "resources/scss/polygon/panel.scss": {
-    "file": "assets/panel-nMeVXfBp.css",
+    "file": "assets/panel-D2AZRBBV.css",
     "name": "panel",
     "names": [
       "panel.css"

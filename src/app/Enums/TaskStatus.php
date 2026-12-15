@@ -18,7 +18,8 @@ use Simplysmart\Polygon\Localization\PackageText;
 
 /**
  * Stan zadania konta (Models\AccountTask): otwarte, w toku, do sprawdzenia wdrożenia (zrobione i zacommitowane)
- * i wykonane.
+ * i wykonane, albo jeden ze stanów zamkniętych bez zwykłego wykonania (przerwane, zatrzymane, usunięte, zakończone
+ * bez wykonania) — isClosed() mówi, które z nich znikają z listy niewykonanych (Queries\Tasks\AccountTaskList).
  */
 enum TaskStatus: string implements HasLabel
 {
@@ -26,10 +27,25 @@ enum TaskStatus: string implements HasLabel
     case InProgress = 'in_progress';
     case Check = 'check';
     case Done = 'done';
+    case Stopped = 'stopped';
+    case Terminated = 'terminated';
+    case Deleted = 'deleted';
+    case WontFix = 'wont_fix';
 
     public function isDone(): bool
     {
         return $this === self::Done;
+    }
+
+    /**
+     * Stan zamknięty — wykonane albo zamknięte bez zwykłego wykonania; znika z listy niewykonanych.
+     */
+    public function isClosed(): bool
+    {
+        return match ($this) {
+            self::Done, self::Terminated, self::Deleted, self::WontFix => true,
+            self::Open, self::InProgress, self::Check, self::Stopped => false,
+        };
     }
 
     /**
@@ -42,6 +58,9 @@ enum TaskStatus: string implements HasLabel
             self::InProgress => 'warning',
             self::Check => '',
             self::Done => 'success',
+            self::Stopped => '',
+            self::Terminated, self::Deleted => 'danger',
+            self::WontFix => '',
         };
     }
 

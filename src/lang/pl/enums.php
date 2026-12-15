@@ -114,6 +114,10 @@ return [
         'in_progress' => 'W toku',
         'check' => 'Do sprawdzenia',
         'done' => 'Wykonane',
+        'stopped' => 'Zatrzymane',
+        'terminated' => 'Przerwane',
+        'deleted' => 'Usunięte',
+        'wont_fix' => 'Zakończone bez wykonania',
     ],
     'task_kind' => [
         'plain' => 'Zgłoszenie',

@@ -54,6 +54,29 @@ if (menu && drawer) {
     });
 }
 
+// Menu „więcej” na liście zadań (<details data-pg-task-menu>): otwarte jest najwyżej jedno, zamyka je kliknięcie obok
+// i Escape (fokus wraca na przycisk). Bez JS menu działa jak zwykłe <details>.
+const taskMenus = [...document.querySelectorAll('[data-pg-task-menu]')];
+if (taskMenus.length > 0) {
+    taskMenus.forEach((details) => details.addEventListener('toggle', () => {
+        if (details.open) {
+            taskMenus.filter((other) => other !== details).forEach((other) => { other.open = false; });
+        }
+    }));
+    document.addEventListener('click', (event) => taskMenus.forEach((details) => {
+        if (details.open && !details.contains(event.target)) {
+            details.open = false;
+        }
+    }));
+    document.addEventListener('keydown', (event) => {
+        const open = taskMenus.find((details) => details.open);
+        if (event.key === 'Escape' && open) {
+            open.open = false;
+            open.querySelector('summary')?.focus();
+        }
+    });
+}
+
 const bar = document.querySelector('[data-pg-panel-bar]');
 const markScrolled = () => bar?.classList.toggle('is-scrolled', window.scrollY > 0);
 document.addEventListener('scroll', markScrolled, { passive: true });

@@ -33,8 +33,10 @@ final class AccountTaskList
      */
     public function unfinished(TaskOwner $owner): array
     {
+        $open = array_values(array_filter(TaskStatus::cases(), static fn(TaskStatus $status): bool => ! $status->isClosed()));
+
         $query = $this->of($owner);
-        $query->where(ColumnNames::STATUS, '!=', TaskStatus::Done->value);
+        $query->whereIn(ColumnNames::STATUS, array_map(static fn(TaskStatus $status): string => $status->value, $open));
         $query->orderByRaw(ColumnNames::STATUS . ' = ?', [TaskStatus::Check->value])->orderBy(AccountTask::ISSUE);
 
         return array_values($query->get()->all());
@@ -45,8 +47,10 @@ final class AccountTaskList
      */
     public function recentlyDone(TaskOwner $owner): array
     {
+        $closed = array_values(array_filter(TaskStatus::cases(), static fn(TaskStatus $status): bool => $status->isClosed()));
+
         $query = $this->of($owner);
-        $query->where(ColumnNames::STATUS, TaskStatus::Done->value);
+        $query->whereIn(ColumnNames::STATUS, array_map(static fn(TaskStatus $status): string => $status->value, $closed));
         $query->orderByDesc(AccountTask::COMPLETED_AT)->orderByDesc(AccountTask::ISSUE)->limit(self::RECENTLY_DONE);
 
         return array_values($query->get()->all());
@@ -77,7 +81,7 @@ final class AccountTaskList
      */
     private function of(TaskOwner $owner): Builder
     {
-        $query = AccountTask::query();
+        $query = AccountTask::query()->with('assignees');
         $query->where(AccountTask::ZONE, $owner->zone)->where(AccountTask::ACCOUNT_ID, $owner->accountId);
 
         return $query;

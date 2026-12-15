@@ -60,6 +60,14 @@ final class IconPaths
         'link-off' => 'M10 14a4 4 0 0 0 5.7 0l1-1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7M13 5.3l.3-.3a4 4 0 0 1 5.7 5.7l-.3.3M3 3l18 18',
         'undo' => 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
         'redo' => 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+        // Ikony listy zadań (panel/tasks): menu działań, termin, stany i commity.
+        'more-vert' => 'M13 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM13 19a1 1 0 1 1-2 0 1 1 0 0 1 2 0z',
+        'calendar' => 'M8 3v4M16 3v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
+        'play' => 'M7 4.5v15l12-7.5z',
+        'pause' => 'M8 5v14M16 5v14',
+        'send' => 'M21 3 10 14M21 3l-7 18-4-7-7-4z',
+        'commit' => 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 12h6M15 12h6',
+        'chevron-down' => 'M6 9l6 6 6-6',
         // Ikony organizacji i typów jednostek (Models\Organization::ICONS).
         'building' => 'M5 21V4h10v17M15 9h4v12M3 21h18M8 8h2M8 12h2M8 16h2',
         'users' => 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.6 3 5.2',

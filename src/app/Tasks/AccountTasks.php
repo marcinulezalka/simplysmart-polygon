@@ -22,10 +22,12 @@ use Simplysmart\Polygon\Models\AccountTask;
 use Simplysmart\Polygon\Queries\Tasks\AccountTaskList;
 
 /**
- * Osobista lista TODO konta (docs/panel.md → „Zadania”): dodanie z kolejnym numerem zgłoszenia, zmiana treści i przejścia
- * stanu (Enums\TaskStatus) — otwarte → w toku → do sprawdzenia (z linkami do commitów) → wykonane; wykonane wraca do
- * otwartych. Panel strefy `polygon` daje ją każdemu kontu panelu; inna strefa może użyć tej samej usługi z własnym
- * ekranem (TaskOwner::of()).
+ * Osobista lista TODO konta (docs/panel.md → „Zadania”): dodanie z kolejnym numerem zgłoszenia, zmiana treści (w tym
+ * adresu bazowego repozytorium) i przejścia stanu (Enums\TaskStatus) — otwarte → w toku → do sprawdzenia (z linkami
+ * do commitów) → wykonane; wykonane wraca do otwartych. Zadanie można też zatrzymać (i wznowić), przerwać, oznaczyć
+ * jako usunięte albo zakończyć bez wykonania (`wontFix()`) — to inne stany niż fizyczne usunięcie wiersza (`remove()`).
+ * Konta panelu `polygon` przypisane do zadania (`assign()`) zastępują poprzednie przypisanie. Panel strefy `polygon`
+ * daje ją każdemu kontu panelu; inna strefa może użyć tej samej usługi z własnym ekranem (TaskOwner::of()).
  */
 final readonly class AccountTasks
 {
@@ -65,16 +67,31 @@ final readonly class AccountTasks
     }
 
     /**
-     * Zmiana treści: nazwa oraz opcjonalny tytuł, opis i termin (pusty — brak); stan i numer zostają.
+     * Zmiana treści: nazwa, adres bazowy repozytorium oraz opcjonalny tytuł, opis i termin (pusty — brak); stan
+     * i numer zostają.
      */
-    public function edit(AccountTask $task, string $name, ?string $title, ?string $description, ?Carbon $dueOn): AccountTask
+    public function edit(AccountTask $task, string $name, ?string $repositoryUrl, ?string $title, ?string $description, ?Carbon $dueOn): AccountTask
     {
         $task->forceFill([
             ColumnNames::NAME => $name,
+            AccountTask::REPOSITORY_URL => $repositoryUrl === '' ? null : $repositoryUrl,
             AccountTask::TITLE => $title === '' ? null : $title,
             AccountTask::DESCRIPTION => $description === '' ? null : $description,
             AccountTask::DUE_ON => $dueOn,
         ])->save();
+
+        return $task;
+    }
+
+    /**
+     * Konta panelu `polygon` przypisane do zadania (wiele na raz); zastępuje poprzednie przypisanie, pusta lista
+     * usuwa wszystkie.
+     *
+     * @param list<int> $accountIds
+     */
+    public function assign(AccountTask $task, array $accountIds): AccountTask
+    {
+        $task->assignees()->sync($accountIds);
 
         return $task;
     }
@@ -106,6 +123,36 @@ final readonly class AccountTasks
         return $this->move($task, $task->status->isDone() ? TaskStatus::Open : TaskStatus::Done);
     }
 
+    /** Zatrzymane — wstrzymane, ale wciąż na liście niewykonanych. */
+    public function stop(AccountTask $task): AccountTask
+    {
+        return $this->move($task, TaskStatus::Stopped);
+    }
+
+    /** Wznowienie zatrzymanego zadania — wraca do otwartych. */
+    public function resume(AccountTask $task): AccountTask
+    {
+        return $this->move($task, TaskStatus::Open);
+    }
+
+    /** Przerwane — zamknięte bez wykonania, np. zadanie, które straciło aktualność. */
+    public function terminate(AccountTask $task): AccountTask
+    {
+        return $this->move($task, TaskStatus::Terminated);
+    }
+
+    /** Oznaczone jako usunięte — zamknięte, ale wiersz zostaje (inaczej niż remove()). */
+    public function markDeleted(AccountTask $task): AccountTask
+    {
+        return $this->move($task, TaskStatus::Deleted);
+    }
+
+    /** Zakończone bez wykonania („Won't fix”). */
+    public function wontFix(AccountTask $task): AccountTask
+    {
+        return $this->move($task, TaskStatus::WontFix);
+    }
+
     public function remove(AccountTask $task): void
     {
         $task->delete();
@@ -115,7 +162,7 @@ final readonly class AccountTasks
     {
         $task->forceFill([
             ColumnNames::STATUS => $status,
-            AccountTask::COMPLETED_AT => $status->isDone() ? Carbon::now() : null,
+            AccountTask::COMPLETED_AT => $status->isClosed() ? Carbon::now() : null,
         ])->save();
 
         return $task;
