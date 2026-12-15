@@ -392,6 +392,7 @@ return [
             'measure-units' => 'Jednostki miar',
             'translations' => 'Tłumaczenia',
             'medicinal-products' => 'Leki (RPL)',
+            'icd' => 'ICD-10',
         ],
         'search' => 'Szukaj po nazwie albo kodzie',
         'search_action' => 'Szukaj',

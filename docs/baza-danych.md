@@ -686,10 +686,11 @@ Przechowywanie:
   historii.
 - Panel nie wysyła maili do sygnalisty: anonimowy kontakt idzie tylko przez kod sprawy.
 
-## 26. Synchronizacja słowników i Rejestr Produktów Leczniczych
+## 26. Synchronizacja słowników, Rejestr Produktów Leczniczych i ICD-10
 
-Wspólny silnik (`DictionarySync\`) dla słowników pobieranych ze źródeł zewnętrznych — w polygon RPL, w paczkach stref np.
-ICD-10. Słownik implementuje `Contracts\SyncableDictionary` (`sync(string $syncToken, TemporaryFiles $files):
+Wspólny silnik (`DictionarySync\`) dla słowników pobieranych ze źródeł zewnętrznych — w polygon RPL i ICD-10 (oba
+scentralizowane: współdzielony zasób, zarządzany z panelu `/polygon`, niezależnie od strefy, która o aktualizację
+prosi). Słownik implementuje `Contracts\SyncableDictionary` (`sync(string $syncToken, TemporaryFiles $files):
 DictionarySyncResult`; `update()` z `Contracts\DictionaryUpdater` daje trait `RunsThroughSyncRunner`) i rejestruje się
 w `DictionaryUpdates\DictionaryUpdaters`.
 
@@ -698,6 +699,7 @@ w `DictionaryUpdates\DictionaryUpdaters`.
 | `dictionary_syncs` | `DictionarySync` | `dictionary` (klucz słownika), `status` (`Enums\DictionarySyncStatus`), `trigger` (`Enums\DictionarySyncTrigger`), `zone`, `account_id` (bez klucza obcego), `sync_token`, `result` (JSON `DictionarySyncResult`), `error`, `started_at`, `finished_at`, `duration_ms` |
 | `medicinal_products` | `MedicinalProduct` | `rpl_id` (UNIQUE), `name`, `common_name`, `strength`, `form`, `kind`, `atc_codes`, `marketing_authorisation_holder`, `authorisation_number`, `authorisation_validity`, `procedure_type`, `last_sync_token` |
 | `medicinal_product_packages` | `MedicinalProductPackage` | `medicinal_product_id`, `source_id` (UNIQUE z produktem), `name` (opis jednostek), `gtin` (nullable, bez UNIQUE), `availability_category`, `last_sync_token` |
+| `icd_codes` | `IcdCode` | `system` (np. `icd10`), `code` (UNIQUE z systemem), `parent_code`, `last_sync_token` |
 
 Przebieg:
 - **Start** — `DictionarySyncs::begin()` zakłada wpis „trwa” (najwyżej jeden na słownik, `lockForUpdate`; przebieg
@@ -723,3 +725,14 @@ trafiają do zapisu. Wycofania liczone raz, na końcu przebiegu: najpierw produk
 `polygon:medicinal-products:sync` (`--now` — bez kolejki); harmonogram w niedzielę o
 `polygon.medicinal_products.schedule_at` (`MEDICINAL_PRODUCTS_SCHEDULE`, `MEDICINAL_PRODUCTS_SCHEDULE_AT`). Zakładka
 panelu: docs/panel.md → „Słowniki”.
+
+ICD-10 (`Icd\`): słownik klasyfikacji chorób z Centrum e-Zdrowia — zasób FHIR w JSON (ValueSet albo CodeSystem,
+`polygon.icd10.url`, domyślnie `isus.ezdrowie.gov.pl/smpl/ValueSet-PLICD10.json`) czytany rekurencyjnie
+(`Icd\IcdUpdater::concepts()`); zapis przez `Icd\IcdImporter::store()` (ten sam import normalizuje wiersze pliku CSV
+w panelu). Serwer CeZ wymaga certyfikatu klienta już na poziomie uzgadniania TLS (`polygon.icd10.cert*` —
+`ICD10_CERT`, `ICD10_CERT_KEY`, `ICD10_CERT_PASSWORD`; bez certyfikatu żądanie kończy się błędem uzgadniania, zanim
+dojdzie do warstwy HTTP). Komenda `polygon:icd:sync` (`--now` — bez kolejki); harmonogram w niedzielę o
+`polygon.icd10.schedule_at` (`ICD10_SCHEDULE`, `ICD10_SCHEDULE_AT`). Zakładka panelu: docs/panel.md → „Słowniki”.
+Strefa (np. aptis), która ICD-10 używa, trzyma tylko podpowiedzi (`Queries\Dictionaries\IcdCodeList::find()`) i prośbę
+o aktualizację (`DictionaryUpdates\DictionaryUpdateRequests`) — tak jak przy RPL, bez własnej kopii słownika ani
+bezpośredniej synchronizacji.

@@ -13,6 +13,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Rejestr Produktów Leczniczych: produkty i opakowania z raportu XML rejestry.ezdrowie.gov.pl, zakładka „Leki (RPL)”
   w słownikach panelu (wyszukiwanie po nazwie, substancji, ATC, GTIN; „Synchronizuj teraz”), komenda
   `polygon:medicinal-products:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby słowników.
+- Słownik ICD-10 przeniesiony z aptis do polygon, analogicznie do RPL: zasób FHIR Centrum e-Zdrowia
+  (`isus.ezdrowie.gov.pl/smpl/ValueSet-PLICD10.json`, certyfikat klienta mTLS na poziomie uzgadniania TLS), zakładka
+  „ICD-10” w słownikach panelu (lista, wyszukiwanie, import pliku CSV, „Synchronizuj teraz”), komenda
+  `polygon:icd:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby słowników tak jak przy RPL.
 - Paczki pominięte we wdrożeniu: klucz `DEPLOY_WITHOUT` konfiguracji projektu (i `composer-private --deploy
   --without=`) usuwa wskazane paczki z manifestu wdrożeniowego, więc przed-produkcja i serwer ich nie instalują — jeden
   projekt wdraża się na serwer bez paczek innych serwisów (docs/deploy.md → „Manifest wdrożeniowy”).

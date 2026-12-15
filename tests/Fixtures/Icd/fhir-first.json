@@ -1,0 +1,16 @@
+{
+    "resourceType": "ValueSet",
+    "expansion": {
+        "contains": [
+            {"code": "A00", "display": "Cholera"},
+            {
+                "code": "I10",
+                "display": "Samoistne (pierwotne) nadciśnienie tętnicze",
+                "contains": [
+                    {"code": "I10.0", "display": "Nadciśnienie złośliwe"}
+                ]
+            },
+            {"code": "J00", "display": "Ostre zapalenie nosogardła"}
+        ]
+    }
+}

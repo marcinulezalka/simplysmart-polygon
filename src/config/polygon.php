@@ -122,6 +122,22 @@ return [
 
     ],
 
+    'icd10' => [
+
+        /*
+         * Słownik ICD-10 z Centrum e-Zdrowia (Icd\IcdUpdater, komenda `polygon:icd:sync`): zasób FHIR (ValueSet albo
+         * CodeSystem w JSON) i cotygodniowa synchronizacja w nocy. Serwer CeZ wymaga certyfikatu klienta (mTLS) —
+         * bez niego uzgadnianie TLS kończy się błędem, zanim dojdzie do żądania HTTP.
+         */
+        'url' => $envString('ICD10_URL', 'https://isus.ezdrowie.gov.pl/smpl/ValueSet-PLICD10.json'),
+        'cert' => env('ICD10_CERT'),
+        'cert_key' => env('ICD10_CERT_KEY'),
+        'cert_password' => env('ICD10_CERT_PASSWORD'),
+        'schedule' => (bool) env('ICD10_SCHEDULE', true),
+        'schedule_at' => $envString('ICD10_SCHEDULE_AT', '03:30'),
+
+    ],
+
     'zones' => [
 
         /*

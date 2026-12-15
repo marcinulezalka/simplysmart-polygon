@@ -217,10 +217,14 @@ usunięte; nieznane jako `#id`), opis zdarzenia (`StoredEvents::label()`), kana�
   wyszukiwanie po nazwie, substancji, kodzie ATC i GTIN opakowania, filtr aktywne / wycofane, tabela stronicowana
   (50 na stronę); „Synchronizuj teraz” (`dictionaries.manage`, `throttle:6,1`) wysyła przebieg „administrator” do kolejki,
   drugi przy trwającym przebiegu odrzuca.
+- **ICD-10** (`IcdController`) — słownik klasyfikacji chorób (docs/baza-danych.md §26): ten sam wspólny fragment stanu
+  synchronizacji, wyszukiwanie po kodzie albo nazwie, filtr aktywne / wycofane, tabela stronicowana (50 na stronę);
+  „Synchronizuj teraz” jak RPL oraz import pliku CSV (dodaje i zmienia kody, niczego nie wycofuje) — oba
+  `dictionaries.manage`.
 
 Jeden kontroler na słownik w `Http\Controllers\Panel\Dictionaries`: `CountryController`, `LanguageController`,
 `CurrencyController` (lista i włączanie — wspólne `EntryDictionary`), `ExchangeRateController`, `HolidayController`,
-`TaxRateController`, `MeasureUnitController`, `TranslationController` i `MedicinalProductController`. Każda zakładka ma własną trasę
+`TaxRateController`, `MeasureUnitController`, `TranslationController`, `MedicinalProductController` i `IcdController`. Każda zakładka ma własną trasę
 `dictionaries.<zakładka>` (`DictionaryTab::routeName()`), a `dictionaries.index` (`/polygon/settings/dictionaries`) to
 kraje. Widok, uprawnienie do zmian, powrót do zakładki po zmianie i wybór kraju daje `DictionaryScreen`. Widoki zakładek:
 `polygon::panel.dictionaries.<zakładka>`.
@@ -242,7 +246,7 @@ znajdzie w swoim ciasteczku. Wpisy starsze niż `polygon.consent.retention_days`
 `/polygon/settings/dictionary-updates` (`dictionaries.view`, decyzje `dictionaries.manage`): lista próśb stref
 (docs/baza-danych.md §14) z liczbą oczekujących; zatwierdzenie wysyła zadanie aktualizacji do kolejki, odrzucenie kończy
 prośbę. Decyzję podejmuje się raz. Słownik wspólnego silnika synchronizacji (`Contracts\SyncableDictionary`, np.
-RPL) wykonuje się jako przebieg „prośba” ze strefą i kontem prośby; gdy inny przebieg tego słownika trwa, prośba kończy
+RPL albo ICD-10) wykonuje się jako przebieg „prośba” ze strefą i kontem prośby; gdy inny przebieg tego słownika trwa, prośba kończy
 się jako nieudana i strefa może wysłać nową (docs/baza-danych.md §26).
 
 ## Dokumenty prawne

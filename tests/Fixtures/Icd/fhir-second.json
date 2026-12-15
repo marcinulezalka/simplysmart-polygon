@@ -1,0 +1,15 @@
+{
+    "resourceType": "ValueSet",
+    "expansion": {
+        "contains": [
+            {
+                "code": "I10",
+                "display": "Nadciśnienie samoistne (zmiana nazwy)",
+                "contains": [
+                    {"code": "I10.0", "display": "Nadciśnienie złośliwe"}
+                ]
+            },
+            {"code": "B01", "display": "Ospa wietrzna"}
+        ]
+    }
+}

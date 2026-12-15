@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * This file is part of simplysmart/polygon.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+/*
+| Słownik ICD-10 (Icd\IcdUpdater): nazwa słownika i zakładka słowników panelu.
+*/
+
+return [
+    'label' => 'Słownik ICD-10',
+    'search' => 'Szukaj kodu albo nazwy',
+    'count' => 'Znaleziono: :count (aktywnych w słowniku: :active)',
+    'code' => 'Kod',
+    'name' => 'Nazwa',
+    'parent' => 'Nadrzędny',
+    'active' => 'Aktywny',
+    'withdrawn' => 'Wycofany',
+    'empty' => 'Brak kodów — uruchom synchronizację albo zaimportuj plik.',
+    'import_title' => 'Import pliku CSV',
+    'import_file' => 'Plik CSV',
+    'import_hint' => 'Kolumny: kod; nazwa; kod nadrzędny (opcjonalnie). Import dodaje i zmienia kody, niczego nie wycofuje.',
+    'import' => 'Importuj',
+    'imported' => 'Zaimportowano słownik ICD-10. :summary',
+];

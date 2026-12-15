@@ -69,6 +69,24 @@ final class PolygonConfig
     /** Godzina cotygodniowej synchronizacji RPL (`HH:MM`, `MEDICINAL_PRODUCTS_SCHEDULE_AT`). */
     public const string MEDICINAL_PRODUCTS_SCHEDULE_AT = self::KEY . '.medicinal_products.schedule_at';
 
+    /** Adres zasobu FHIR słownika ICD-10 z Centrum e-Zdrowia (`ICD10_URL`). */
+    public const string ICD10_URL = self::KEY . '.icd10.url';
+
+    /** Certyfikat klienta mTLS wymagany przez serwer CeZ (`ICD10_CERT`). */
+    public const string ICD10_CERT = self::KEY . '.icd10.cert';
+
+    /** Klucz prywatny certyfikatu klienta (`ICD10_CERT_KEY`). */
+    public const string ICD10_CERT_KEY = self::KEY . '.icd10.cert_key';
+
+    /** Hasło certyfikatu klienta (`ICD10_CERT_PASSWORD`). */
+    public const string ICD10_CERT_PASSWORD = self::KEY . '.icd10.cert_password';
+
+    /** Cotygodniowa synchronizacja słownika ICD-10 w harmonogramie (`ICD10_SCHEDULE`). */
+    public const string ICD10_SCHEDULE = self::KEY . '.icd10.schedule';
+
+    /** Godzina cotygodniowej synchronizacji ICD-10 (`HH:MM`, `ICD10_SCHEDULE_AT`). */
+    public const string ICD10_SCHEDULE_AT = self::KEY . '.icd10.schedule_at';
+
     /** Godzina nocnej synchronizacji z systemem fakturowym (`HH:MM`, `INVOICING_SYNC_AT`). */
     public const string INVOICING_SYNC_AT = self::KEY . '.invoicing.sync_at';
 

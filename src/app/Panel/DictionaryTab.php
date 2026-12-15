@@ -19,7 +19,8 @@ use Simplysmart\Polygon\Localization\PackageText;
 
 /**
  * Zakładka sekcji „Słowniki” panelu (wartość = segment adresu): kraje, języki i waluty (włączanie wpisów), kursy walut,
- * święta, stawki VAT, jednostki miar (podgląd jednostek kraju) i tłumaczenia (pobranie i przesłanie plików JSON).
+ * święta, stawki VAT, jednostki miar (podgląd jednostek kraju), tłumaczenia (pobranie i przesłanie plików JSON),
+ * Rejestr Produktów Leczniczych i ICD-10 (synchronizacja ze źródła zewnętrznego).
  */
 enum DictionaryTab: string implements HasLabel
 {
@@ -32,6 +33,7 @@ enum DictionaryTab: string implements HasLabel
     case MeasureUnits = 'measure-units';
     case Translations = 'translations';
     case MedicinalProducts = 'medicinal-products';
+    case Icd = 'icd';
 
     /** Przedrostek krótkich nazw tras słowników panelu. */
     public const string ROUTE_PREFIX = 'dictionaries.';
