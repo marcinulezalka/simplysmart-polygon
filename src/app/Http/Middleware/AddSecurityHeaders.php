@@ -22,9 +22,10 @@ use Symfony\Component\HttpFoundation\Response;
  * Nagłówki bezpieczeństwa każdej odpowiedzi aplikacji (middleware globalne, Providers\SecurityServiceProvider):
  * strony tylko w ramkach tej samej witryny (`X-Frame-Options`, CSP `frame-ancestors` — ochrona przed clickjackingiem
  * ekranów PIN-u i danych), bez zgadywania typu treści (`nosniff`), adres strony nie wychodzi do innych witryn
- * (`Referrer-Policy: same-origin` — ścieżki z kluczem strefy i tokenami), bez kamery, mikrofonu i lokalizacji,
- * a po HTTPS poza środowiskiem `local` — HSTS (rok, bez subdomen). Nagłówka ustawionego już przez odpowiedź nie
- * nadpisuje (docs/strefy.md → „Bezpieczeństwo żądań”).
+ * (`Referrer-Policy: same-origin` — ścieżki z kluczem strefy i tokenami), kamera tylko własnego pochodzenia (skaner
+ * dokumentów stacji, Scanner\ScannerAccess), bez mikrofonu i lokalizacji, a po HTTPS poza środowiskiem `local` —
+ * HSTS (rok, bez subdomen). Nagłówka ustawionego już przez odpowiedź nie nadpisuje (docs/strefy.md →
+ * „Bezpieczeństwo żądań”).
  */
 final readonly class AddSecurityHeaders
 {
@@ -43,7 +44,7 @@ final readonly class AddSecurityHeaders
         'Content-Security-Policy' => "frame-ancestors 'self'",
         'X-Content-Type-Options' => 'nosniff',
         'Referrer-Policy' => 'same-origin',
-        'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
+        'Permissions-Policy' => 'camera=(self), microphone=(), geolocation=()',
     ];
 
     public function __construct(

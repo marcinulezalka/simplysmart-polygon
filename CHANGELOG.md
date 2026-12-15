@@ -285,6 +285,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Tytuł strony startowej nie pokazuje już chwilami „-1%” na początku napełniania błyskawicy.
 - Bez JavaScriptu na wąskim ekranie błyskawica nie kurczy się do kilkudziesięciu pikseli obok fiszek — fiszki stoją
   pod nią w wierszach.
+- `Permissions-Policy` każdej odpowiedzi blokowała kamerę (`camera=()`) dla każdego pochodzenia, łącznie z własnym —
+  nagłówek powstał przed skanerem dokumentów i zgłaszaniem kamery stacji, więc przeglądarka potrafiła urwać podgląd
+  kamery przy kolejnym żądaniu dostępu w tej samej stronie. Polityka zezwala teraz kamerze własnego pochodzenia
+  (`camera=(self)`); mikrofon i lokalizacja zostają zablokowane.
 
 ### Added
 
