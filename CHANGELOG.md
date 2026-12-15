@@ -267,6 +267,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- Migracja naprawcza dodaje kolumnę `source` tabeli `dictionary_syncs` środowiskom, które uruchomiły migrację ją
+  tworzącą zanim ta kolumna do niej trafiła (edycja migracji po jej wdrożeniu zamiast nowej migracji) — przebieg
+  synchronizacji słownika z więcej niż jednym źródłem (np. Rejestr Produktów Leczniczych) kończył się tam błędem
+  SQL `Unknown column 'source'`.
 - Strona bezpieczeństwa polygonu: odwołanie jednego zaufanego urządzenia wysyła jego token (dotąd id, więc kończyło
   się 404).
 - Strefa bez segmentu URL (slug '') przejmuje `GET /` także wtedy, gdy projekt ma stockową trasę `/`
