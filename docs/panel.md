@@ -220,7 +220,8 @@ usunięte; nieznane jako `#id`), opis zdarzenia (`StoredEvents::label()`), kana�
 - **ICD-10** (`IcdController`) — słownik klasyfikacji chorób (docs/baza-danych.md §26): ten sam wspólny fragment stanu
   synchronizacji, wyszukiwanie po kodzie albo nazwie, filtr aktywne / wycofane, tabela stronicowana (50 na stronę);
   „Synchronizuj teraz” jak RPL oraz import pliku CSV (dodaje i zmienia kody, niczego nie wycofuje) — oba
-  `dictionaries.manage`.
+  `dictionaries.manage`. Przy imporcie odnośnik do wyszukiwarki ICD-10 w Rejestrze Systemów Kodowania Centrum
+  e-Zdrowia (rsk3.ezdrowie.gov.pl, nowe okno) — stamtąd administrator bierze kody do pliku.
 
 Jeden kontroler na słownik w `Http\Controllers\Panel\Dictionaries`: `CountryController`, `LanguageController`,
 `CurrencyController` (lista i włączanie — wspólne `EntryDictionary`), `ExchangeRateController`, `HolidayController`,

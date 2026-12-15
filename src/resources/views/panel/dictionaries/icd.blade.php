@@ -1,5 +1,6 @@
 {{-- Słownik ICD-10: stan ostatniej synchronizacji z „Synchronizuj teraz” ($canManage), wyszukiwarka (`q` — kod albo
-nazwa) i filtr stanu (`state`), tabela stronicowana, import pliku CSV ($canManage). $sync: ?DictionarySyncState,
+nazwa) i filtr stanu (`state`), tabela stronicowana, import pliku CSV z odnośnikiem do wyszukiwarki ICD-10 Centrum
+e-Zdrowia (rsk3.ezdrowie.gov.pl — skąd pobrać kody do pliku), oba ($canManage). $sync: ?DictionarySyncState,
 $codes: LengthAwarePaginator<IcdCode>, $activeCount, $search, $state. --}}
 @include('polygon::panel.dictionaries._sync-status', ['sync' => $sync, 'action' => $canManage ? route('polygon.dictionaries.icd.sync') : null])
 
@@ -49,6 +50,10 @@ $codes: LengthAwarePaginator<IcdCode>, $activeCount, $search, $state. --}}
 @if ($canManage)
     <section class="pg-panel__section pg-card pg-card--outlined" aria-labelledby="icd-upload">
         <h2 class="pg-card__title" id="icd-upload">{{ text('polygon::icd10.import_title') }}</h2>
+        <p class="pg-panel__muted pg-body-small">{{ text('polygon::icd10.search_gov_hint') }}</p>
+        <p class="pg-panel__button-row">
+            <a class="pg-button pg-button--outlined" href="https://rsk3.ezdrowie.gov.pl/" target="_blank" rel="noopener noreferrer"><x-polygon::icon name="search" />{{ text('polygon::icd10.search_gov') }}<span class="pg-visually-hidden"> {{ text('polygon::icd10.external_window') }}</span></a>
+        </p>
         <form method="POST" action="{{ route('polygon.dictionaries.icd.import') }}" enctype="multipart/form-data">
             @csrf
             <label class="pg-panel__file">

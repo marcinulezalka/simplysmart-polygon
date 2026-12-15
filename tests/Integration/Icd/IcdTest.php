@@ -149,7 +149,7 @@ class IcdTest extends ZoneTestCase
         $this->get($route)->assertForbidden();
 
         $this->signedIn($this->polygonAccount('Wsparcie', 'support-view@example.com', ['support']), 'polygon');
-        $this->get($route)->assertOk()->assertSee('I10')->assertSee('Harmonogram')->assertDontSee(route('polygon.dictionaries.icd.sync'));
+        $this->get($route)->assertOk()->assertSee('I10')->assertSee('Harmonogram')->assertDontSee(route('polygon.dictionaries.icd.sync'))->assertDontSee('https://rsk3.ezdrowie.gov.pl/');
         $this->get($route . '?q=cholera')->assertOk()->assertSee('A00')->assertDontSee('J00');
         $this->get($route . '?q=J00')->assertOk()->assertSee('Ostre zapalenie nosogardła');
         $this->post(route('polygon.dictionaries.icd.sync'))->assertForbidden();
@@ -157,7 +157,7 @@ class IcdTest extends ZoneTestCase
 
         Queue::fake();
         $this->signedIn($this->support(), 'polygon');
-        $this->get($route)->assertOk()->assertSee(route('polygon.dictionaries.icd.sync'));
+        $this->get($route)->assertOk()->assertSee(route('polygon.dictionaries.icd.sync'))->assertSee('https://rsk3.ezdrowie.gov.pl/');
         $this->post(route('polygon.dictionaries.icd.sync'))->assertRedirect($route)->assertSessionHas('status');
         Queue::assertPushed(RunDictionarySync::class);
         $running = DictionarySync::query()->latest('id')->firstOrFail();
