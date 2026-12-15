@@ -728,8 +728,10 @@ panelu: docs/panel.md → „Słowniki”.
 
 ICD-10 (`Icd\`): słownik klasyfikacji chorób z Centrum e-Zdrowia — zasób FHIR w JSON (ValueSet albo CodeSystem,
 `polygon.icd10.url`, domyślnie `isus.ezdrowie.gov.pl/smpl/ValueSet-PLICD10.json`) czytany rekurencyjnie
-(`Icd\IcdUpdater::concepts()`); zapis przez `Icd\IcdImporter::store()` (ten sam import normalizuje wiersze pliku CSV
-w panelu). Serwer CeZ wymaga certyfikatu klienta już na poziomie uzgadniania TLS (`polygon.icd10.cert*` —
+(`Icd\IcdUpdater::concepts()`); zapis przez `Icd\IcdImporter::store()` (ten sam import normalizuje wiersze importu
+w panelu — plik rozpoznawany po zawartości: ZIP albo XML eksportu wyszukiwarki RSK3 Centrum e-Zdrowia, czytany
+strumieniowo przez `XMLReader` jak `MedicinalProducts\RplXmlReport`, albo własny plik CSV administratora). Serwer
+CeZ wymaga certyfikatu klienta już na poziomie uzgadniania TLS (`polygon.icd10.cert*` —
 `ICD10_CERT`, `ICD10_CERT_KEY`, `ICD10_CERT_PASSWORD`; bez certyfikatu żądanie kończy się błędem uzgadniania, zanim
 dojdzie do warstwy HTTP). Komenda `polygon:icd:sync` (`--now` — bez kolejki); harmonogram w niedzielę o
 `polygon.icd10.schedule_at` (`ICD10_SCHEDULE`, `ICD10_SCHEDULE_AT`). Zakładka panelu: docs/panel.md → „Słowniki”.

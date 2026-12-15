@@ -36,14 +36,15 @@ use Simplysmart\Polygon\Queries\DictionarySyncs\LatestDictionarySync;
 /**
  * Zakładka „ICD-10” słowników panelu: lista słownika z wyszukiwaniem (`q` — kod albo nazwa) i filtrem stanu
  * (`state`), stan ostatniej synchronizacji (`dictionaries.view`); „Synchronizuj teraz” — przebieg „administrator” do
- * kolejki, import pliku CSV (dodaje i zmienia, niczego nie wycofuje) — oba `dictionaries.manage`.
+ * kolejki, import pliku (ZIP albo XML eksportu wyszukiwarki RSK3 Centrum e-Zdrowia, albo własny CSV — rozpoznane
+ * przez Icd\IcdImporter po zawartości; dodaje i zmienia, niczego nie wycofuje) — oba `dictionaries.manage`.
  */
 final readonly class IcdController
 {
     public const int PER_PAGE = 50;
 
-    /** Największy plik CSV słownika w kilobajtach. */
-    public const int CSV_MAX_KB = 20480;
+    /** Największy plik słownika (ZIP, XML albo CSV) w kilobajtach. */
+    public const int IMPORT_MAX_KB = 20480;
 
     public function __construct(
         private DictionaryScreen $screen,
@@ -79,7 +80,7 @@ final readonly class IcdController
 
     public function import(Request $request, IcdImporter $importer): RedirectResponse
     {
-        $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:' . self::CSV_MAX_KB]]);
+        $request->validate(['file' => ['required', 'file', 'mimes:zip,xml,csv,txt', 'max:' . self::IMPORT_MAX_KB]]);
         $back = $this->screen->back(DictionaryTab::Icd);
         $file = $request->file('file');
         $path = $file instanceof UploadedFile ? $file->getRealPath() : false;

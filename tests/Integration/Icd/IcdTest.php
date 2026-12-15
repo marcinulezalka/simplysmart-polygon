@@ -173,6 +173,46 @@ class IcdTest extends ZoneTestCase
         $this->post(route('polygon.dictionaries.icd.sync'))->assertRedirect($route)->assertSessionHasErrors('sync');
     }
 
+    public function test_import_reads_the_rsk3_export_zipped_or_as_plain_xml_with_range_codes_and_parents(): void
+    {
+        $this->app->make(Installer::class)->install();
+        $route = route('polygon.dictionaries.icd');
+        $this->signedIn($this->support(), 'polygon');
+
+        $zip = dirname(__DIR__, 2) . '/Fixtures/Icd/rsk3-export.zip';
+        $this->post(route('polygon.dictionaries.icd.import'), ['file' => new UploadedFile($zip, 'rsk3-export.zip', 'application/zip', null, true)])
+            ->assertRedirect($route)->assertSessionHas('status');
+
+        $this->assertSame(4, IcdCode::query()->count());
+        $chapter = IcdCode::query()->where(IcdCode::CODE, 'A00–B99')->firstOrFail();
+        $this->assertSame('Rozdział I - Wybrane choroby zakaźne i pasożytnicze', $chapter->name);
+        $this->assertNull($chapter->parent_code);
+        $block = IcdCode::query()->where(IcdCode::CODE, 'A00–A09')->firstOrFail();
+        $this->assertSame('A00–B99', $block->parent_code);
+        $category = IcdCode::query()->where(IcdCode::CODE, 'A00')->firstOrFail();
+        $this->assertSame('Cholera', $category->name);
+        $this->assertSame('A00–A09', $category->parent_code, 'Pusty węzeł grupujący pomija się, ale jego kod nadrzędny i tak przechodzi do dziecka.');
+        $this->assertSame('A00', IcdCode::query()->where(IcdCode::CODE, 'A00.0')->value(IcdCode::PARENT_CODE));
+
+        IcdCode::query()->delete();
+        $xml = dirname(__DIR__, 2) . '/Fixtures/Icd/rsk3-export.xml';
+        $this->post(route('polygon.dictionaries.icd.import'), ['file' => new UploadedFile($xml, 'rsk3-export.xml', 'text/xml', null, true)])
+            ->assertRedirect($route)->assertSessionHas('status');
+        $this->assertSame(4, IcdCode::query()->count());
+    }
+
+    public function test_import_rejects_a_zip_without_an_xml_file(): void
+    {
+        $this->app->make(Installer::class)->install();
+        $route = route('polygon.dictionaries.icd');
+        $this->signedIn($this->support(), 'polygon');
+
+        $zip = dirname(__DIR__, 2) . '/Fixtures/Icd/rsk3-no-xml.zip';
+        $this->post(route('polygon.dictionaries.icd.import'), ['file' => new UploadedFile($zip, 'rsk3-no-xml.zip', 'application/zip', null, true)])
+            ->assertRedirect($route)->assertSessionHasErrors('file');
+        $this->assertSame(0, IcdCode::query()->count());
+    }
+
     private function fakeResource(string $file): void
     {
         $this->resource = (string) file_get_contents(dirname(__DIR__, 2) . '/Fixtures/Icd/' . $file);

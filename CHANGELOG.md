@@ -15,10 +15,12 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   `polygon:medicinal-products:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby słowników.
 - Słownik ICD-10 przeniesiony z aptis do polygon, analogicznie do RPL: zasób FHIR Centrum e-Zdrowia
   (`isus.ezdrowie.gov.pl/smpl/ValueSet-PLICD10.json`, certyfikat klienta mTLS na poziomie uzgadniania TLS), zakładka
-  „ICD-10” w słownikach panelu (lista, wyszukiwanie, import pliku CSV z odnośnikiem do wyszukiwarki ICD-10 w
-  Rejestrze Systemów Kodowania Centrum e-Zdrowia — rsk3.ezdrowie.gov.pl, skąd pobrać kody do pliku, „Synchronizuj
-  teraz”), komenda `polygon:icd:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby
-  słowników tak jak przy RPL.
+  „ICD-10” w słownikach panelu (lista, wyszukiwanie, import pliku z odnośnikiem do wyszukiwarki ICD-10 w Rejestrze
+  Systemów Kodowania Centrum e-Zdrowia — rsk3.ezdrowie.gov.pl, skąd pobrać kody do pliku, „Synchronizuj teraz”),
+  komenda `polygon:icd:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby słowników tak
+  jak przy RPL. Import przyjmuje wprost eksport wyszukiwarki RSK3 — ZIP albo sam XML, bez rozpakowywania i bez
+  ręcznego przepisywania do CSV (`Icd\IcdImporter`, drzewo `<node code>` czytane strumieniowo jak RplXmlReport),
+  obok dotychczasowego własnego pliku CSV.
 - Paczki pominięte we wdrożeniu: klucz `DEPLOY_WITHOUT` konfiguracji projektu (i `composer-private --deploy
   --without=`) usuwa wskazane paczki z manifestu wdrożeniowego, więc przed-produkcja i serwer ich nie instalują — jeden
   projekt wdraża się na serwer bez paczek innych serwisów (docs/deploy.md → „Manifest wdrożeniowy”).

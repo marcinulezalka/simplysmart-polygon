@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hcd xmlns="https://rsk3.ezdrowie.gov.pl" hcd="00CD10" version="15">
+   <name>ICD-10-2008-PL</name>
+   <nodes>
+      <node code="A00–B99">
+         <name>Rozdział I - Wybrane choroby zakaźne i pasożytnicze</name>
+         <nodes>
+            <node code="A00–A09">
+               <name>Choroby zakaźne jelit</name>
+               <nodes>
+                  <node code="">
+                     <name/>
+                     <nodes>
+                        <node code="A00">
+                           <name>Cholera</name>
+                           <nodes>
+                              <node code="A00.0">
+                                 <name>Cholera El Tor</name>
+                              </node>
+                           </nodes>
+                        </node>
+                     </nodes>
+                  </node>
+               </nodes>
+            </node>
+         </nodes>
+      </node>
+   </nodes>
+</hcd>

@@ -58,7 +58,7 @@ $codes: LengthAwarePaginator<IcdCode>, $activeCount, $search, $state. --}}
             @csrf
             <label class="pg-panel__file">
                 <span>{{ text('polygon::icd10.import_file') }}</span>
-                <input type="file" name="file" accept=".csv,text/csv,text/plain" required aria-describedby="icd-import-hint" @if ($errors->has('file')) aria-invalid="true" @endif>
+                <input type="file" name="file" accept=".zip,application/zip,.xml,application/xml,text/xml,.csv,text/csv,text/plain" required aria-describedby="icd-import-hint" @if ($errors->has('file')) aria-invalid="true" @endif>
             </label>
             <p class="pg-panel__muted pg-body-small" id="icd-import-hint">{{ text('polygon::icd10.import_hint') }}</p>
             <p class="pg-panel__button-row">
