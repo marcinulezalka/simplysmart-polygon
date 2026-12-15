@@ -38,12 +38,19 @@ use Tests\TestCase;
  * Wymaga osobnej, pustej bazy MySQL (test robi w niej migrate:fresh) wskazanej zmiennymi środowiska:
  * POLYGON_TEST_MYSQL_DATABASE (wymagana), POLYGON_TEST_MYSQL_HOST, POLYGON_TEST_MYSQL_PORT, POLYGON_TEST_MYSQL_USERNAME,
  * POLYGON_TEST_MYSQL_PASSWORD. Bez nich test jest pomijany. Nigdy nie wskazuj bazy deweloperskiej ani serwera.
+ *
+ * migrate:fresh ładuje schemat ze zrzutu SQL (SCHEMA_DUMP) zamiast uruchamiać każdą migrację osobnym połączeniem
+ * sieciowym; migracja nieznana zrzutowi i tak uruchomi się normalnie (zrzut tylko przyspiesza znane migracje, nie
+ * zastępuje ich). Po zmianie migracji odśwież zrzut: `php artisan schema:dump --database=<connection>` ze
+ * skonfigurowanym połączeniem jak w setUp(), z `--path` wskazującym na ten plik.
  */
 class BookingConcurrencyTest extends TestCase
 {
     private const string CONNECTION = 'polygon_concurrency';
 
     private const string SECOND = 'polygon_concurrency_second';
+
+    private const string SCHEMA_DUMP = __DIR__ . '/../../Fixtures/Database/polygon-concurrency-schema.sql';
 
 
     /** Kod MySQL przekroczenia czasu oczekiwania na blokadę. */
@@ -73,7 +80,7 @@ class BookingConcurrencyTest extends TestCase
         config(['database.connections.' . self::CONNECTION => $connection, 'database.connections.' . self::SECOND => $connection, 'database.default' => self::CONNECTION]);
         DB::purge(self::CONNECTION);
         DB::purge(self::SECOND);
-        $this->command('migrate:fresh', ['--database' => self::CONNECTION, '--force' => true])->assertSuccessful();
+        $this->command('migrate:fresh', ['--database' => self::CONNECTION, '--force' => true, '--schema-path' => self::SCHEMA_DUMP])->assertSuccessful();
         CarbonImmutable::setTestNow(CalendarWeek::at('07:00'));
     }
 
