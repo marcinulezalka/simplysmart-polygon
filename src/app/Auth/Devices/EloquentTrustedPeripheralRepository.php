@@ -62,6 +62,18 @@ final readonly class EloquentTrustedPeripheralRepository implements TrustedPerip
         return $this->records($query);
     }
 
+    public function approvedOnStation(string $stationId, PeripheralKind $kind): array
+    {
+        $query = $this->listed();
+        $query->where($this->column(ZoneTables::STATION_FOREIGN_KEY), $stationId);
+        $query->where($this->column('kind'), $kind->value);
+        $query->whereNotNull($this->column('approved_at'));
+        $query->orderBy($this->column('approved_at'));
+        $query->orderBy($this->column('id'));
+
+        return $this->records($query);
+    }
+
     public function findByToken(string $token): ?TrustedPeripheralRecord
     {
         return $this->record($this->listed()->where($this->column('token'), $token)->first());

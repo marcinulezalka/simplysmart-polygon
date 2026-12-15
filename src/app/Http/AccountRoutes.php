@@ -22,6 +22,7 @@ use Simplysmart\Polygon\Http\Controllers\Account\OrganizationSwitchController;
 use Simplysmart\Polygon\Http\Controllers\Account\PinChangeController;
 use Simplysmart\Polygon\Http\Controllers\Account\ProfileController;
 use Simplysmart\Polygon\Http\Controllers\Account\RecoveryEmailController;
+use Simplysmart\Polygon\Http\Controllers\Account\ScannerController;
 use Simplysmart\Polygon\Http\Controllers\Account\ScreenLockController;
 use Simplysmart\Polygon\Http\Controllers\Account\SecurityController;
 use Simplysmart\Polygon\Auth\Devices\PeripheralApproval;
@@ -75,6 +76,11 @@ final readonly class AccountRoutes
     public const string PERIPHERALS_APPROVE = 'account.devices.peripherals.approve';
 
     public const string PERIPHERALS_DESTROY = 'account.devices.peripherals.destroy';
+
+    /** Skaner dokumentów: strony z zatwierdzonej kamery stacji → PDF (POST, Http\Controllers\Account\ScannerController).
+     * Bez limitu `polygon.sign-in` (20 żądań na minutę na IP strefy wyczerpałoby kilka stacji za jednym NAT-em); dostęp
+     * ogranicza zatwierdzona kamera stacji. */
+    public const string SCANNER = 'account.scanner';
 
     /** Strona bezpieczeństwa: PIN, zapasowy adres, zaufane urządzenia, wylogowanie wszędzie. */
     public const string SECURITY = 'account.security';
@@ -171,6 +177,7 @@ final readonly class AccountRoutes
                 $this->router->post('devices/peripherals', [TrustedPeripheralController::class, 'store'])->middleware($throttle)->name(self::PERIPHERALS_STORE);
                 $this->router->put('devices/peripherals/{peripheral}/approval', [TrustedPeripheralController::class, 'approve'])->middleware([$throttle, ZonePermission::middleware(PeripheralApproval::PERMISSION)])->name(self::PERIPHERALS_APPROVE);
                 $this->router->delete('devices/peripherals/{peripheral}', [TrustedPeripheralController::class, 'destroy'])->middleware($throttle)->name(self::PERIPHERALS_DESTROY);
+                $this->router->post('scanner', [ScannerController::class, 'store'])->name(self::SCANNER);
             }
         });
     }

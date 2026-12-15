@@ -211,5 +211,14 @@
     ],
     "src": "resources/scss/polygon/wcag/theme.scss",
     "isEntry": true
+  },
+  "resources/scss/scanner.scss": {
+    "file": "assets/scanner-Dyp1l1_1.css",
+    "name": "scanner",
+    "names": [
+      "scanner.css"
+    ],
+    "src": "resources/scss/scanner.scss",
+    "isEntry": true
   }
 }

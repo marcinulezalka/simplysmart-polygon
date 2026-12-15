@@ -11,6 +11,7 @@ declare(strict_types=1);
  * See the LICENSE file distributed with this source code.
  */
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Simplysmart\Polygon\Contracts\CurrentOrganization;
 use Simplysmart\Polygon\Organizations\OrganizationContext;
@@ -25,3 +26,6 @@ Route::get('organization', fn(CurrentOrganization $organization): array => [
     'contexts' => array_map(static fn(OrganizationContext $context): array => [$context->organization->name, $context->current], $organization->contexts()),
     'default' => array_values(array_filter(array_map(static fn(OrganizationContext $context): ?string => $context->default ? $context->organization->name : null, $organization->contexts())))[0] ?? null,
 ])->name('organization');
+
+// Skaner dokumentów w stronie strefy (tests/Integration/Zones/ScannerTest).
+Route::get('scanner', fn(): string => Blade::render('<x-polygon::scanner name="skierowanie" />'))->name('scanner');

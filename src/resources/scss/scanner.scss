@@ -1,0 +1,20 @@
+// Skaner dokumentów kamerą stacji (components/scanner.blade.php, resources/js/scanner.js) — jeden mechanizm dla wszystkich stref.
+// Ten arkusz daje tylko układ okna, podglądu i miniatur stron — bez palety: kolory, obramowania i przyciski `.pg-scanner*`
+// maluje arkusz strefy.
+.pg-scanner__dialog { width: min(60rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; overflow: auto; }
+.pg-scanner__dialog::backdrop { background: rgb(0 0 0 / 60%); }
+.pg-scanner__panel { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; }
+.pg-scanner__title { margin: 0; font-size: 1.125rem; }
+.pg-scanner__camera { display: flex; flex-direction: column; gap: 0.25rem; }
+.pg-scanner__camera[hidden] { display: none; }
+.pg-scanner__video { width: 100%; max-height: 60dvh; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
+.pg-scanner__status:empty { display: none; }
+.pg-scanner__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pg-scanner__close { margin-inline-start: auto; }
+.pg-scanner__pages { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.pg-scanner__page { position: relative; width: 6rem; }
+.pg-scanner__page img { display: block; width: 100%; height: 8rem; object-fit: contain; }
+.pg-scanner__page-rotate,
+.pg-scanner__page-remove { position: absolute; top: 0.25rem; display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0; cursor: pointer; }
+.pg-scanner__page-rotate { left: 0.25rem; }
+.pg-scanner__page-remove { right: 0.25rem; }

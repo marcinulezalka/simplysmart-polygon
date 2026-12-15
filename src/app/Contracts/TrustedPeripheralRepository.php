@@ -36,6 +36,13 @@ interface TrustedPeripheralRepository
      */
     public function pendingIn(?int $organizationId): array;
 
+    /**
+     * Zatwierdzone urządzenia tego rodzaju na stacji, od najstarszego (np. kamery, które skaner może uruchomić).
+     *
+     * @return list<TrustedPeripheralRecord>
+     */
+    public function approvedOnStation(string $stationId, PeripheralKind $kind): array;
+
     public function findByToken(string $token): ?TrustedPeripheralRecord;
 
     /**

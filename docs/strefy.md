@@ -364,6 +364,24 @@ strefa — pole, przycisk i kolory.
 Najechanie i wciśnięcie klawisza cyfry nie zmienia jego kolorów (najwyżej lekki cień), żeby z daleka nie było widać PIN-u.
 Bez JS zostaje zwykłe pole. Podgląd: Preview → „Klawiatura numeryczna PIN-u”.
 
+## Skaner dokumentów
+
+Zdjęcia kolejnych stron dokumentu z zatwierdzonej kamery stacji (docs: „Stacje i urządzenia peryferyjne”) składane na
+serwerze w jeden PDF A4 (barryvdh/laravel-dompdf). Polygon daje komponent, trasę, układ i zachowanie; strefa — miejsce,
+kolory i to, co robi z gotowym plikiem.
+
+| Część | Polygon | Strefa |
+| --- | --- | --- |
+| Znaczniki | `<x-polygon::scanner name="skierowanie">` (`resources/views/components/scanner.blade.php`), teksty `polygon::scanner.*` | miejsce w formularzu (np. przy strefie upuszczania plików) |
+| Dostęp | `Scanner\ScannerAccess` — zatwierdzone kamery bieżącej stacji; bez nich wskazówka z odnośnikiem do sekcji urządzeń (`hint="false"` — nic) | — |
+| PDF | POST `account/scanner` (`account.scanner`, `ScannerController`): pola `pages[]` (JPEG) i `name`, limity `polygon.scanner` (`SCANNER_MAX_PAGES`, domyślnie 30; `SCANNER_MAX_PAGE_KB`, domyślnie 2048), bez stacji z zatwierdzoną kamerą 403; `Scanner\ScannedDocument` (widok `polygon::scanner.pdf`) | — |
+| Układ | `resources/scss/scanner.scss` (`Scanner\ScannerAssets::ENTRIES`, `@packageAssets`) | kolory klas `.pg-scanner*` |
+| Zachowanie | `resources/js/scanner.js` (`initScanner()`): okno `<dialog>`, podgląd 1920 × 1080 wybranej kamery (`deviceId` z listy), miniatury stron z obrotem i usuwaniem | wywołanie z wejścia JS strefy |
+| Gotowy plik | zdarzenie `pg-scanner:pdf` z korzenia (`detail.file` — File `<name>.pdf`, anulowalne); bez anulowania plik się pobiera | słuchacz, który dopisuje plik do własnego formularza i woła `preventDefault()` |
+
+PDF nie zostaje na serwerze polygonu — zapisuje go strefa tam, gdzie osadziła skaner. Trasa nie ma limitu `polygon.sign-in`
+(kilka stacji za jednym adresem IP wyczerpałoby go); dostęp ogranicza zatwierdzona kamera stacji.
+
 ## Konta i komendy
 
 - `<strefa>:account:create {email} {name} [--role=*] [--organization=<klucz>=<rola>,…]* [--default-organization=<klucz>] [--skip-existing]` — podklasa `Console\Commands\CreateZoneAccountCommand`

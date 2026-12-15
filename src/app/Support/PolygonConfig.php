@@ -129,6 +129,12 @@ final class PolygonConfig
     /** Dysk plików osobistych szyfrowanych kluczem aplikacji (Files\EncryptedFiles: awatar, podpis, pieczątka). */
     public const string ENCRYPTED_DISK = self::KEY . '.files.encrypted_disk';
 
+    /** Najwięcej stron jednego skanu z kamery (`SCANNER_MAX_PAGES`; Scanner\ScanPages). */
+    public const string SCANNER_MAX_PAGES = self::KEY . '.scanner.max_pages';
+
+    /** Największa strona skanu z kamery w kilobajtach (`SCANNER_MAX_PAGE_KB`; Scanner\ScanPages). */
+    public const string SCANNER_MAX_PAGE_KILOBYTES = self::KEY . '.scanner.max_page_kilobytes';
+
     /** Dysk logo organizacji (Organizations\OrganizationLogo). */
     public const string ORGANIZATION_LOGO_DISK = self::KEY . '.organizations.logo_disk';
 

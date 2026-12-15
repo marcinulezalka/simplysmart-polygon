@@ -1,0 +1,234 @@
+/**
+ * This file is part of simplysmart/polygon.
+ *
+ * Copyright (c) 2026 Marcin Ulezalka <marcin.ulezalka@simplysmart.pl>
+ *
+ * Licensed under the Simplysmart Restricted Source License 1.0.
+ * See the LICENSE file distributed with this source code.
+ */
+
+/**
+ * Skaner dokumentów kamerą stacji (docs/strefy.md → „Skaner dokumentów”, komponent `<x-polygon::scanner>`). Przycisk
+ * `[data-pg-scanner-open]` otwiera okno z podglądem zatwierdzonej kamery (`deviceId` z listy `[data-pg-scanner-camera]`,
+ * 1920 × 1080, gdy kamera pozwala); „Zrób zdjęcie strony” dodaje klatkę jako JPEG do listy stron (miniatury z obrotem
+ * o 90° i usuwaniem, najwyżej `data-max-pages`), „Zapisz PDF” wysyła strony (`pages[]`, `name`) pod `data-url` i dostaje
+ * PDF. Z korzenia idzie wtedy anulowalne zdarzenie `pg-scanner:pdf` (`detail.file` — File `<name>.pdf`); bez anulowania
+ * plik się pobiera. Zamknięcie okna (także Esc) zatrzymuje kamerę; zapisane strony znikają po udanym zapisie.
+ *
+ * @param {{ root?: string }} [options]
+ */
+export function initScanner(options = {}) {
+    const { root: rootSelector = '[data-pg-scanner]' } = options;
+    const JPEG = 'image/jpeg';
+    const QUALITY = 0.9;
+    const PDF_EVENT = 'pg-scanner:pdf';
+
+    const text = (root, key, replacements = {}) => Object.entries(replacements).reduce(
+        (value, [name, replacement]) => value.replaceAll(`:${name}`, String(replacement)),
+        root.dataset[key] ?? '',
+    );
+
+    const canvasBlob = (canvas) => new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob'))), JPEG, QUALITY);
+    });
+
+    const rotated = async (blob) => {
+        const image = await createImageBitmap(blob);
+        const canvas = document.createElement('canvas');
+        canvas.width = image.height;
+        canvas.height = image.width;
+        const context = canvas.getContext('2d');
+        context.translate(canvas.width / 2, canvas.height / 2);
+        context.rotate(Math.PI / 2);
+        context.drawImage(image, -image.width / 2, -image.height / 2);
+        image.close();
+
+        return canvasBlob(canvas);
+    };
+
+    document.querySelectorAll(rootSelector).forEach((root) => {
+        const dialog = root.querySelector('[data-pg-scanner-dialog]');
+        const video = root.querySelector('[data-pg-scanner-video]');
+        const camera = root.querySelector('[data-pg-scanner-camera]');
+        const status = root.querySelector('[data-pg-scanner-status]');
+        const list = root.querySelector('[data-pg-scanner-pages]');
+        const count = root.querySelector('[data-pg-scanner-count]');
+        const snap = root.querySelector('[data-pg-scanner-snap]');
+        const save = root.querySelector('[data-pg-scanner-save]');
+
+        if (!(dialog instanceof HTMLDialogElement) || !(video instanceof HTMLVideoElement) || !list || !snap || !save) {
+            return;
+        }
+
+        const maxPages = Number(root.dataset.maxPages ?? 0);
+        /** @type {{ blob: Blob, url: string }[]} */
+        let pages = [];
+        let stream = null;
+        let busy = false;
+
+        const say = (message) => {
+            if (status) {
+                status.textContent = message;
+            }
+        };
+
+        const stop = () => {
+            stream?.getTracks().forEach((track) => track.stop());
+            stream = null;
+            video.srcObject = null;
+        };
+
+        const render = () => {
+            pages.forEach((page) => {
+                if (!page.url) {
+                    page.url = URL.createObjectURL(page.blob);
+                }
+            });
+            list.replaceChildren(...pages.map((page, index) => {
+                const number = index + 1;
+                const item = document.createElement('li');
+                item.className = 'pg-scanner__page';
+                const image = document.createElement('img');
+                image.src = page.url;
+                image.alt = text(root, 'textPage', { number });
+                const rotate = document.createElement('button');
+                rotate.type = 'button';
+                rotate.className = 'pg-scanner__page-rotate';
+                rotate.textContent = '⟳';
+                rotate.setAttribute('aria-label', text(root, 'textRotate', { number }));
+                rotate.addEventListener('click', async () => {
+                    const blob = await rotated(page.blob);
+                    URL.revokeObjectURL(page.url);
+                    pages[index] = { blob, url: '' };
+                    render();
+                });
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'pg-scanner__page-remove';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', text(root, 'textRemove', { number }));
+                remove.addEventListener('click', () => {
+                    URL.revokeObjectURL(page.url);
+                    pages.splice(index, 1);
+                    render();
+                });
+                item.append(image, rotate, remove);
+
+                return item;
+            }));
+            list.setAttribute('aria-label', text(root, 'textPages', { count: pages.length }));
+            if (count) {
+                count.textContent = String(pages.length);
+            }
+            save.disabled = busy || pages.length === 0;
+            snap.disabled = busy || stream === null || (maxPages > 0 && pages.length >= maxPages);
+        };
+
+        const clear = () => {
+            pages.forEach((page) => URL.revokeObjectURL(page.url));
+            pages = [];
+            render();
+        };
+
+        const start = async () => {
+            stop();
+            say(text(root, 'textStarting'));
+            render();
+            const deviceId = camera instanceof HTMLSelectElement ? camera.value : '';
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    audio: false,
+                });
+                video.srcObject = stream;
+                say('');
+            } catch (error) {
+                const name = error instanceof DOMException ? error.name : '';
+                say(text(root, name === 'NotAllowedError' ? 'textDenied' : (['NotFoundError', 'OverconstrainedError'].includes(name) ? 'textCameraMissing' : 'textCameraFailed')));
+            }
+
+            render();
+        };
+
+        const capture = async () => {
+            if (!stream || !video.videoWidth || (maxPages > 0 && pages.length >= maxPages)) {
+                say(text(root, 'textMaxPages'));
+
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            pages.push({ blob: await canvasBlob(canvas), url: '' });
+            say('');
+            render();
+        };
+
+        const submit = async () => {
+            if (busy || pages.length === 0) {
+                return;
+            }
+
+            busy = true;
+            say(text(root, 'textSaving'));
+            render();
+            const name = root.dataset.name ?? '';
+            const body = new FormData();
+            body.append('name', name);
+            pages.forEach((page, index) => body.append('pages[]', page.blob, `${index + 1}.jpg`));
+
+            try {
+                const response = await fetch(root.dataset.url ?? '', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': root.dataset.token ?? '', Accept: 'application/pdf' },
+                    body,
+                    credentials: 'same-origin',
+                });
+
+                if (!response.ok) {
+                    throw new Error(String(response.status));
+                }
+
+                const file = new File([await response.blob()], `${name}.pdf`, { type: 'application/pdf' });
+                const event = new CustomEvent(PDF_EVENT, { bubbles: true, cancelable: true, detail: { file } });
+
+                if (root.dispatchEvent(event)) {
+                    const url = URL.createObjectURL(file);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = file.name;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 0);
+                }
+
+                clear();
+                say(text(root, 'textSaved'));
+                dialog.close();
+            } catch {
+                say(text(root, 'textSaveFailed'));
+            } finally {
+                busy = false;
+                render();
+            }
+        };
+
+        root.querySelector('[data-pg-scanner-open]')?.addEventListener('click', () => {
+            dialog.showModal();
+            void start();
+        });
+        root.querySelector('[data-pg-scanner-close]')?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', stop);
+        camera?.addEventListener('change', () => {
+            void start();
+        });
+        snap.addEventListener('click', () => {
+            void capture();
+        });
+        save.addEventListener('click', () => {
+            void submit();
+        });
+    });
+}
