@@ -21,9 +21,11 @@ use Simplysmart\Polygon\Enums\DictionarySyncTrigger;
  * Przebieg synchronizacji słownika (`dictionary_syncs`, docs/baza-danych.md §26): słownik (`dictionary` — klucz
  * Contracts\SyncableDictionary, `name` — jego nazwa w chwili startu), kto uruchomił (`trigger`, `zone`,
  * `account_id` — bez klucza obcego, strefy mają osobne tabele kont), znacznik przebiegu (`sync_token`), stan
- * (`status`), wynik (`result` — DictionarySync\DictionarySyncResult::toArray()) albo błąd i czas trwania.
- * Tabela globalna dla instalacji, bez organizacji. Zapis tylko przez DictionarySync\DictionarySyncs
- * i DictionarySync\DictionarySyncRunner, odczyt przez Queries\DictionarySyncs\LatestDictionarySync.
+ * (`status`), źródło (opcjonalne — tylko słowniki z więcej niż jednym źródłem je ustawiają, np. ICD-10: `api`/`file`,
+ * Icd\IcdUpdater::SOURCE_API/SOURCE_FILE), wynik (`result` — DictionarySync\DictionarySyncResult::toArray()) albo
+ * błąd i czas trwania. Tabela globalna dla instalacji, bez organizacji. Zapis tylko przez
+ * DictionarySync\DictionarySyncs i DictionarySync\DictionarySyncRunner, odczyt przez
+ * Queries\DictionarySyncs\LatestDictionarySync.
  *
  * @property string $dictionary
  * @property DictionarySyncStatus $status
@@ -31,6 +33,7 @@ use Simplysmart\Polygon\Enums\DictionarySyncTrigger;
  * @property string|null $zone
  * @property int|null $account_id
  * @property string $sync_token
+ * @property string|null $source
  * @property array<array-key, mixed>|null $result
  * @property string|null $error
  * @property Carbon|null $started_at
@@ -50,6 +53,8 @@ final class DictionarySync extends DataModel
     public const string ACCOUNT_ID = 'account_id';
 
     public const string SYNC_TOKEN = 'sync_token';
+
+    public const string SOURCE = 'source';
 
     public const string RESULT = 'result';
 
@@ -88,6 +93,7 @@ final class DictionarySync extends DataModel
             self::ZONE => 'string',
             self::ACCOUNT_ID => 'integer',
             self::SYNC_TOKEN => 'string',
+            self::SOURCE => 'string',
             self::RESULT => 'array',
             self::ERROR => 'string',
             self::STARTED_AT => 'datetime',

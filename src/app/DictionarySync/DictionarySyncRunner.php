@@ -57,6 +57,7 @@ final readonly class DictionarySyncRunner
             $result = $updater->sync($sync->sync_token, $files);
             $sync->forceFill([
                 'status' => DictionarySyncStatus::Completed,
+                DictionarySync::SOURCE => $result->source,
                 DictionarySync::RESULT => $result->toArray(),
                 DictionarySync::ERROR => null,
             ]);

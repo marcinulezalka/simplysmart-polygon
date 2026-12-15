@@ -43,4 +43,23 @@ final class DictionarySyncResultTest extends TestCase
         $this->assertSame(['added' => 0, 'updated' => 0, 'deactivated' => 0, 'total' => 4], DictionarySyncResult::fromArray(['added' => '5', 'updated' => -1, 'total' => 4])->toArray());
         $this->assertEquals(DictionarySyncResult::empty(), DictionarySyncResult::fromArray(null));
     }
+
+    #[Test]
+    public function the_source_is_kept_through_plus_and_withdeactivated_but_stays_out_of_the_array(): void
+    {
+        $result = (new DictionarySyncResult(1, 0, 0, 1))->withSource('file');
+
+        $this->assertSame('file', $result->source);
+        $this->assertSame(['added' => 1, 'updated' => 0, 'deactivated' => 0, 'total' => 1], $result->toArray());
+
+        $withDeactivated = $result->withDeactivated(2);
+        $this->assertSame('file', $withDeactivated->source);
+        $this->assertSame(2, $withDeactivated->deactivated);
+
+        $combined = $result->plus(new DictionarySyncResult(1, 0, 0, 1));
+        $this->assertSame('file', $combined->source, 'Brak źródła po drugiej stronie — zostaje to, które już było.');
+
+        $overridden = $result->plus((new DictionarySyncResult(1, 0, 0, 1))->withSource('api'));
+        $this->assertSame('api', $overridden->source, 'Źródło drugiej strony wygrywa, gdy jest ustawione.');
+    }
 }

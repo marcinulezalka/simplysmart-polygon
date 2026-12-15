@@ -33,4 +33,9 @@ return [
     'import_hint' => 'A ZIP or XML is the CeZ search export (read as is, no unpacking needed). CSV: columns code; name; parent code (optional). The import adds and updates codes and withdraws nothing.',
     'import' => 'Import',
     'imported' => 'ICD-10 dictionary imported. :summary',
+    'check_connection' => 'Check the API connection',
+    'connection_ok' => 'The FHIR API connection works — the next synchronisation will fetch data over the API.',
+    'connection_failed' => 'The FHIR API connection is down — the next synchronisation will fetch data from an RSK3 file.',
+    'sync_source_api' => 'Last synchronisation: data from the FHIR API.',
+    'sync_source_file' => 'Last synchronisation: data from an RSK3 file (the FHIR API was unavailable).',
 ];

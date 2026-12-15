@@ -18,8 +18,9 @@ use Simplysmart\Polygon\Enums\DictionarySyncStatus;
 use Simplysmart\Polygon\Enums\DictionarySyncTrigger;
 
 /**
- * Ostatni przebieg synchronizacji słownika dla widoku (Queries\DictionarySyncs\LatestDictionarySync): stan, wynik,
- * błąd, czasy i opis inicjatora — konto (nazwa), a bez konta etykieta sposobu uruchomienia.
+ * Ostatni przebieg synchronizacji słownika dla widoku (Queries\DictionarySyncs\LatestDictionarySync): stan, źródło
+ * (opcjonalne — tylko słowniki z więcej niż jednym źródłem, np. ICD-10), wynik, błąd, czasy i opis inicjatora —
+ * konto (nazwa), a bez konta etykieta sposobu uruchomienia.
  */
 final readonly class DictionarySyncState
 {
@@ -29,6 +30,7 @@ final readonly class DictionarySyncState
         public DictionarySyncTrigger $trigger,
         public string $initiator,
         public DictionarySyncResult $result,
+        public ?string $source,
         public ?string $error,
         public ?Carbon $startedAt,
         public ?Carbon $finishedAt,

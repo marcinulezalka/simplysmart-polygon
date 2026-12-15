@@ -51,7 +51,7 @@ final readonly class IcdImporter
     /**
      * @throws RuntimeException Gdy pliku nie da się otworzyć albo nie jest poprawnym ZIP-em, XML-em ani CSV-em.
      */
-    public function import(string $path, string $system = IcdCode::ICD10): DictionarySyncResult
+    public function import(string $path, string $system = IcdCode::ICD10, ?string $syncToken = null): DictionarySyncResult
     {
         $handle = is_file($path) ? fopen($path, 'rb') : false;
 
@@ -66,7 +66,7 @@ final readonly class IcdImporter
             $xmlPath = $this->extractedXml($path);
 
             try {
-                return $this->store($this->xmlRows($xmlPath), null, $system);
+                return $this->store($this->xmlRows($xmlPath), $syncToken, $system);
             } finally {
                 unlink($xmlPath);
             }
@@ -78,13 +78,13 @@ final readonly class IcdImporter
         if (str_starts_with($sniff, '<')) {
             fclose($handle);
 
-            return $this->store($this->xmlRows($path), null, $system);
+            return $this->store($this->xmlRows($path), $syncToken, $system);
         }
 
         rewind($handle);
 
         try {
-            return $this->store($this->csvRows($handle), null, $system);
+            return $this->store($this->csvRows($handle), $syncToken, $system);
         } finally {
             fclose($handle);
         }

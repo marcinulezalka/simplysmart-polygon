@@ -45,6 +45,7 @@ final readonly class LatestDictionarySync
             $sync->trigger,
             $this->initiator($sync),
             DictionarySyncResult::fromArray($sync->result),
+            $sync->source,
             $sync->error,
             $sync->started_at,
             $sync->finished_at,

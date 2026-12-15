@@ -84,6 +84,15 @@ final class PolygonConfig
     /** Cotygodniowa synchronizacja słownika ICD-10 w harmonogramie (`ICD10_SCHEDULE`). */
     public const string ICD10_SCHEDULE = self::KEY . '.icd10.schedule';
 
+    /**
+     * Adres bazowy wyszukiwarki RSK3 Centrum e-Zdrowia (`ICD10_RSK_URL`) — rezerwowe źródło ICD-10
+     * (Icd\RskFileSource), gdy FHIR (ICD10_URL) jest niedostępny; bez certyfikatu klienta.
+     */
+    public const string ICD10_RSK_URL = self::KEY . '.icd10.rsk_url';
+
+    /** Kod zasobu (`hcd`) słownika ICD-10 w RSK3 (`ICD10_RSK_HCD`). */
+    public const string ICD10_RSK_HCD = self::KEY . '.icd10.rsk_hcd';
+
     /** Godzina cotygodniowej synchronizacji ICD-10 (`HH:MM`, `ICD10_SCHEDULE_AT`). */
     public const string ICD10_SCHEDULE_AT = self::KEY . '.icd10.schedule_at';
 

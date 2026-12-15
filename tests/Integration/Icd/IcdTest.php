@@ -46,6 +46,10 @@ class IcdTest extends ZoneTestCase
 
     private const string URL = 'https://isus.example.test/smpl/ValueSet-PLICD10.json';
 
+    private const string RSK_BASIC_INFO = 'https://rsk3.example.test/api/rsk/resource/basic-info/00CD10';
+
+    private const string RSK_DOWNLOAD = 'https://rsk3.example.test/api/rsk/file/download';
+
     private string $resource = '';
 
     private int $status = 200;
@@ -56,7 +60,32 @@ class IcdTest extends ZoneTestCase
 
         Http::preventStrayRequests();
         Http::fake([self::URL => fn(): mixed => Http::response($this->resource, $this->status, ['Content-Type' => 'application/fhir+json'])]);
-        config(['app.locale' => 'pl', 'polygon.icd10.url' => self::URL, 'polygon.dictionary_sync.retries' => 0]);
+        config([
+            'app.locale' => 'pl',
+            'polygon.icd10.url' => self::URL,
+            'polygon.icd10.rsk_url' => 'https://rsk3.example.test',
+            'polygon.dictionary_sync.retries' => 0,
+        ]);
+    }
+
+    /**
+     * Zasób RSK3 `basic-info` z jednym plikiem XML kandydującym do importu (nie edukacyjny, nie zarchiwizowany) i
+     * jednym edukacyjnym PDF-em (pomijanym).
+     */
+    private function fakeRskFile(string $uuid, string $fileName): void
+    {
+        Http::fake([
+            self::RSK_BASIC_INFO => Http::response(['files' => [
+                ['uuid' => $uuid, 'fileName' => $fileName, 'extension' => 'xml', 'archived' => false, 'educationFile' => false],
+                ['uuid' => 'edu-' . $uuid, 'fileName' => 'icd10tom1', 'extension' => 'pdf', 'archived' => false, 'educationFile' => true],
+            ]], 200),
+            self::RSK_DOWNLOAD => Http::response(['zippedFiles' => base64_encode((string) file_get_contents(dirname(__DIR__, 2) . '/Fixtures/Icd/rsk3-export.zip'))], 200),
+        ]);
+    }
+
+    private function fakeRskUnavailable(): void
+    {
+        Http::fake([self::RSK_BASIC_INFO => Http::response('', 503)]);
     }
 
     public function test_the_dictionary_is_synchronised_with_the_code_tree_counted_once(): void
@@ -87,16 +116,46 @@ class IcdTest extends ZoneTestCase
         $this->assertSame(['added' => 0, 'updated' => 0, 'deactivated' => 0, 'total' => 3], $third->result);
     }
 
-    public function test_a_resource_without_codes_or_an_unavailable_source_fails_without_withdrawing_anything(): void
+    public function test_an_empty_resource_or_an_unavailable_fhir_source_falls_back_to_the_rsk3_file(): void
+    {
+        Storage::fake('local');
+        $runner = $this->app->make(DictionarySyncRunner::class);
+        $this->fakeResource('fhir-first.json');
+        $runner->runNow(IcdUpdater::KEY, DictionarySyncTrigger::Admin);
+
+        $this->fakeResource('fhir-empty.json');
+        $this->fakeRskFile('11111111-1111-1111-1111-111111111111', 'rsk3-export_v2026_10_30');
+        $fromFile = $runner->runNow(IcdUpdater::KEY, DictionarySyncTrigger::Admin);
+
+        $this->assertSame(DictionarySyncStatus::Completed, $fromFile->status, (string) $fromFile->error);
+        $this->assertSame(IcdUpdater::SOURCE_FILE, $fromFile->source);
+        $this->assertSame(['added' => 3, 'updated' => 1, 'deactivated' => 3, 'total' => 4], $fromFile->result, 'RSK3 to pełny słownik — kody z poprzedniego (FHIR) przebiegu, których tu nie ma, zostają wycofane.');
+        $this->assertSame('Cholera', IcdCode::query()->where(IcdCode::CODE, 'A00')->firstOrFail()->name);
+        $this->assertFalse(IcdCode::query()->where(IcdCode::CODE, 'I10')->firstOrFail()->is_active);
+        $archived = Storage::disk('local')->files('polygon/icd10-imports');
+        $this->assertCount(1, $archived);
+        $this->assertStringContainsString('rsk-11111111-1111-1111-1111-111111111111-', $archived[0]);
+
+        $this->resource = '';
+        $this->status = 503;
+        $second = $runner->runNow(IcdUpdater::KEY, DictionarySyncTrigger::Admin);
+        $this->assertSame(DictionarySyncStatus::Completed, $second->status, (string) $second->error);
+        $this->assertSame(IcdUpdater::SOURCE_FILE, $second->source);
+        $this->assertSame(['added' => 0, 'updated' => 0, 'deactivated' => 0, 'total' => 0], $second->result, 'Ten sam plik już zaimportowany — bez ponownego pobrania i bez wycofywania.');
+        $this->assertSame(4, IcdCode::query()->where(ColumnNames::IS_ACTIVE, true)->count());
+    }
+
+    public function test_an_unavailable_fhir_source_and_an_unavailable_rsk3_fail_without_withdrawing_anything(): void
     {
         $runner = $this->app->make(DictionarySyncRunner::class);
         $this->fakeResource('fhir-first.json');
         $runner->runNow(IcdUpdater::KEY, DictionarySyncTrigger::Admin);
 
         $this->fakeResource('fhir-empty.json');
+        $this->fakeRskUnavailable();
         $empty = $runner->runNow(IcdUpdater::KEY, DictionarySyncTrigger::Admin);
         $this->assertSame(DictionarySyncStatus::Failed, $empty->status);
-        $this->assertStringContainsString('no codes', (string) $empty->error);
+        $this->assertStringContainsString('503', (string) $empty->error);
 
         $this->resource = '';
         $this->status = 503;
@@ -172,6 +231,24 @@ class IcdTest extends ZoneTestCase
         $this->assertTrue(IcdCode::query()->where(IcdCode::CODE, 'H90.3')->exists());
 
         $this->post(route('polygon.dictionaries.icd.sync'))->assertRedirect($route)->assertSessionHasErrors('sync');
+    }
+
+    public function test_checking_the_api_connection_requires_permission_and_reports_the_result(): void
+    {
+        $this->app->make(Installer::class)->install();
+        $route = route('polygon.dictionaries.icd');
+        $check = route('polygon.dictionaries.icd.check-connection');
+
+        $this->signedIn($this->polygonAccount('Wsparcie', 'support-view@example.com', ['support']), 'polygon');
+        $this->post($check)->assertForbidden();
+
+        $this->signedIn($this->support(), 'polygon');
+        $this->fakeResource('fhir-first.json');
+        $this->post($check)->assertRedirect($route)->assertSessionHas('status');
+
+        $this->resource = '';
+        $this->status = 503;
+        $this->post($check)->assertRedirect($route)->assertSessionHasErrors('connection');
     }
 
     public function test_import_reads_the_rsk3_export_zipped_or_as_plain_xml_with_range_codes_and_parents(): void

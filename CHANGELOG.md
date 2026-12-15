@@ -20,8 +20,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   komenda `polygon:icd:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby słowników tak
   jak przy RPL. Import przyjmuje wprost eksport wyszukiwarki RSK3 — ZIP albo sam XML, bez rozpakowywania i bez
   ręcznego przepisywania do CSV (`Icd\IcdImporter`, drzewo `<node code>` czytane strumieniowo jak RplXmlReport),
-  obok dotychczasowego własnego pliku CSV; plik z udanego importu zostaje na dysku `local` pod
-  `polygon/icd10-imports/` do późniejszej weryfikacji.
+  obok dotychczasowego własnego pliku CSV; plik z udanego importu zostaje w `Icd\IcdArchive`
+  (`polygon/icd10-imports/` na dysku `local`) do późniejszej weryfikacji. Gdy FHIR jest niedostępny albo zwróci
+  zasób bez kodów, „Synchronizuj teraz” sięga automatycznie po rezerwowe źródło — ten sam eksport wyszukiwarki
+  RSK3, ale przez jej wewnętrzne API (`Icd\RskFileSource`, bez certyfikatu klienta), pobierając tylko najnowszy,
+  jeszcze nie zaimportowany plik (po dacie w nazwie); źródło ostatniego przebiegu (API/plik) zapisane
+  (`dictionary_syncs.source`) i pokazane pod statusem. Osobny przycisk „Sprawdź połączenie z API” — szybki test
+  FHIR bez kolejki, czysto diagnostyczny.
 - Paczki pominięte we wdrożeniu: klucz `DEPLOY_WITHOUT` konfiguracji projektu (i `composer-private --deploy
   --without=`) usuwa wskazane paczki z manifestu wdrożeniowego, więc przed-produkcja i serwer ich nie instalują — jeden
   projekt wdraża się na serwer bez paczek innych serwisów (docs/deploy.md → „Manifest wdrożeniowy”).

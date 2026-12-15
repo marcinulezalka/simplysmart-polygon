@@ -17,6 +17,7 @@ use Generator;
 use Illuminate\Config\Repository;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Client\PendingRequest;
 use Simplysmart\Polygon\Contracts\SyncableDictionary;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncResult;
 use Simplysmart\Polygon\DictionarySync\DictionaryUpsert;
@@ -29,9 +30,14 @@ use Simplysmart\Polygon\Support\PolygonConfig;
 /**
  * Słownik ICD-10 (klucz KEY, Contracts\SyncableDictionary) z Centrum e-Zdrowia: zasób FHIR w JSON z
  * `polygon.icd10.url` — ValueSet (`expansion.contains`, rekurencyjnie, albo `compose.include[].concept`) albo
- * CodeSystem (`concept`, rekurencyjnie; kod nadrzędny z zagnieżdżenia). Zapis przez Icd\IcdImporter::store(), potem
- * wycofanie kodów, których zasób nie podał. Odpowiedź bez żadnego kodu kończy przebieg błędem, zanim cokolwiek
- * zostanie wycofane. Serwer CeZ wymaga certyfikatu klienta już na poziomie uzgadniania TLS — `polygon.icd10.cert*`.
+ * CodeSystem (`concept`, rekurencyjnie; kod nadrzędny z zagnieżdżenia). Serwer CeZ wymaga certyfikatu klienta już na
+ * poziomie uzgadniania TLS — `polygon.icd10.cert*`. Gdy FHIR jest niedostępny albo zwróci zasób bez kodów
+ * (IcdUnavailable), sync() sięga po rezerwowe źródło — eksport wyszukiwarki RSK3 bez certyfikatu (Icd\RskFileSource)
+ * — i importuje najnowszy, jeszcze nie zaimportowany plik przez Icd\IcdImporter. Plik już wcześniej zaimportowany
+ * (RskFileSource::latestUnseen() zwraca null) kończy przebieg bez zmian i **bez** wycofywania — bez świeżego pełnego
+ * stanu słownika z tego przebiegu wycofanie byłoby błędne. Źródło przebiegu (SOURCE_API/SOURCE_FILE) trafia do
+ * DictionarySyncResult::$source, zapisywane osobno przez DictionarySync\DictionarySyncRunner. probe() sprawdza samo
+ * połączenie z FHIR, bez zapisu czegokolwiek — do diagnostyki w panelu, poza kolejką synchronizacji.
  */
 final readonly class IcdUpdater implements SyncableDictionary
 {
@@ -39,11 +45,16 @@ final readonly class IcdUpdater implements SyncableDictionary
 
     public const string KEY = 'icd-10';
 
+    public const string SOURCE_API = 'api';
+
+    public const string SOURCE_FILE = 'file';
+
     public function __construct(
         private HttpFactory $http,
         private Repository $config,
         private IcdImporter $importer,
         private DictionaryUpsert $upsert,
+        private RskFileSource $rsk,
     ) {}
 
     public function key(): string
@@ -58,16 +69,63 @@ final readonly class IcdUpdater implements SyncableDictionary
 
     public function sync(string $syncToken, TemporaryFiles $files): DictionarySyncResult
     {
-        $rows = iterator_to_array(self::concepts($this->fetch()), false);
+        try {
+            $rows = iterator_to_array(self::concepts($this->fetch()), false);
 
-        if ($rows === []) {
-            throw IcdUnavailable::because('the source returned no codes.');
+            if ($rows === []) {
+                throw IcdUnavailable::because('the source returned no codes.');
+            }
+
+            $result = $this->importer->store($rows, $syncToken)->withSource(self::SOURCE_API);
+        } catch (IcdUnavailable) {
+            $fileResult = $this->syncFromFile($syncToken, $files);
+
+            if ($fileResult === null) {
+                return DictionarySyncResult::empty()->withSource(self::SOURCE_FILE);
+            }
+
+            $result = $fileResult;
         }
 
-        $result = $this->importer->store($rows, $syncToken);
         $query = IcdCode::query()->where(IcdCode::SYSTEM, IcdCode::ICD10);
 
         return $result->withDeactivated($this->upsert->deactivateMissing($query, $syncToken));
+    }
+
+    /**
+     * Szybki test połączenia z FHIR (bez ponowień, krótki jawny limit czasu) — do przycisku diagnostycznego panelu,
+     * poza kolejką synchronizacji; niczego nie zapisuje.
+     */
+    public function probe(): bool
+    {
+        try {
+            return $this->request(retries: 0, timeout: min(5, $this->config->integer(PolygonConfig::DICTIONARY_SYNC_TIMEOUT)))
+                ->get($this->config->string(PolygonConfig::ICD10_URL))
+                ->successful();
+        } catch (ConnectionException) {
+            return false;
+        }
+    }
+
+    /**
+     * Najnowszy, jeszcze nie zaimportowany plik RSK3; `null` — nic nowego (przebieg bez zmian) albo brak
+     * kandydatów.
+     *
+     * @throws IcdUnavailable Gdy RSK3 jest niedostępny.
+     */
+    private function syncFromFile(string $syncToken, TemporaryFiles $files): ?DictionarySyncResult
+    {
+        $latest = $this->rsk->latestUnseen();
+
+        if ($latest === null) {
+            return null;
+        }
+
+        $path = $this->rsk->download($latest, $files);
+        $result = $this->importer->import($path, syncToken: $syncToken)->withSource(self::SOURCE_FILE);
+        $this->rsk->archive($latest, $path);
+
+        return $result;
     }
 
     /**
@@ -138,23 +196,11 @@ final readonly class IcdUpdater implements SyncableDictionary
      */
     private function fetch(): array
     {
-        $request = $this->http
-            ->acceptJson()
-            ->timeout($this->config->integer(PolygonConfig::DICTIONARY_SYNC_TIMEOUT))
-            ->retry(max(1, $this->config->integer(PolygonConfig::DICTIONARY_SYNC_RETRIES) + 1), 1000, throw: false);
-        $cert = $this->config->get(PolygonConfig::ICD10_CERT);
-
-        if (is_string($cert) && $cert !== '') {
-            $password = $this->config->get(PolygonConfig::ICD10_CERT_PASSWORD);
-            $key = $this->config->get(PolygonConfig::ICD10_CERT_KEY);
-            $request = $request->withOptions([
-                'cert' => is_string($password) && $password !== '' ? [$cert, $password] : $cert,
-                ...(is_string($key) && $key !== '' ? ['ssl_key' => is_string($password) && $password !== '' ? [$key, $password] : $key] : []),
-            ]);
-        }
-
         try {
-            $response = $request->get($this->config->string(PolygonConfig::ICD10_URL));
+            $response = $this->request(
+                retries: $this->config->integer(PolygonConfig::DICTIONARY_SYNC_RETRIES),
+                timeout: $this->config->integer(PolygonConfig::DICTIONARY_SYNC_TIMEOUT),
+            )->get($this->config->string(PolygonConfig::ICD10_URL));
         } catch (ConnectionException $exception) {
             throw IcdUnavailable::because($exception->getMessage());
         }
@@ -166,5 +212,29 @@ final readonly class IcdUpdater implements SyncableDictionary
         }
 
         return $resource;
+    }
+
+    /**
+     * Żądanie do FHIR z certyfikatem klienta, gdy skonfigurowany (`polygon.icd10.cert*`).
+     */
+    private function request(int $retries, int $timeout): PendingRequest
+    {
+        $request = $this->http
+            ->acceptJson()
+            ->timeout($timeout)
+            ->retry(max(1, $retries + 1), 1000, throw: false);
+        $cert = $this->config->get(PolygonConfig::ICD10_CERT);
+
+        if (! is_string($cert) || $cert === '') {
+            return $request;
+        }
+
+        $password = $this->config->get(PolygonConfig::ICD10_CERT_PASSWORD);
+        $key = $this->config->get(PolygonConfig::ICD10_CERT_KEY);
+
+        return $request->withOptions([
+            'cert' => is_string($password) && $password !== '' ? [$cert, $password] : $cert,
+            ...(is_string($key) && $key !== '' ? ['ssl_key' => is_string($password) && $password !== '' ? [$key, $password] : $key] : []),
+        ]);
     }
 }

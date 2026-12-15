@@ -27,6 +27,7 @@ use Simplysmart\Polygon\DictionarySync\DictionarySyncs;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncSummary;
 use Simplysmart\Polygon\Enums\DictionarySyncTrigger;
 use Simplysmart\Polygon\Http\StatusMessage;
+use Simplysmart\Polygon\Icd\IcdArchive;
 use Simplysmart\Polygon\Icd\IcdImporter;
 use Simplysmart\Polygon\Icd\IcdUpdater;
 use Simplysmart\Polygon\Localization\PackageText;
@@ -37,10 +38,11 @@ use Simplysmart\Polygon\Queries\DictionarySyncs\LatestDictionarySync;
 /**
  * Zakładka „ICD-10” słowników panelu: lista słownika z wyszukiwaniem (`q` — kod albo nazwa) i filtrem stanu
  * (`state`), stan ostatniej synchronizacji (`dictionaries.view`); „Synchronizuj teraz” — przebieg „administrator” do
- * kolejki, import pliku (ZIP albo XML eksportu wyszukiwarki RSK3 Centrum e-Zdrowia, albo własny CSV — rozpoznane
- * przez Icd\IcdImporter po zawartości; dodaje i zmienia, niczego nie wycofuje) — oba `dictionaries.manage`. Plik
- * z udanego importu zostaje na dysku ARCHIVE_DISK pod ARCHIVE_DIRECTORY (nazwa: data i godzina importu plus
- * oryginalna nazwa pliku) — żeby dało się później sprawdzić, co dokładnie trafiło do bazy.
+ * kolejki (Icd\IcdUpdater — FHIR, a gdy niedostępny, plik wyszukiwarki RSK3), „Sprawdź połączenie z API” — szybki
+ * test FHIR bez kolejki (Icd\IcdUpdater::probe()), import pliku (ZIP albo XML eksportu wyszukiwarki RSK3 Centrum
+ * e-Zdrowia, albo własny CSV — rozpoznane przez Icd\IcdImporter po zawartości; dodaje i zmienia, niczego nie
+ * wycofuje) — wszystkie `dictionaries.manage`. Plik z udanego importu zostaje w Icd\IcdArchive (żeby dało się
+ * później sprawdzić, co dokładnie trafiło do bazy).
  */
 final readonly class IcdController
 {
@@ -48,12 +50,6 @@ final readonly class IcdController
 
     /** Największy plik słownika (ZIP, XML albo CSV) w kilobajtach. */
     public const int IMPORT_MAX_KB = 20480;
-
-    /** Dysk (config/filesystems.php), na którym zostaje zaimportowany plik. */
-    private const string ARCHIVE_DISK = 'local';
-
-    /** Katalog na dysku ARCHIVE_DISK z zaimportowanymi plikami słownika. */
-    private const string ARCHIVE_DIRECTORY = 'polygon/icd10-imports';
 
     public function __construct(
         private DictionaryScreen $screen,
@@ -87,6 +83,17 @@ final readonly class IcdController
         return $back->with(StatusMessage::KEY, PackageText::get('dictionary_sync.started'));
     }
 
+    public function checkConnection(IcdUpdater $updater): RedirectResponse
+    {
+        $back = $this->screen->back(DictionaryTab::Icd);
+
+        if ($updater->probe()) {
+            return $back->with(StatusMessage::KEY, PackageText::get('icd10.connection_ok'));
+        }
+
+        return $back->withErrors(['connection' => PackageText::get('icd10.connection_failed')]);
+    }
+
     public function import(Request $request, IcdImporter $importer): RedirectResponse
     {
         $request->validate(['file' => ['required', 'file', 'mimes:zip,xml,csv,txt', 'max:' . self::IMPORT_MAX_KB]]);
@@ -100,9 +107,9 @@ final readonly class IcdController
             return $back->withErrors(['file' => $exception->getMessage()]);
         }
 
-        if ($file instanceof UploadedFile) {
+        if ($file instanceof UploadedFile && is_string($path)) {
             $name = Carbon::now()->format('Y-m-d_His') . '-' . (string) preg_replace('/[^A-Za-z0-9._-]/', '_', basename($file->getClientOriginalName()));
-            $file->storeAs(self::ARCHIVE_DIRECTORY, $name, self::ARCHIVE_DISK);
+            IcdArchive::store($path, $name);
         }
 
         return $back->with(StatusMessage::KEY, PackageText::get('icd10.imported', ['summary' => DictionarySyncSummary::of($result)]));

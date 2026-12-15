@@ -33,4 +33,9 @@ return [
     'import_hint' => 'ZIP albo XML to eksport z wyszukiwarki CeZ (wczytywany wprost, bez rozpakowywania). CSV: kolumny kod; nazwa; kod nadrzędny (opcjonalnie). Import dodaje i zmienia kody, niczego nie wycofuje.',
     'import' => 'Importuj',
     'imported' => 'Zaimportowano słownik ICD-10. :summary',
+    'check_connection' => 'Sprawdź połączenie z API',
+    'connection_ok' => 'Połączenie z API FHIR działa — najbliższa synchronizacja pobierze dane przez API.',
+    'connection_failed' => 'Połączenie z API FHIR nie działa — najbliższa synchronizacja pobierze dane z pliku RSK3.',
+    'sync_source_api' => 'Ostatnia synchronizacja: dane z API FHIR.',
+    'sync_source_file' => 'Ostatnia synchronizacja: dane z pliku RSK3 (API FHIR było niedostępne).',
 ];

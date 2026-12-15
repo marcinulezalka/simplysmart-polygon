@@ -16,7 +16,10 @@ namespace Simplysmart\Polygon\DictionarySync;
 /**
  * Wynik synchronizacji albo importu słownika: ile rekordów dodano, zmieniono i wycofano oraz ile wierszy źródła
  * przeszło przez zapis (`total`, także bez zmian). Każdy rekord liczy się raz; wyniki części słownika (np. produkty
- * i opakowania) łączy plus(). Tekst dla człowieka buduje DictionarySyncSummary.
+ * i opakowania) łączy plus(). Tekst dla człowieka buduje DictionarySyncSummary. `$source` (np. ICD-10: `api`/`file`,
+ * Icd\IcdUpdater::SOURCE_API/SOURCE_FILE) — tylko słowniki z więcej niż jednym źródłem, withSource(); celowo poza
+ * toArray()/fromArray(), DictionarySync\DictionarySyncRunner zapisuje je osobno (Models\DictionarySync::SOURCE), żeby
+ * `result` (porównywany w testach wprost) został 4-kluczowy dla słowników, które źródła nie ustawiają.
  */
 final readonly class DictionarySyncResult
 {
@@ -33,6 +36,7 @@ final readonly class DictionarySyncResult
         public int $updated = 0,
         public int $deactivated = 0,
         public int $total = 0,
+        public ?string $source = null,
     ) {}
 
     public static function empty(): self
@@ -59,12 +63,18 @@ final readonly class DictionarySyncResult
             $this->updated + $other->updated,
             $this->deactivated + $other->deactivated,
             $this->total + $other->total,
+            $other->source ?? $this->source,
         );
     }
 
     public function withDeactivated(int $deactivated): self
     {
-        return new self($this->added, $this->updated, $this->deactivated + $deactivated, $this->total);
+        return new self($this->added, $this->updated, $this->deactivated + $deactivated, $this->total, $this->source);
+    }
+
+    public function withSource(string $source): self
+    {
+        return new self($this->added, $this->updated, $this->deactivated, $this->total, $source);
     }
 
     /**

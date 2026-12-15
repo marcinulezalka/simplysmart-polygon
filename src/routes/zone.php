@@ -148,6 +148,7 @@ Route::middleware([ZonePermission::middleware(PolygonPermission::DictionariesMan
     Route::post('holidays/sync', [HolidayController::class, 'sync'])->middleware('throttle:6,1')->name('holidays.sync');
     Route::post('medicinal-products/sync', [MedicinalProductController::class, 'sync'])->middleware('throttle:6,1')->name('medicinal-products.sync');
     Route::post('icd/sync', [IcdController::class, 'sync'])->middleware('throttle:6,1')->name('icd.sync');
+    Route::post('icd/check-connection', [IcdController::class, 'checkConnection'])->middleware('throttle:6,1')->name('icd.check-connection');
     Route::post('icd/import', [IcdController::class, 'import'])->middleware('throttle:6,1')->name('icd.import');
     Route::delete('holidays/{country}/{holiday}', [HolidayController::class, 'destroy'])->where('country', '[A-Za-z]{2}')->name('holidays.destroy');
     Route::post('tax-rates', [TaxRateController::class, 'store'])->name('tax-rates.store');

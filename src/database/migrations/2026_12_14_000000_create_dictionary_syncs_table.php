@@ -21,7 +21,8 @@ use Simplysmart\Polygon\Models\DictionarySync;
 
 /**
  * Przebiegi synchronizacji słowników (Models\DictionarySync): słownik po kluczu, inicjator (strefa i konto bez klucza
- * obcego — strefy mają osobne tabele kont), znacznik przebiegu, stan, wynik albo błąd i czas trwania.
+ * obcego — strefy mają osobne tabele kont), znacznik przebiegu, stan, źródło (opcjonalne — słownik z więcej niż
+ * jednym źródłem, np. ICD-10: `api`/`file`), wynik albo błąd i czas trwania.
  */
 return new class extends Migration {
     public function up(): void
@@ -33,6 +34,7 @@ return new class extends Migration {
             $table->string(DictionarySync::ZONE, 64)->nullable();
             $table->unsignedBigInteger(DictionarySync::ACCOUNT_ID)->nullable();
             $table->string(DictionarySync::SYNC_TOKEN, 64)->unique();
+            $table->string(DictionarySync::SOURCE, 16)->nullable();
             $table->json(DictionarySync::RESULT)->nullable();
             $table->text(DictionarySync::ERROR)->nullable();
             $table->timestamp(DictionarySync::STARTED_AT)->nullable();

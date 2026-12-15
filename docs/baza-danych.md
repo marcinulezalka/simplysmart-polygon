@@ -696,7 +696,7 @@ w `DictionaryUpdates\DictionaryUpdaters`.
 
 | Tabela | Model | Kolumny domenowe |
 | --- | --- | --- |
-| `dictionary_syncs` | `DictionarySync` | `dictionary` (klucz słownika), `status` (`Enums\DictionarySyncStatus`), `trigger` (`Enums\DictionarySyncTrigger`), `zone`, `account_id` (bez klucza obcego), `sync_token`, `result` (JSON `DictionarySyncResult`), `error`, `started_at`, `finished_at`, `duration_ms` |
+| `dictionary_syncs` | `DictionarySync` | `dictionary` (klucz słownika), `status` (`Enums\DictionarySyncStatus`), `trigger` (`Enums\DictionarySyncTrigger`), `zone`, `account_id` (bez klucza obcego), `sync_token`, `source` (nullable — tylko słowniki z więcej niż jednym źródłem, np. ICD-10: `api`/`file`), `result` (JSON `DictionarySyncResult`), `error`, `started_at`, `finished_at`, `duration_ms` |
 | `medicinal_products` | `MedicinalProduct` | `rpl_id` (UNIQUE), `name`, `common_name`, `strength`, `form`, `kind`, `atc_codes`, `marketing_authorisation_holder`, `authorisation_number`, `authorisation_validity`, `procedure_type`, `last_sync_token` |
 | `medicinal_product_packages` | `MedicinalProductPackage` | `medicinal_product_id`, `source_id` (UNIQUE z produktem), `name` (opis jednostek), `gtin` (nullable, bez UNIQUE), `availability_category`, `last_sync_token` |
 | `icd_codes` | `IcdCode` | `system` (np. `icd10`), `code` (UNIQUE z systemem), `parent_code`, `last_sync_token` |
@@ -733,8 +733,17 @@ w panelu — plik rozpoznawany po zawartości: ZIP albo XML eksportu wyszukiwark
 strumieniowo przez `XMLReader` jak `MedicinalProducts\RplXmlReport`, albo własny plik CSV administratora). Serwer
 CeZ wymaga certyfikatu klienta już na poziomie uzgadniania TLS (`polygon.icd10.cert*` —
 `ICD10_CERT`, `ICD10_CERT_KEY`, `ICD10_CERT_PASSWORD`; bez certyfikatu żądanie kończy się błędem uzgadniania, zanim
-dojdzie do warstwy HTTP). Komenda `polygon:icd:sync` (`--now` — bez kolejki); harmonogram w niedzielę o
-`polygon.icd10.schedule_at` (`ICD10_SCHEDULE`, `ICD10_SCHEDULE_AT`). Zakładka panelu: docs/panel.md → „Słowniki”.
+dojdzie do warstwy HTTP). Gdy FHIR jest niedostępny albo zwróci zasób bez kodów (`Icd\IcdUnavailable`), `sync()`
+sięga po rezerwowe źródło bez certyfikatu — wewnętrzne, nieudokumentowane API wyszukiwarki RSK3
+(`Icd\RskFileSource`, `polygon.icd10.rsk_url`/`rsk_hcd`): `GET /api/rsk/resource/basic-info/{hcd}` daje listę
+plików, z których liczy się tylko nieedukacyjny XML z datą w nazwie (`..._v{RRRR}_{MM}_{DD}`); najnowszy, jeszcze
+nie zarchiwizowany (`Icd\IcdArchive::exists()`) pobiera `POST /api/rsk/file/download` (ZIP w base64) i importuje
+przez `Icd\IcdImporter::import()` jak przy ręcznym uploadzie. Plik już zaimportowany kończy przebieg bez zmian i
+bez wycofywania (bez świeżego pełnego stanu słownika z tego przebiegu wycofanie byłoby błędne). Źródło przebiegu
+(`Icd\IcdUpdater::SOURCE_API`/`SOURCE_FILE`) trafia do `dictionary_syncs.source`; `probe()` sprawdza samo
+połączenie z FHIR, bez zapisu, do przycisku diagnostycznego panelu. Komenda `polygon:icd:sync` (`--now` — bez
+kolejki); harmonogram w niedzielę o `polygon.icd10.schedule_at` (`ICD10_SCHEDULE`, `ICD10_SCHEDULE_AT`). Zakładka
+panelu: docs/panel.md → „Słowniki”.
 Strefa (np. aptis), która ICD-10 używa, trzyma tylko podpowiedzi (`Queries\Dictionaries\IcdCodeList::find()`) i prośbę
 o aktualizację (`DictionaryUpdates\DictionaryUpdateRequests`) — tak jak przy RPL, bez własnej kopii słownika ani
 bezpośredniej synchronizacji.

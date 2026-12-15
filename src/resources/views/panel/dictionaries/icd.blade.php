@@ -1,8 +1,20 @@
-{{-- Słownik ICD-10: stan ostatniej synchronizacji z „Synchronizuj teraz” ($canManage), wyszukiwarka (`q` — kod albo
-nazwa) i filtr stanu (`state`), tabela stronicowana, import pliku CSV z odnośnikiem do wyszukiwarki ICD-10 Centrum
-e-Zdrowia (rsk3.ezdrowie.gov.pl — skąd pobrać kody do pliku), oba ($canManage). $sync: ?DictionarySyncState,
-$codes: LengthAwarePaginator<IcdCode>, $activeCount, $search, $state. --}}
+{{-- Słownik ICD-10: stan ostatniej synchronizacji (źródło API FHIR albo plik RSK3 — $sync->source) z „Synchronizuj
+teraz” i „Sprawdź połączenie z API” ($canManage), wyszukiwarka (`q` — kod albo nazwa) i filtr stanu (`state`), tabela
+stronicowana, import pliku CSV z odnośnikiem do wyszukiwarki ICD-10 Centrum e-Zdrowia (rsk3.ezdrowie.gov.pl — skąd
+pobrać kody do pliku), oba ($canManage). $sync: ?DictionarySyncState, $codes: LengthAwarePaginator<IcdCode>,
+$activeCount, $search, $state. --}}
 @include('polygon::panel.dictionaries._sync-status', ['sync' => $sync, 'action' => $canManage ? route('polygon.dictionaries.icd.sync') : null])
+
+@if ($sync?->source)
+    <p class="pg-panel__muted pg-body-small">{{ text('polygon::icd10.sync_source_' . $sync->source) }}</p>
+@endif
+
+@if ($canManage)
+    <form class="pg-panel__button-row" method="POST" action="{{ route('polygon.dictionaries.icd.check-connection') }}">
+        @csrf
+        <button class="pg-button pg-button--outlined" type="submit">{{ text('polygon::icd10.check_connection') }}</button>
+    </form>
+@endif
 
 <form class="pg-panel__filters" method="GET" role="search">
     <div class="pg-text-field">
