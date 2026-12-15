@@ -9,13 +9,15 @@
 
 /**
  * Skaner dokumentów kamerą stacji (docs/strefy.md → „Skaner dokumentów”, komponent `<x-polygon::scanner>`). Przycisk
- * `[data-pg-scanner-open]` otwiera okno z podglądem zatwierdzonej kamery (`deviceId` z listy `[data-pg-scanner-camera]`),
- * kadrowanym do proporcji kartki A4 (jak wizjer aparatu w telefonie), w najwyższej rozdzielczości, na jaką kamera
- * pozwala; „Zrób zdjęcie strony” dodaje klatkę — przyciętą do tych samych proporcji — jako JPEG do listy stron
- * (miniatury z obrotem o 90° i usuwaniem, najwyżej `data-max-pages`), „Zapisz PDF” wysyła strony (`pages[]`, `name`)
- * pod `data-url` i dostaje PDF. Z korzenia idzie wtedy anulowalne zdarzenie `pg-scanner:pdf` (`detail.file` — File
- * `<name>.pdf`); bez anulowania plik się pobiera. Zamknięcie okna (także Esc) zatrzymuje kamerę; zapisane strony
- * znikają po udanym zapisie.
+ * „Kamera” (`[data-pg-scanner-open]`) chowa się i w tym samym miejscu pokazuje podgląd zatwierdzonej kamery
+ * (`deviceId` z listy `[data-pg-scanner-camera]`), kadrowany do proporcji kartki A4 (jak wizjer aparatu w telefonie),
+ * w najwyższej rozdzielczości, na jaką kamera pozwala; opcjonalny `data-swap` (selektor CSS) chowa na ten czas
+ * wskazany element strefy (np. jej własną strefę upuszczania plików) i przywraca go po zamknięciu. „Zrób zdjęcie
+ * strony” dodaje klatkę — przyciętą do tych samych proporcji — jako JPEG do listy stron (miniatury z obrotem o 90°
+ * i usuwaniem, najwyżej `data-max-pages`), „Zapisz PDF” wysyła strony (`pages[]`, `name`) pod `data-url` i dostaje
+ * PDF. Z korzenia idzie wtedy anulowalne zdarzenie `pg-scanner:pdf` (`detail.file` — File `<name>.pdf`); bez
+ * anulowania plik się pobiera. „Plik” (`[data-pg-scanner-close]`) zatrzymuje kamerę i wraca do widoku sprzed
+ * otwarcia; zapisane strony znikają po udanym zapisie (ono też wraca do tego widoku).
  *
  * @param {{ root?: string }} [options]
  */
@@ -50,7 +52,8 @@ export function initScanner(options = {}) {
     };
 
     document.querySelectorAll(rootSelector).forEach((root) => {
-        const dialog = root.querySelector('[data-pg-scanner-dialog]');
+        const open = root.querySelector('[data-pg-scanner-open]');
+        const view = root.querySelector('[data-pg-scanner-view]');
         const video = root.querySelector('[data-pg-scanner-video]');
         const camera = root.querySelector('[data-pg-scanner-camera]');
         const status = root.querySelector('[data-pg-scanner-status]');
@@ -58,8 +61,9 @@ export function initScanner(options = {}) {
         const count = root.querySelector('[data-pg-scanner-count]');
         const snap = root.querySelector('[data-pg-scanner-snap]');
         const save = root.querySelector('[data-pg-scanner-save]');
+        const swap = root.dataset.swap ? document.querySelector(root.dataset.swap) : null;
 
-        if (!(dialog instanceof HTMLDialogElement) || !(video instanceof HTMLVideoElement) || !list || !snap || !save) {
+        if (!open || !view || !(video instanceof HTMLVideoElement) || !list || !snap || !save) {
             return;
         }
 
@@ -79,6 +83,13 @@ export function initScanner(options = {}) {
             stream?.getTracks().forEach((track) => track.stop());
             stream = null;
             video.srcObject = null;
+        };
+
+        const close = () => {
+            stop();
+            view.hidden = true;
+            open.hidden = false;
+            swap?.removeAttribute('hidden');
         };
 
         const render = () => {
@@ -221,7 +232,7 @@ export function initScanner(options = {}) {
 
                 clear();
                 say(text(root, 'textSaved'));
-                dialog.close();
+                close();
             } catch {
                 say(text(root, 'textSaveFailed'));
             } finally {
@@ -230,12 +241,13 @@ export function initScanner(options = {}) {
             }
         };
 
-        root.querySelector('[data-pg-scanner-open]')?.addEventListener('click', () => {
-            dialog.showModal();
+        open.addEventListener('click', () => {
+            view.hidden = false;
+            open.hidden = true;
+            swap?.setAttribute('hidden', '');
             void start();
         });
-        root.querySelector('[data-pg-scanner-close]')?.addEventListener('click', () => dialog.close());
-        dialog.addEventListener('close', stop);
+        root.querySelector('[data-pg-scanner-close]')?.addEventListener('click', close);
         camera?.addEventListener('change', () => {
             void start();
         });

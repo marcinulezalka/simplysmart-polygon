@@ -12,12 +12,11 @@ declare(strict_types=1);
  */
 
 return [
-    'open' => 'Skanuj kamerą',
-    'title' => 'Skanowanie dokumentu',
+    'open' => 'Kamera',
     'camera' => 'Kamera',
     'snap' => 'Zrób zdjęcie strony',
     'save' => 'Zapisz PDF',
-    'close' => 'Zamknij',
+    'close' => 'Plik',
     'pages' => 'Strony: :count',
     'page' => 'Strona :number',
     'rotate' => 'Obróć stronę :number',

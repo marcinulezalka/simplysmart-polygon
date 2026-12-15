@@ -1,10 +1,12 @@
 // Skaner dokumentów kamerą stacji (components/scanner.blade.php, resources/js/scanner.js) — jeden mechanizm dla wszystkich stref.
-// Ten arkusz daje tylko układ okna, podglądu i miniatur stron — bez palety: kolory, obramowania i przyciski `.pg-scanner*`
-// maluje arkusz strefy.
-.pg-scanner__dialog { width: min(60rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; overflow: auto; }
-.pg-scanner__dialog::backdrop { background: rgb(0 0 0 / 60%); }
-.pg-scanner__panel { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; }
-.pg-scanner__title { margin: 0; font-size: 1.125rem; }
+// Nie jest oknem modalnym: `.pg-scanner__view` zajmuje miejsce w zwykłym układzie strony (np. tam, gdzie strefa chowa
+// swoją strefę upuszczania plików przez `data-swap`). Ten arkusz daje tylko układ przycisków, podglądu i miniatur stron
+// — bez palety: kolory, obramowania i przyciski `.pg-scanner*` maluje arkusz strefy.
+.pg-scanner__open,
+.pg-scanner__close { display: inline-flex; align-items: center; gap: 0.375rem; }
+.pg-scanner__icon { width: 1.25rem; height: 1.25rem; }
+.pg-scanner__view { display: flex; flex-direction: column; gap: 0.75rem; }
+.pg-scanner__view[hidden] { display: none; }
 .pg-scanner__camera { display: flex; flex-direction: column; gap: 0.25rem; }
 .pg-scanner__camera[hidden] { display: none; }
 .pg-scanner__video { width: 100%; max-height: 60dvh; aspect-ratio: 210 / 297; object-fit: cover; background: #000; }

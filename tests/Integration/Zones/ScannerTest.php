@@ -64,7 +64,7 @@ class ScannerTest extends SignInTestCase
             ->assertSee('data-pg-scanner', false)
             ->assertSee('data-name="skierowanie"', false)
             ->assertSee('<option value="' . self::CAMERA_ID . '">Tracer FHD WEB007</option>', false)
-            ->assertSee('Skanuj kamerą');
+            ->assertSee('Kamera');
     }
 
     public function test_pages_must_be_jpeg_photos_within_the_limit(): void
