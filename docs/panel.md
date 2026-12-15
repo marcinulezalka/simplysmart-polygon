@@ -222,7 +222,10 @@ usunięte; nieznane jako `#id`), opis zdarzenia (`StoredEvents::label()`), kana�
   „Synchronizuj teraz” jak RPL oraz import pliku (dodaje i zmienia kody, niczego nie wycofuje) — oba
   `dictionaries.manage`. Przy imporcie odnośnik do wyszukiwarki ICD-10 w Rejestrze Systemów Kodowania Centrum
   e-Zdrowia (rsk3.ezdrowie.gov.pl, nowe okno) — stamtąd administrator pobiera eksport (ZIP albo sam XML) i wgrywa go
-  bez rozpakowywania; działa też własny plik CSV (`Icd\IcdImporter` rozpoznaje format po zawartości pliku).
+  bez rozpakowywania; działa też własny plik CSV (`Icd\IcdImporter` rozpoznaje format po zawartości pliku). Plik
+  z udanego importu zostaje na dysku `local` pod `polygon/icd10-imports/` (nazwa: data i godzina importu plus
+  oryginalna nazwa pliku) — do późniejszej weryfikacji, co dokładnie trafiło do bazy; plik, którego nie udało się
+  zaimportować, nie jest archiwizowany.
 
 Jeden kontroler na słownik w `Http\Controllers\Panel\Dictionaries`: `CountryController`, `LanguageController`,
 `CurrencyController` (lista i włączanie — wspólne `EntryDictionary`), `ExchangeRateController`, `HolidayController`,
