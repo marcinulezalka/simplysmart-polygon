@@ -20,6 +20,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\PendingRequest;
 use Simplysmart\Polygon\Contracts\SyncableDictionary;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncResult;
+use Simplysmart\Polygon\DictionarySync\DictionarySyncRunner;
 use Simplysmart\Polygon\DictionarySync\DictionaryUpsert;
 use Simplysmart\Polygon\DictionarySync\RunsThroughSyncRunner;
 use Simplysmart\Polygon\DictionarySync\TemporaryFiles;
@@ -55,7 +56,13 @@ final readonly class IcdUpdater implements SyncableDictionary
         private IcdImporter $importer,
         private DictionaryUpsert $upsert,
         private RskFileSource $rsk,
+        private DictionarySyncRunner $syncRunner,
     ) {}
+
+    protected function syncRunner(): DictionarySyncRunner
+    {
+        return $this->syncRunner;
+    }
 
     public function key(): string
     {

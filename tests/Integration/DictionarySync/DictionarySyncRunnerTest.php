@@ -252,7 +252,13 @@ final readonly class TestSyncableDictionary implements SyncableDictionary
 
     public function __construct(
         private DictionaryUpsert $upsert,
+        private DictionarySyncRunner $syncRunner,
     ) {}
+
+    protected function syncRunner(): DictionarySyncRunner
+    {
+        return $this->syncRunner;
+    }
 
     public function key(): string
     {

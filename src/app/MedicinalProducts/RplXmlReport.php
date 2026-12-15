@@ -22,6 +22,7 @@ use Illuminate\Http\Client\RequestException;
 use Simplysmart\Polygon\Contracts\MedicinalProductSource;
 use Simplysmart\Polygon\DictionarySync\TemporaryFiles;
 use Simplysmart\Polygon\Support\PolygonConfig;
+use Simplysmart\Polygon\Support\StreamingXmlReader;
 use XMLReader;
 
 /**
@@ -70,19 +71,10 @@ final readonly class RplXmlReport implements MedicinalProductSource
      */
     public function read(string $path): Generator
     {
-        $reader = new XMLReader();
-        $internalErrors = libxml_use_internal_errors(true);
-        libxml_clear_errors();
-
-        if (! $reader->open($path, null, LIBXML_NONET | LIBXML_COMPACT)) {
-            libxml_use_internal_errors($internalErrors);
-
-            throw MedicinalProductsUnavailable::because('cannot open the report file.');
-        }
-
+        $failWith = static fn(string $message): MedicinalProductsUnavailable => MedicinalProductsUnavailable::because($message);
         $seenRoot = false;
 
-        try {
+        yield from StreamingXmlReader::open($path, function (XMLReader $reader) use (&$seenRoot, $failWith): Generator {
             $more = $reader->read();
 
             while ($more) {
@@ -90,15 +82,15 @@ final readonly class RplXmlReport implements MedicinalProductSource
                     $seenRoot = true;
 
                     if ($reader->localName !== self::ROOT) {
-                        throw MedicinalProductsUnavailable::because("unexpected root element [{$reader->localName}].");
+                        throw $failWith("unexpected root element [{$reader->localName}].");
                     }
                 } elseif ($reader->nodeType === XMLReader::ELEMENT && $reader->localName === self::PRODUCT) {
                     $node = @$reader->expand();
 
                     if (! $node instanceof DOMElement) {
-                        self::failOnXmlErrors();
+                        StreamingXmlReader::failOnErrors($failWith);
 
-                        throw MedicinalProductsUnavailable::because('malformed XML: a product cannot be read.');
+                        throw $failWith('malformed XML: a product cannot be read.');
                     }
 
                     $quote = $this->product($node);
@@ -114,13 +106,7 @@ final readonly class RplXmlReport implements MedicinalProductSource
 
                 $more = $reader->read();
             }
-
-            self::failOnXmlErrors();
-        } finally {
-            $reader->close();
-            libxml_clear_errors();
-            libxml_use_internal_errors($internalErrors);
-        }
+        }, $failWith);
 
         if (! $seenRoot) {
             throw MedicinalProductsUnavailable::because('the report is empty or not XML.');
@@ -226,20 +212,6 @@ final readonly class RplXmlReport implements MedicinalProductSource
             availabilityCategory: self::attribute($node, 'kategoriaDostepnosci', self::CODE_MAX),
             deleted: strtoupper(trim($node->getAttribute('skasowane'))) === self::DELETED,
         );
-    }
-
-    /**
-     * Ucięty albo uszkodzony plik przerywa odczyt — przebieg kończy się błędem, zanim cokolwiek zostanie wycofane.
-     *
-     * @throws MedicinalProductsUnavailable
-     */
-    private static function failOnXmlErrors(): void
-    {
-        foreach (libxml_get_errors() as $error) {
-            if ($error->level >= LIBXML_ERR_ERROR) {
-                throw MedicinalProductsUnavailable::because('malformed XML at line ' . $error->line . ': ' . trim($error->message));
-            }
-        }
     }
 
     private static function attribute(DOMElement $node, string $name, int $max): ?string

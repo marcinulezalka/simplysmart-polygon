@@ -18,6 +18,7 @@ use Simplysmart\Polygon\Contracts\MedicinalProductSource;
 use Simplysmart\Polygon\Contracts\SyncableDictionary;
 use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncResult;
+use Simplysmart\Polygon\DictionarySync\DictionarySyncRunner;
 use Simplysmart\Polygon\DictionarySync\DictionaryUpsert;
 use Simplysmart\Polygon\DictionarySync\RunsThroughSyncRunner;
 use Simplysmart\Polygon\DictionarySync\TemporaryFiles;
@@ -43,7 +44,13 @@ final readonly class MedicinalProductsUpdater implements SyncableDictionary
         private MedicinalProductSource $source,
         private DictionaryUpsert $upsert,
         private DatabaseManager $database,
+        private DictionarySyncRunner $syncRunner,
     ) {}
+
+    protected function syncRunner(): DictionarySyncRunner
+    {
+        return $this->syncRunner;
+    }
 
     public function key(): string
     {

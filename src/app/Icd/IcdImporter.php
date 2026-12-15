@@ -19,6 +19,7 @@ use Simplysmart\Polygon\Database\ColumnNames;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncResult;
 use Simplysmart\Polygon\DictionarySync\DictionaryUpsert;
 use Simplysmart\Polygon\Models\IcdCode;
+use Simplysmart\Polygon\Support\StreamingXmlReader;
 use XMLReader;
 use ZipArchive;
 
@@ -207,22 +208,13 @@ final readonly class IcdImporter
      */
     private function xmlRows(string $path): Generator
     {
-        $reader = new XMLReader();
-        $internalErrors = libxml_use_internal_errors(true);
-        libxml_clear_errors();
-
-        if (! $reader->open($path, null, LIBXML_NONET | LIBXML_COMPACT)) {
-            libxml_use_internal_errors($internalErrors);
-
-            throw new RuntimeException('cannot open the XML file.');
-        }
-
-        /** @var list<array{own: string, parent: string|null, resolved: string|null, name: string}> $stack */
-        $stack = [];
-        $inName = false;
         $seenRoot = false;
 
-        try {
+        yield from StreamingXmlReader::open($path, static function (XMLReader $reader) use (&$seenRoot): Generator {
+            /** @var list<array{own: string, parent: string|null, resolved: string|null, name: string}> $stack */
+            $stack = [];
+            $inName = false;
+
             while ($reader->read()) {
                 if ($reader->nodeType === XMLReader::ELEMENT && ! $seenRoot) {
                     $seenRoot = true;
@@ -252,28 +244,10 @@ final readonly class IcdImporter
                     }
                 }
             }
-
-            self::failOnXmlErrors();
-        } finally {
-            $reader->close();
-            libxml_clear_errors();
-            libxml_use_internal_errors($internalErrors);
-        }
+        }, static fn(string $message): RuntimeException => new RuntimeException($message));
 
         if (! $seenRoot) {
             throw new RuntimeException('the file is empty or not XML.');
-        }
-    }
-
-    /**
-     * @throws RuntimeException
-     */
-    private static function failOnXmlErrors(): void
-    {
-        foreach (libxml_get_errors() as $error) {
-            if ($error->level >= LIBXML_ERR_ERROR) {
-                throw new RuntimeException('malformed XML at line ' . $error->line . ': ' . trim($error->message));
-            }
         }
     }
 
