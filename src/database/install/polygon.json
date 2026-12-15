@@ -51,7 +51,8 @@
                 "audit.view",
                 "heroes.manage",
                 "system.maintenance",
-                "whistleblowing.manage"
+                "whistleblowing.manage",
+                "peripherals.approve"
             ],
             "roles": {
                 "support": {
@@ -70,7 +71,8 @@
                     "except": [
                         "heroes.manage",
                         "system.maintenance",
-                        "whistleblowing.manage"
+                        "whistleblowing.manage",
+                        "peripherals.approve"
                     ]
                 },
                 "whistleblowing": {

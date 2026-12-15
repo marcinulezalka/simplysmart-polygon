@@ -6,6 +6,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- Stacje i urządzenia peryferyjne: zaufane urządzenie konta (komputer albo telefon) jest stacją, do której konto
+  zgłasza kamerę (z identyfikatorem z przeglądarki), skaner albo drukarkę — tabela `<strefa>_trusted_peripherals`
+  w każdej strefie (migracja dodaje ją strefom założonym wcześniej), zatwierdzanie uprawnieniem `peripherals.approve`
+  w organizacji zgłoszenia (w strefie polygon tylko hero), usuwanie przez zgłaszającego albo zatwierdzającego,
+  sekcja na stronie bezpieczeństwa (docs/strefy.md → „Stacje i urządzenia peryferyjne”).
 - Zadania konta (`AccountTasks`): opcjonalny rodzaj zadania (`Enums\TaskKind` — zwykłe / poprawka / błąd, plakietka
   obok stanu na liście zadań panelu) i dane formularza strony w chwili zgłoszenia (para nazwa/wartość, rozwijane pod
   adresem strony zgłoszenia), w `json_attributes` bez nowych kolumn tabeli.
@@ -257,6 +262,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Fixed
 
+- Strona bezpieczeństwa polygonu: odwołanie jednego zaufanego urządzenia wysyła jego token (dotąd id, więc kończyło
+  się 404).
 - Strefa bez segmentu URL (slug '') przejmuje `GET /` także wtedy, gdy projekt ma stockową trasę `/`
   w routes/web.php: `Zones\ZoneRouteRegistrar::rootRoute()` zapamiętuje trasę wejścia strefy, a `claimRoot()`
   przywraca ją po trasach aplikacji (`booted`).

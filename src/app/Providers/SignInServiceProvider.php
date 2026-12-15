@@ -26,6 +26,7 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Support\ServiceProvider;
 use Simplysmart\Polygon\Auth\Devices\DeviceTokenIssuer;
 use Simplysmart\Polygon\Auth\Devices\EloquentTrustedDeviceRepository;
+use Simplysmart\Polygon\Auth\Devices\EloquentTrustedPeripheralRepository;
 use Simplysmart\Polygon\Auth\EloquentAccountLocator;
 use Simplysmart\Polygon\Auth\EloquentAccountStore;
 use Simplysmart\Polygon\Auth\Events\AccountAccessRevoked;
@@ -46,6 +47,7 @@ use Simplysmart\Polygon\Contracts\AccountStore;
 use Simplysmart\Polygon\Contracts\CurrentZone;
 use Simplysmart\Polygon\Contracts\LoginChallengeRepository;
 use Simplysmart\Polygon\Contracts\TrustedDeviceRepository;
+use Simplysmart\Polygon\Contracts\TrustedPeripheralRepository;
 use Simplysmart\Polygon\Security\HmacKey;
 use Simplysmart\Polygon\Http\SignInRoutes;
 use Simplysmart\Polygon\Zones\ZoneRedirects;
@@ -66,6 +68,7 @@ final class SignInServiceProvider extends ServiceProvider
         $this->app->bind(AccountStore::class, EloquentAccountStore::class);
         $this->app->bind(LoginChallengeRepository::class, EloquentLoginChallengeRepository::class);
         $this->app->bind(TrustedDeviceRepository::class, EloquentTrustedDeviceRepository::class);
+        $this->app->bind(TrustedPeripheralRepository::class, EloquentTrustedPeripheralRepository::class);
         $this->app->singleton(LoginCodeGenerator::class, fn(Application $app): LoginCodeGenerator => new LoginCodeGenerator($app->make(HmacKey::class)->value));
         $this->app->singleton(DeviceTokenIssuer::class, fn(Application $app): DeviceTokenIssuer => new DeviceTokenIssuer($app->make(HmacKey::class)->value));
     }

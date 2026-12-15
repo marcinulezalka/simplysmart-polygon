@@ -24,16 +24,19 @@ use Simplysmart\Polygon\Http\Controllers\Account\ProfileController;
 use Simplysmart\Polygon\Http\Controllers\Account\RecoveryEmailController;
 use Simplysmart\Polygon\Http\Controllers\Account\ScreenLockController;
 use Simplysmart\Polygon\Http\Controllers\Account\SecurityController;
+use Simplysmart\Polygon\Auth\Devices\PeripheralApproval;
 use Simplysmart\Polygon\Http\Controllers\Account\TrustedDeviceController;
+use Simplysmart\Polygon\Http\Controllers\Account\TrustedPeripheralController;
 use Simplysmart\Polygon\Zones\AccessTier;
 use Simplysmart\Polygon\Zones\ZoneDefinition;
+use Simplysmart\Polygon\Zones\ZonePermission;
 use Simplysmart\Polygon\Zones\ZoneView;
 
 /**
  * Trasy konta zalogowanego w strefie (poziom Authenticated, pod `account/`): przełączenie organizacji kontekstu, blokada
  * i odblokowanie ekranu oraz strona
  * bezpieczeństwa — zmiana PIN-u, zapasowy adres e-mail, w strefie z zaufanymi urządzeniami ich odwołanie i wylogowanie
- * wszędzie (dawne `pin` i `devices` przekierowują do sekcji strony). Każda zmiana ma limit `polygon.sign-in`. Adres
+ * wszędzie, a w niej urządzenia peryferyjne stacji (dawne `pin` i `devices` przekierowują do sekcji strony). Każda zmiana ma limit `polygon.sign-in`. Adres
  * strony bezpieczeństwa to `auth.security_path` strefy (Auth\ZoneAuthSettings, domyślnie `security`) — nazwa trasy
  * (self::SECURITY) zostaje ta sama niezależnie od adresu, więc wszystkie odesłania do niej (ta klasa, nawigacja
  * stref, maile o nowym zaufanym urządzeniu) nie potrzebują zmian przy jego nadpisaniu.
@@ -64,6 +67,14 @@ final readonly class AccountRoutes
     public const string DEVICES_REVOKE = 'account.devices.revoke';
 
     public const string DEVICES_REVOKE_ALL = 'account.devices.revoke-all';
+
+    /** Urządzenia peryferyjne stacji (Http\Controllers\Account\TrustedPeripheralController): zgłoszenie na bieżącej
+     * stacji (POST), zatwierdzenie (PUT, uprawnienie Auth\Devices\PeripheralApproval::PERMISSION) i usunięcie (DELETE). */
+    public const string PERIPHERALS_STORE = 'account.devices.peripherals.store';
+
+    public const string PERIPHERALS_APPROVE = 'account.devices.peripherals.approve';
+
+    public const string PERIPHERALS_DESTROY = 'account.devices.peripherals.destroy';
 
     /** Strona bezpieczeństwa: PIN, zapasowy adres, zaufane urządzenia, wylogowanie wszędzie. */
     public const string SECURITY = 'account.security';
@@ -157,6 +168,9 @@ final readonly class AccountRoutes
                 $this->router->get('devices', [SecurityController::class, 'section'])->defaults('section', self::SECTION_DEVICES)->name(self::DEVICES);
                 $this->router->delete('devices', [TrustedDeviceController::class, 'destroyAll'])->middleware($throttle)->name(self::DEVICES_REVOKE_ALL);
                 $this->router->delete('devices/{device}', [TrustedDeviceController::class, 'destroy'])->middleware($throttle)->name(self::DEVICES_REVOKE);
+                $this->router->post('devices/peripherals', [TrustedPeripheralController::class, 'store'])->middleware($throttle)->name(self::PERIPHERALS_STORE);
+                $this->router->put('devices/peripherals/{peripheral}/approval', [TrustedPeripheralController::class, 'approve'])->middleware([$throttle, ZonePermission::middleware(PeripheralApproval::PERMISSION)])->name(self::PERIPHERALS_APPROVE);
+                $this->router->delete('devices/peripherals/{peripheral}', [TrustedPeripheralController::class, 'destroy'])->middleware($throttle)->name(self::PERIPHERALS_DESTROY);
             }
         });
     }

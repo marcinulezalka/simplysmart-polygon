@@ -26,6 +26,7 @@ return [
         'heroes' => ['manage' => 'Zarządzanie superadministratorami'],
         'system' => ['maintenance' => 'Konserwacja systemu'],
         'whistleblowing' => ['manage' => 'Rejestr zgłoszeń sygnalistów'],
+        'peripherals' => ['approve' => 'Zatwierdzanie urządzeń peryferyjnych stacji (kamery, skanery, drukarki)'],
     ],
 
 ];

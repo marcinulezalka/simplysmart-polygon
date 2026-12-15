@@ -58,7 +58,7 @@ class FullHistoryTest extends TestCase
     }
 
     /**
-     * Tabele techniczne aplikacji i tabele logowania (kody, sesje, zaufane urządzenia) każdej zarejestrowanej strefy
+     * Tabele techniczne aplikacji i tabele logowania (kody, sesje, zaufane urządzenia i ich urządzenia peryferyjne) każdej zarejestrowanej strefy
      * z kontami; konta strefy mają historię.
      *
      * @return list<string>
@@ -69,7 +69,7 @@ class FullHistoryTest extends TestCase
 
         foreach ($this->app->make(ZoneRegistry::class)->all() as $zone) {
             if ($zone->model !== null) {
-                foreach ([ZoneTable::LoginChallenges, ZoneTable::Sessions, ZoneTable::TrustedDevices] as $table) {
+                foreach ([ZoneTable::LoginChallenges, ZoneTable::Sessions, ZoneTable::TrustedDevices, ZoneTable::TrustedPeripherals] as $table) {
                     $tables[] = $table->for($zone->name);
                 }
             }

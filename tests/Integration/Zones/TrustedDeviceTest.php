@@ -31,8 +31,6 @@ use Simplysmart\Polygon\Tests\Fixtures\Zones\BetaAccount;
  */
 class TrustedDeviceTest extends SignInTestCase
 {
-    private const string COOKIE = 'alpha_device';
-
     public function test_remembered_device_skips_the_code_but_still_needs_the_pin(): void
     {
         $account = $this->account(AlphaAccount::class, pin: self::PIN);
@@ -42,7 +40,7 @@ class TrustedDeviceTest extends SignInTestCase
         Mail::assertQueued(NewTrustedDeviceMail::class, fn(NewTrustedDeviceMail $mail): bool => $mail->hasTo(self::EMAIL));
 
         $this->post(route('alpha.auth.logout'));
-        $this->withCookie(self::COOKIE, $cookie)->requestCode()->assertRedirect(route('alpha.auth.pin'));
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode()->assertRedirect(route('alpha.auth.pin'));
         Mail::assertSent(LoginCodeMail::class, 1);
 
         $this->submitPin(self::PIN)->assertRedirect('/alpha/dashboard');
@@ -64,7 +62,7 @@ class TrustedDeviceTest extends SignInTestCase
 
         $this->requestCode();
         $this->submitCode($this->sentCode());
-        $this->submitPin(self::PIN)->assertRedirect('/alpha/dashboard')->assertCookieMissing(self::COOKIE);
+        $this->submitPin(self::PIN)->assertRedirect('/alpha/dashboard')->assertCookieMissing(self::DEVICE_COOKIE);
 
         $this->assertDatabaseCount('alpha_trusted_devices', 0);
     }
@@ -77,8 +75,8 @@ class TrustedDeviceTest extends SignInTestCase
 
         $this->assertDatabaseMissing('alpha_trusted_devices', ['validator_hash' => $validator]);
         $this->post(route('alpha.auth.logout'));
-        $response = $this->withCookie(self::COOKIE, $cookie)->requestCode();
-        $rotated = (string) $response->getCookie(self::COOKIE)?->getValue();
+        $response = $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode();
+        $rotated = (string) $response->getCookie(self::DEVICE_COOKIE)?->getValue();
 
         $this->assertStringStartsWith($selector . '.', $rotated);
         $this->assertNotSame($cookie, $rotated);
@@ -89,9 +87,9 @@ class TrustedDeviceTest extends SignInTestCase
         $account = $this->account(AlphaAccount::class, pin: self::PIN);
         $cookie = $this->signInRemembering();
         $this->post(route('alpha.auth.logout'));
-        $this->withCookie(self::COOKIE, $cookie)->requestCode();
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode();
 
-        $this->withCookie(self::COOKIE, $cookie)->requestCode()->assertRedirect(route('alpha.auth.code'));
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode()->assertRedirect(route('alpha.auth.code'));
 
         $this->assertSame(0, DB::table('alpha_trusted_devices')->whereNull('revoked_at')->count());
         $this->assertSame(1, $account->fresh()?->authEpoch());
@@ -105,7 +103,7 @@ class TrustedDeviceTest extends SignInTestCase
         $cookie = $this->signInRemembering();
         $this->post(route('alpha.auth.logout'));
 
-        $this->withCookie(self::COOKIE, $cookie)->requestCode('other@example.com')->assertRedirect(route('alpha.auth.code'));
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode('other@example.com')->assertRedirect(route('alpha.auth.code'));
 
         $this->assertSame(1, DB::table('alpha_trusted_devices')->whereNull('revoked_at')->count());
     }
@@ -118,7 +116,7 @@ class TrustedDeviceTest extends SignInTestCase
 
         $this->travel(31)->days();
 
-        $this->withCookie(self::COOKIE, $cookie)->requestCode()->assertRedirect(route('alpha.auth.code'));
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode()->assertRedirect(route('alpha.auth.code'));
     }
 
     public function test_another_browser_ends_the_trust(): void
@@ -128,7 +126,7 @@ class TrustedDeviceTest extends SignInTestCase
         $this->post(route('alpha.auth.logout'));
 
         $this->withHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 Safari/537.36')
-            ->withCookie(self::COOKIE, $cookie)
+            ->withCookie(self::DEVICE_COOKIE, $cookie)
             ->requestCode()
             ->assertRedirect(route('alpha.auth.code'));
 
@@ -141,7 +139,7 @@ class TrustedDeviceTest extends SignInTestCase
         $cookie = $this->signInRemembering();
         $this->post(route('alpha.auth.logout'));
 
-        $this->withCookie(self::COOKIE, $cookie)->requestCode();
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode();
         $this->post(route('alpha.auth.code.store'), ['code' => '000000', 'remember_device' => '1'])->assertRedirect(route('alpha.auth.login'));
         $this->assertDatabaseCount('alpha_trusted_devices', 1);
     }
@@ -175,7 +173,7 @@ class TrustedDeviceTest extends SignInTestCase
         $cookie = $this->signInRemembering();
         $this->post(route('alpha.auth.logout'));
 
-        $this->withCookie(self::COOKIE, $cookie)->requestCode();
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->requestCode();
 
         foreach (range(1, 5) as $attempt) {
             $this->submitPin('000000');
@@ -190,7 +188,7 @@ class TrustedDeviceTest extends SignInTestCase
 
         $this->requestCode();
         $this->post(route('alpha.auth.code.store'), ['code' => $this->sentCode(), 'remember_device' => '1']);
-        $cookie = $this->submitPin(self::PIN)->getCookie(self::COOKIE, decrypt: false);
+        $cookie = $this->submitPin(self::PIN)->getCookie(self::DEVICE_COOKIE, decrypt: false);
 
         $this->assertNotNull($cookie);
         $this->assertTrue($cookie->isHttpOnly());
@@ -206,8 +204,8 @@ class TrustedDeviceTest extends SignInTestCase
         $cookie = $this->signInRemembering();
         $token = $this->deviceToken();
 
-        $this->withCookie(self::COOKIE, $cookie)->get('/alpha/account/security')->assertOk()->assertViewHas('currentSelector', fn(?string $selector): bool => $selector !== null);
-        $this->delete('/alpha/account/devices/' . $token)->assertRedirect('/alpha/account/security#devices')->assertCookieExpired(self::COOKIE);
+        $this->withCookie(self::DEVICE_COOKIE, $cookie)->get('/alpha/account/security')->assertOk()->assertViewHas('currentSelector', fn(?string $selector): bool => $selector !== null);
+        $this->delete('/alpha/account/devices/' . $token)->assertRedirect('/alpha/account/security#devices')->assertCookieExpired(self::DEVICE_COOKIE);
 
         $this->assertNotNull(DB::table('alpha_trusted_devices')->value('revoked_at'));
         $this->assertAuthenticatedAs($account, 'alpha');
@@ -271,17 +269,5 @@ class TrustedDeviceTest extends SignInTestCase
         $this->assertIsString($token);
 
         return $token;
-    }
-
-    /**
-     * Pełne logowanie z zapamiętaniem urządzenia; zwraca wartość ciasteczka urządzenia (selector.validator).
-     */
-    private function signInRemembering(): string
-    {
-        $this->requestCode();
-        $this->post(route('alpha.auth.code.store'), ['code' => $this->sentCode(), 'remember_device' => '1'])->assertRedirect(route('alpha.auth.pin'));
-        $response = $this->submitPin(self::PIN)->assertRedirect('/alpha/dashboard');
-
-        return (string) $response->getCookie(self::COOKIE)?->getValue();
     }
 }

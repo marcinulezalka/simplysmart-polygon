@@ -17,10 +17,12 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 use Simplysmart\Polygon\Auth\AccountColumns;
+use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Zones\ZoneTable;
 
 /**
- * Schemat tabel strefy z logowaniem (konta, kody logowania, sesje, zaufane urządzenia), jednakowy dla każdej strefy.
+ * Schemat tabel strefy z logowaniem (konta, kody logowania, sesje, zaufane urządzenia i ich urządzenia
+ * peryferyjne), jednakowy dla każdej strefy.
  *
  * Migracja strefy: `app(ZoneTables::class)->create('shop')` w up() i `->drop('shop')` w down().
  * Konta mają pełny standard tabel danych: kolumny Columns::base()/closing() (soft delete, checksum,
@@ -30,6 +32,16 @@ use Simplysmart\Polygon\Zones\ZoneTable;
 final readonly class ZoneTables
 {
     public const string ACCOUNT_FOREIGN_KEY = 'account_id';
+
+    /** Stacja (zaufane urządzenie) urządzenia peryferyjnego. */
+    public const string STATION_FOREIGN_KEY = 'trusted_device_id';
+
+    /** Konto, które zatwierdziło urządzenie peryferyjne. */
+    public const string APPROVER_FOREIGN_KEY = 'approved_by';
+
+    /** Krótka nazwa indeksu zgłoszeń do zatwierdzenia: domyślna (`…_organization_id_approved_at_index`) przekracza
+     * 64 znaki MySQL przy dłuższej nazwie strefy (np. `board_client`). */
+    private const string APPROVAL_INDEX_SUFFIX = '_approval_index';
 
     public function __construct(
         private DatabaseManager $connections,
@@ -59,12 +71,26 @@ final readonly class ZoneTables
         $schema->create(ZoneTable::TrustedDevices->for($zone), static function (Blueprint $table) use ($zone): void {
             self::trustedDeviceColumns($table, ZoneTable::Accounts->for($zone));
         });
+
+        $this->createPeripherals($zone);
+    }
+
+    /**
+     * Tabela urządzeń peryferyjnych stacji strefy (`<strefa>_trusted_peripherals`); create() tworzy ją razem z resztą,
+     * a strefom sprzed jej wprowadzenia dodaje ją migracja polygonu `create_zone_trusted_peripherals_tables`.
+     */
+    public function createPeripherals(string $zone): void
+    {
+        $this->schema()->create(ZoneTable::TrustedPeripherals->for($zone), static function (Blueprint $table) use ($zone): void {
+            self::trustedPeripheralColumns($table, ZoneTable::Accounts->for($zone), ZoneTable::TrustedDevices->for($zone));
+        });
     }
 
     public function drop(string $zone): void
     {
         $schema = $this->schema();
 
+        $schema->dropIfExists(ZoneTable::TrustedPeripherals->for($zone));
         $schema->dropIfExists(ZoneTable::TrustedDevices->for($zone));
         $schema->dropIfExists(ZoneTable::Sessions->for($zone));
         $schema->dropIfExists(ZoneTable::LoginChallenges->for($zone));
@@ -140,6 +166,29 @@ final readonly class ZoneTables
         $table->timestamp('expires_at');
         $table->timestamp('revoked_at')->nullable();
         $table->index([self::ACCOUNT_FOREIGN_KEY, 'revoked_at']);
+    }
+
+    /**
+     * Urządzenia peryferyjne (kamera, skaner, drukarka) zaufanego urządzenia — stacji: `token` to klucz w URL,
+     * `account_id` zgłosił urządzenie, `organization_id` to organizacja kontekstu zgłoszenia (w niej zatwierdza
+     * konto z uprawnieniem `peripherals.approve`; null — konto bez organizacji), `hardware_id` to identyfikator
+     * kamery z przeglądarki (`MediaDeviceInfo.deviceId`), `approved_at`/`approved_by` — zatwierdzenie. Odwołanie
+     * lub usunięcie stacji usuwa jej urządzenia (cascade).
+     */
+    public static function trustedPeripheralColumns(Blueprint $table, string $accountsTable, string $devicesTable): void
+    {
+        $table->ulid('id')->primary();
+        $table->string('token', 64)->unique();
+        $table->foreignUlid(self::STATION_FOREIGN_KEY)->constrained($devicesTable)->cascadeOnDelete();
+        $table->foreignId(self::ACCOUNT_FOREIGN_KEY)->constrained($accountsTable)->cascadeOnDelete();
+        $table->unsignedBigInteger(Organization::FOREIGN_KEY)->nullable();
+        $table->string('kind', 16);
+        $table->string('name');
+        $table->string('hardware_id')->nullable();
+        $table->timestamp('created_at')->nullable();
+        $table->timestamp('approved_at')->nullable();
+        $table->foreignId(self::APPROVER_FOREIGN_KEY)->nullable()->constrained($accountsTable)->nullOnDelete();
+        $table->index([Organization::FOREIGN_KEY, 'approved_at'], $table->getTable() . self::APPROVAL_INDEX_SUFFIX);
     }
 
     /**

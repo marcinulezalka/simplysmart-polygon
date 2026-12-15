@@ -98,7 +98,8 @@ instalacji strefy) albo `add('<strefa>', fn () => …)` z własnym `Contracts\Zo
 | `mail.views` | prefiks widoków maili (`shop::mail`) |
 
 Model kont: `final class ShopAccount extends ZoneAccount { protected $table = 'shop_accounts'; protected string $guard_name = 'shop'; }`,
-tabele z migracji paczki: `ZoneTables::create('shop')` / `drop('shop')` (konta, kody logowania, sesje, zaufane urządzenia).
+tabele z migracji paczki: `ZoneTables::create('shop')` / `drop('shop')` (konta, kody logowania, sesje, zaufane urządzenia
+i ich urządzenia peryferyjne).
 
 ## Trasy
 
@@ -132,6 +133,27 @@ Akcje sekcji wracają na stronę `security` z kotwicą sekcji. Strefa z własną
 `'security_pages' => ['pin' => 'account.security.pin.edit']` (sekcje `pin`, `recovery`, `devices`; nazwa trasy bez prefiksu
 strefy) — wracają tam akcje sekcji, dawne adresy `account/pin` i `account/devices` oraz link z maila o nowym urządzeniu
 (`Http\SecurityPage`), więc strefa nie powtarza kontrolerów.
+
+### Stacje i urządzenia peryferyjne
+
+Stacja to zaufane urządzenie konta (komputer albo telefon z przeglądarką). Urządzenia peryferyjne stacji — kamera, skaner,
+drukarka (`Enums\PeripheralKind`) — są w tabeli `<strefa>_trusted_peripherals` (`ZoneTables::trustedPeripheralColumns()`;
+strefom założonym wcześniej dodaje ją migracja `create_zone_trusted_peripherals_tables`), w sekcji `devices`:
+
+- **Zgłoszenie** (`POST account/devices/peripherals`, `account.devices.peripherals.store`, pola `kind`, `name`,
+  `hardware_id`): tylko z bieżącej stacji (`Auth\Devices\CurrentStation` — ciasteczko urządzenia ze zgodnym validatorem,
+  bez rotacji); inaczej błąd pola `kind`. Kamera wymaga `hardware_id` (`MediaDeviceInfo.deviceId` z przeglądarki, jedyny
+  rodzaj, który przeglądarka wykrywa i uruchamia); skaner i drukarka to wpis ewidencyjny z nazwą. Urządzenie już
+  zgłoszone na stacji się nie powtarza (`Auth\Devices\RegisterPeripheral`). Zgłoszenie zapisuje organizację kontekstu.
+- **Zatwierdzenie** (`PUT account/devices/peripherals/{token}/approval`): uprawnienie `peripherals.approve`
+  (`Auth\Devices\PeripheralApproval::PERMISSION`, w strefie polygon `PolygonPermission::PeripheralsApprove` tylko dla hero,
+  w strefie paczki przypisane w jej pliku instalacji, np. właścicielowi) i ta sama organizacja kontekstu co zgłoszenie;
+  urządzenie innej organizacji to 404.
+- **Usunięcie** (`DELETE account/devices/peripherals/{token}`): zgłaszający albo zatwierdzający z organizacji zgłoszenia.
+- Urządzenia żyją tyle co stacja: odczyty widzą tylko urządzenia aktywnych stacji, a `polygon:auth:prune` usuwa je razem
+  z nieaktywną stacją (cascade).
+- Widok dostaje z `Auth\Devices\TrustedPeripheralsOverview`: `peripherals` (urządzenia stacji konta), `pendingPeripherals`
+  (zgłoszenia do zatwierdzenia albo null bez uprawnienia), `currentStation` i `peripheralKinds`.
 
 Strefa, której `auth.steps` ma `PinStep` bez `PinSetupStep`, definiuje PIN po zalogowaniu (`ZoneAuthSettings::definesPinInAccount()`,
 `Auth\MissingPin`): konto bez PIN-u (pierwsze logowanie albo po resecie) wchodzi samym kodem z e-maila i trafia na stronę
@@ -346,7 +368,8 @@ Bez JS zostaje zwykłe pole. Podgląd: Preview → „Klawiatura numeryczna PIN-
 
 - `<strefa>:account:create {email} {name} [--role=*] [--organization=<klucz>=<rola>,…]* [--default-organization=<klucz>] [--skip-existing]` — podklasa `Console\Commands\CreateZoneAccountCommand`
   (ustawia `$name`, `$description`, `zoneName()`); akcja `Auth\CreateZoneAccount`.
-- `polygon:auth:prune` (co godzinę) — usuwa wygasłe kody logowania i nieaktywne zaufane urządzenia stref.
+- `polygon:auth:prune` (co godzinę) — usuwa wygasłe kody logowania i nieaktywne zaufane urządzenia stref (z ich
+  urządzeniami peryferyjnymi).
 - Role i uprawnienia strefy z plików instalacji ([instalacja.md](instalacja.md)).
 
 ## Testy paczki strefy

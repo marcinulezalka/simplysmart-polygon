@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Zones;
 
+use Simplysmart\Polygon\Auth\Devices\PeripheralApproval;
 use Simplysmart\Polygon\Contracts\HasLabel;
 use Simplysmart\Polygon\Localization\PackageText;
 
@@ -40,6 +41,7 @@ enum PolygonPermission: string implements HasLabel
     case HeroesManage = 'heroes.manage';
     case SystemMaintenance = 'system.maintenance';
     case WhistleblowingManage = 'whistleblowing.manage';
+    case PeripheralsApprove = PeripheralApproval::PERMISSION;
 
     public function label(): string
     {

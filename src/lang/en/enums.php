@@ -120,6 +120,11 @@ return [
         'fix' => 'Fix',
         'bug' => 'Bug',
     ],
+    'peripheral_kind' => [
+        'camera' => 'Camera',
+        'scanner' => 'Scanner',
+        'printer' => 'Printer',
+    ],
     'consent_decision' => [
         'accepted' => 'Accepted all',
         'rejected' => 'Necessary only',

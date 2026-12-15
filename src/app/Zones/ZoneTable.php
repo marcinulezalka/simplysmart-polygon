@@ -26,6 +26,8 @@ enum ZoneTable: string
 
     case TrustedDevices = 'trusted_devices';
 
+    case TrustedPeripherals = 'trusted_peripherals';
+
     public function for(string $zone): string
     {
         return $zone . '_' . $this->value;

@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Simplysmart\Polygon\Auth\AccessRevocationReason;
 use Simplysmart\Polygon\Auth\Devices\TrustedDevicesOverview;
+use Simplysmart\Polygon\Auth\Devices\TrustedPeripheralsOverview;
 use Simplysmart\Polygon\Auth\PinFormSettings;
 use Simplysmart\Polygon\Auth\Recovery\RecoveryEmailRegistration;
 use Simplysmart\Polygon\Auth\RevokeAccountAccess;
@@ -33,7 +34,7 @@ use Simplysmart\Polygon\Zones\ZoneView;
 /**
  * Bezpieczeństwo zalogowanego konta na jednej stronie: zmiana PIN-u (sekcja `pin`), zapasowy adres e-mail
  * (sekcja `recovery`, RecoveryEmailController), zaufane urządzenia
- * (sekcja `devices`, gdy strefa je ma) i wylogowanie ze wszystkich urządzeń; widok ekranu ZoneView::Security strefy.
+ * (sekcja `devices`, gdy strefa je ma, z urządzeniami peryferyjnymi stacji) i wylogowanie ze wszystkich urządzeń; widok ekranu ZoneView::Security strefy.
  * Dawne adresy sekcji (`account.pin`, `account.devices`) przekierowują do miejsca sekcji (Http\SecurityPage).
  */
 final readonly class SecurityController
@@ -45,7 +46,7 @@ final readonly class SecurityController
         private SecurityPage $page,
     ) {}
 
-    public function show(Request $request, TrustedDevicesOverview $devices, PinFormSettings $pin, RecoveryEmailRegistration $recovery): View
+    public function show(Request $request, TrustedDevicesOverview $devices, TrustedPeripheralsOverview $peripherals, PinFormSettings $pin, RecoveryEmailRegistration $recovery): View
     {
         $zone = $this->zone->get();
         $account = $this->account->require();
@@ -55,6 +56,7 @@ final readonly class SecurityController
             'account' => $account,
             ...$pin->toArray(),
             ...$devices->forRequest($request),
+            ...$peripherals->forRequest($request),
             'recoveryEmail' => $account->recoveryEmail(),
             'pendingRecoveryEmail' => $recovery->pending($request),
         ]);

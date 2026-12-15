@@ -24,6 +24,9 @@ abstract class SignInTestCase extends ZoneTestCase
 {
     protected const string PIN = '159357';
 
+    /** Ciasteczko zaufanego urządzenia strefy alpha. */
+    protected const string DEVICE_COOKIE = 'alpha_device';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -81,5 +84,17 @@ abstract class SignInTestCase extends ZoneTestCase
     protected function submitPin(string $pin): TestResponse
     {
         return $this->post(route('alpha.auth.pin.store'), ['pin' => $pin]);
+    }
+
+    /**
+     * Pełne logowanie z zapamiętaniem urządzenia; zwraca wartość ciasteczka urządzenia (selector.validator).
+     */
+    protected function signInRemembering(): string
+    {
+        $this->requestCode();
+        $this->post(route('alpha.auth.code.store'), ['code' => $this->sentCode(), 'remember_device' => '1'])->assertRedirect(route('alpha.auth.pin'));
+        $response = $this->submitPin(self::PIN)->assertRedirect('/alpha/dashboard');
+
+        return (string) $response->getCookie(self::DEVICE_COOKIE)?->getValue();
     }
 }

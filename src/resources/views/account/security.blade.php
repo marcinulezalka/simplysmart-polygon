@@ -95,7 +95,7 @@
                                 — {{ text('account.device_last_used') }}: {{ local_date($device->lastUsedAt) }}
                             @endif
                             — {{ text('account.device_expires') }}: {{ local_date($device->expiresAt) }}
-                            <form method="POST" action="{{ route($zone->routeName('account.devices.revoke'), $device->id) }}">
+                            <form method="POST" action="{{ route($zone->routeName('account.devices.revoke'), $device->token) }}">
                                 @csrf
                                 @method('DELETE')
                                 <button class="pg-sign-in__link" type="submit">{{ text('account.device_revoke') }}</button>
@@ -108,6 +108,72 @@
                     @method('DELETE')
                     <button class="pg-sign-in__link" type="submit">{{ text('account.devices_revoke_all') }}</button>
                 </form>
+            @endif
+        </section>
+
+        <section>
+            <h2>{{ text('account.peripherals.title') }}</h2>
+            @if ($peripherals === [])
+                <p>{{ text('account.peripherals.empty') }}</p>
+            @else
+                <ul>
+                    @foreach ($peripherals as $peripheral)
+                        <li>
+                            {{ $peripheral->kind->label() }}: {{ $peripheral->name }}
+                            — {{ text('account.peripherals.station') }}: {{ $peripheral->stationName }}
+                            — {{ $peripheral->approvedAt === null ? text('account.peripherals.pending') : text('account.peripherals.approved_at') . ': ' . local_date($peripheral->approvedAt) }}
+                            <form method="POST" action="{{ route($zone->routeName('account.devices.peripherals.destroy'), $peripheral->token) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button class="pg-sign-in__link" type="submit">{{ text('account.peripherals.remove') }}</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($currentStation !== null)
+                <form method="POST" action="{{ route($zone->routeName('account.devices.peripherals.store')) }}">
+                    @csrf
+                    <label for="peripheral_kind">{{ text('account.peripherals.kind') }}</label>
+                    <select id="peripheral_kind" name="kind">
+                        @foreach ($peripheralKinds as $kind)
+                            <option value="{{ $kind->value }}">{{ $kind->label() }}</option>
+                        @endforeach
+                    </select>
+                    <x-polygon::sign-in.field id="peripheral_name" name="name" :label="text('account.peripherals.name')" required />
+                    <x-polygon::sign-in.field id="peripheral_hardware_id" name="hardware_id" :label="text('account.peripherals.hardware_id')" />
+                    <x-polygon::sign-in.submit>{{ text('account.peripherals.report') }}</x-polygon::sign-in.submit>
+                </form>
+            @else
+                <p>{{ text('account.peripherals.not_a_station') }}</p>
+            @endif
+
+            @if ($pendingPeripherals !== null)
+                <h3>{{ text('account.peripherals.pending_title') }}</h3>
+                @if ($pendingPeripherals === [])
+                    <p>{{ text('account.peripherals.pending_empty') }}</p>
+                @else
+                    <ul>
+                        @foreach ($pendingPeripherals as $peripheral)
+                            <li>
+                                {{ $peripheral->kind->label() }}: {{ $peripheral->name }}
+                                — {{ text('account.peripherals.station') }}: {{ $peripheral->stationName }}
+                                — {{ text('account.peripherals.reported_by') }}: {{ $peripheral->accountName }}
+                                <form method="POST" action="{{ route($zone->routeName('account.devices.peripherals.approve'), $peripheral->token) }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <button class="pg-sign-in__link" type="submit">{{ text('account.peripherals.approve') }}</button>
+                                </form>
+                                <form method="POST" action="{{ route($zone->routeName('account.devices.peripherals.destroy'), $peripheral->token) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="pg-sign-in__link" type="submit">{{ text('account.peripherals.remove') }}</button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             @endif
         </section>
     @endif
