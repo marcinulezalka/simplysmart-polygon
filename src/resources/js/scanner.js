@@ -9,11 +9,13 @@
 
 /**
  * Skaner dokumentów kamerą stacji (docs/strefy.md → „Skaner dokumentów”, komponent `<x-polygon::scanner>`). Przycisk
- * `[data-pg-scanner-open]` otwiera okno z podglądem zatwierdzonej kamery (`deviceId` z listy `[data-pg-scanner-camera]`,
- * 1920 × 1080, gdy kamera pozwala); „Zrób zdjęcie strony” dodaje klatkę jako JPEG do listy stron (miniatury z obrotem
- * o 90° i usuwaniem, najwyżej `data-max-pages`), „Zapisz PDF” wysyła strony (`pages[]`, `name`) pod `data-url` i dostaje
- * PDF. Z korzenia idzie wtedy anulowalne zdarzenie `pg-scanner:pdf` (`detail.file` — File `<name>.pdf`); bez anulowania
- * plik się pobiera. Zamknięcie okna (także Esc) zatrzymuje kamerę; zapisane strony znikają po udanym zapisie.
+ * `[data-pg-scanner-open]` otwiera okno z podglądem zatwierdzonej kamery (`deviceId` z listy `[data-pg-scanner-camera]`),
+ * kadrowanym do proporcji kartki A4 (jak wizjer aparatu w telefonie), w najwyższej rozdzielczości, na jaką kamera
+ * pozwala; „Zrób zdjęcie strony” dodaje klatkę — przyciętą do tych samych proporcji — jako JPEG do listy stron
+ * (miniatury z obrotem o 90° i usuwaniem, najwyżej `data-max-pages`), „Zapisz PDF” wysyła strony (`pages[]`, `name`)
+ * pod `data-url` i dostaje PDF. Z korzenia idzie wtedy anulowalne zdarzenie `pg-scanner:pdf` (`detail.file` — File
+ * `<name>.pdf`); bez anulowania plik się pobiera. Zamknięcie okna (także Esc) zatrzymuje kamerę; zapisane strony
+ * znikają po udanym zapisie.
  *
  * @param {{ root?: string }} [options]
  */
@@ -21,6 +23,7 @@ export function initScanner(options = {}) {
     const { root: rootSelector = '[data-pg-scanner]' } = options;
     const JPEG = 'image/jpeg';
     const QUALITY = 0.9;
+    const PAGE_RATIO = 210 / 297; // kartka A4 w pionie (szerokość / wysokość), jak wizjer skanera w telefonie
     const PDF_EVENT = 'pg-scanner:pdf';
 
     const text = (root, key, replacements = {}) => Object.entries(replacements).reduce(
@@ -138,7 +141,12 @@ export function initScanner(options = {}) {
 
             try {
                 stream = await navigator.mediaDevices.getUserMedia({
-                    video: { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    video: {
+                        deviceId: { exact: deviceId },
+                        aspectRatio: { ideal: PAGE_RATIO },
+                        width: { ideal: Math.round(1920 * PAGE_RATIO) },
+                        height: { ideal: 1920 },
+                    },
                     audio: false,
                 });
                 video.srcObject = stream;
@@ -158,10 +166,17 @@ export function initScanner(options = {}) {
                 return;
             }
 
+            const frameWidth = video.videoWidth;
+            const frameHeight = video.videoHeight;
+            const cropWidth = frameWidth / frameHeight > PAGE_RATIO ? Math.round(frameHeight * PAGE_RATIO) : frameWidth;
+            const cropHeight = cropWidth === frameWidth ? Math.round(frameWidth / PAGE_RATIO) : frameHeight;
+            const cropX = Math.round((frameWidth - cropWidth) / 2);
+            const cropY = Math.round((frameHeight - cropHeight) / 2);
+
             const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            canvas.width = cropWidth;
+            canvas.height = cropHeight;
+            canvas.getContext('2d').drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
             pages.push({ blob: await canvasBlob(canvas), url: '' });
             say('');
             render();

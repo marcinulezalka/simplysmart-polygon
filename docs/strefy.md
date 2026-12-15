@@ -376,7 +376,7 @@ kolory i to, co robi z gotowym plikiem.
 | Dostęp | `Scanner\ScannerAccess` — zatwierdzone kamery bieżącej stacji; bez nich wskazówka z odnośnikiem do sekcji urządzeń (`hint="false"` — nic) | — |
 | PDF | POST `account/scanner` (`account.scanner`, `ScannerController`): pola `pages[]` (JPEG) i `name`, limity `polygon.scanner` (`SCANNER_MAX_PAGES`, domyślnie 30; `SCANNER_MAX_PAGE_KB`, domyślnie 2048), bez stacji z zatwierdzoną kamerą 403; `Scanner\ScannedDocument` (widok `polygon::scanner.pdf`) | — |
 | Układ | `resources/scss/scanner.scss` (`Scanner\ScannerAssets::ENTRIES`, `@packageAssets`) | kolory klas `.pg-scanner*` |
-| Zachowanie | `resources/js/scanner.js` (`initScanner()`): okno `<dialog>`, podgląd 1920 × 1080 wybranej kamery (`deviceId` z listy), miniatury stron z obrotem i usuwaniem | wywołanie z wejścia JS strefy |
+| Zachowanie | `resources/js/scanner.js` (`initScanner()`): okno `<dialog>`, podgląd wybranej kamery (`deviceId` z listy) w jak najwyższej rozdzielczości, kadrowany do proporcji kartki A4 (jak wizjer w telefonie — `PAGE_RATIO`), miniatury stron z obrotem i usuwaniem | wywołanie z wejścia JS strefy |
 | Gotowy plik | zdarzenie `pg-scanner:pdf` z korzenia (`detail.file` — File `<name>.pdf`, anulowalne); bez anulowania plik się pobiera | słuchacz, który dopisuje plik do własnego formularza i woła `preventDefault()` |
 
 PDF nie zostaje na serwerze polygonu — zapisuje go strefa tam, gdzie osadziła skaner. Trasa nie ma limitu `polygon.sign-in`

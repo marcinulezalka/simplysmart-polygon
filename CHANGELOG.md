@@ -7,10 +7,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 ### Added
 
 - Skaner dokumentów kamerą stacji (`<x-polygon::scanner>`): okno z podglądem zatwierdzonej kamery bieżącej stacji,
-  zdjęcia kolejnych stron (obrót, usuwanie) i „Zapisz PDF” — serwer składa strony w jeden PDF A4
-  (barryvdh/laravel-dompdf, trasa `account.scanner`, limity `SCANNER_MAX_PAGES` i `SCANNER_MAX_PAGE_KB`), a strona
-  dostaje plik w zdarzeniu `pg-scanner:pdf` (docs/strefy.md → „Skaner dokumentów”). Bez zatwierdzonej kamery skaner
-  się nie uruchamia.
+  kadrowanym do proporcji kartki A4 (jak wizjer w telefonie), zdjęcia kolejnych stron (przycięte tak samo, obrót,
+  usuwanie) i „Zapisz PDF” — serwer składa strony w jeden PDF A4 (barryvdh/laravel-dompdf, trasa `account.scanner`,
+  limity `SCANNER_MAX_PAGES` i `SCANNER_MAX_PAGE_KB`), a strona dostaje plik w zdarzeniu `pg-scanner:pdf`
+  (docs/strefy.md → „Skaner dokumentów”). Bez zatwierdzonej kamery skaner się nie uruchamia.
 - Stacje i urządzenia peryferyjne: zaufane urządzenie konta (komputer albo telefon) jest stacją, do której konto
   zgłasza kamerę (z identyfikatorem z przeglądarki), skaner albo drukarkę — tabela `<strefa>_trusted_peripherals`
   w każdej strefie (migracja dodaje ją strefom założonym wcześniej), zatwierdzanie uprawnieniem `peripherals.approve`

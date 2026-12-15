@@ -7,7 +7,7 @@
 .pg-scanner__title { margin: 0; font-size: 1.125rem; }
 .pg-scanner__camera { display: flex; flex-direction: column; gap: 0.25rem; }
 .pg-scanner__camera[hidden] { display: none; }
-.pg-scanner__video { width: 100%; max-height: 60dvh; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
+.pg-scanner__video { width: 100%; max-height: 60dvh; aspect-ratio: 210 / 297; object-fit: cover; background: #000; }
 .pg-scanner__status:empty { display: none; }
 .pg-scanner__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .pg-scanner__close { margin-inline-start: auto; }
