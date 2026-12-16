@@ -29,7 +29,8 @@ LengthAwarePaginator<MedicinalProduct> (z `packages_count` — aktywne opakowani
                 <th scope="col">{{ text('polygon::medicinal_products.strength_form') }}</th>
                 <th scope="col">{{ text('polygon::medicinal_products.atc') }}</th>
                 <th scope="col">{{ text('polygon::medicinal_products.holder') }}</th>
-                <th scope="col" class="pg-table__number">{{ text('polygon::medicinal_products.packages') }}</th>
+                <th scope="col">{{ text('polygon::medicinal_products.authorisation') }}</th>
+                <th scope="col">{{ text('polygon::medicinal_products.packages') }}</th>
                 <th scope="col">{{ text('polygon::panel.dictionaries.state') }}</th>
             </tr>
         </thead>
@@ -41,11 +42,12 @@ LengthAwarePaginator<MedicinalProduct> (z `packages_count` — aktywne opakowani
                     <td>{{ collect([$product->strength, $product->form])->filter()->implode(', ') }}</td>
                     <td>@if ($product->atc_codes !== null)<code>{{ $product->atc_codes }}</code>@endif</td>
                     <td>{{ $product->marketing_authorisation_holder }}</td>
-                    <td class="pg-table__number">{{ local_number((int) $product->getAttribute('packages_count')) }}</td>
+                    <td>{{ collect([$product->authorisation_number, $product->authorisation_validity])->filter()->implode(' · ') }}</td>
+                    <td>{{ $product->packages->pluck(\Simplysmart\Polygon\Database\ColumnNames::NAME)->implode(', ') }}</td>
                     <td><span @class(['pg-badge', 'pg-badge--success' => $product->is_active])>{{ $product->is_active ? text('polygon::medicinal_products.active') : text('polygon::medicinal_products.withdrawn') }}</span></td>
                 </tr>
             @empty
-                <tr><td colspan="7">{{ text('polygon::medicinal_products.empty') }}</td></tr>
+                <tr><td colspan="8">{{ text('polygon::medicinal_products.empty') }}</td></tr>
             @endforelse
         </tbody>
     </table>

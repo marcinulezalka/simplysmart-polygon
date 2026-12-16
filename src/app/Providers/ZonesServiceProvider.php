@@ -24,6 +24,7 @@ use Illuminate\Support\ServiceProvider;
 use LogicException;
 use Simplysmart\Polygon\Contracts\CurrentAccount;
 use Simplysmart\Polygon\Contracts\CurrentZone;
+use Simplysmart\Polygon\Contracts\ParallelZoneLogin;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Http\Middleware\RequireZonePermission;
 use Simplysmart\Polygon\Zones\InMemoryZoneRegistry;
@@ -32,6 +33,7 @@ use Simplysmart\Polygon\Zones\RequestZone;
 use Simplysmart\Polygon\Zones\ZoneRedirects;
 use Simplysmart\Polygon\Zones\ZoneSessionConfigurator;
 use Simplysmart\Polygon\Zones\ZoneSessionManager;
+use Simplysmart\Polygon\Zones\ZoneSessionPeek;
 
 /**
  * Mechanizm stref: rejestr (singleton), strefa i konto żądania, osobny magazyn sesji każdej strefy,
@@ -45,7 +47,9 @@ final class ZonesServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentZone::class, RequestZone::class);
         $this->app->scoped(PhonePrefixes::class);
         $this->app->bind(CurrentAccount::class, RequestAccount::class);
+        $this->app->bind(ParallelZoneLogin::class, ZoneSessionPeek::class);
         $this->app->extend('session', fn(): ZoneSessionManager => new ZoneSessionManager($this->app));
+        $this->app->bind(ZoneSessionManager::class, fn(Application $app): ZoneSessionManager => $this->zoneSessionManager($app));
         $this->app->singleton(ZoneSessionConfigurator::class, fn(Application $app): ZoneSessionConfigurator => new ZoneSessionConfigurator(
             $app,
             $app->make(Repository::class),

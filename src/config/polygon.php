@@ -171,10 +171,11 @@ return [
         /*
          * Skaner dokumentów kamerą stacji (<x-polygon::scanner>, Http\Controllers\Account\ScannerController): najwięcej
          * stron jednego dokumentu i największa strona (zdjęcie JPEG z kamery, w kilobajtach). Iloczyn obu musi zmieścić
-         * się w `post_max_size` PHP serwera (domyślnie 30 × 2048 KB = 60 MB).
+         * się w `post_max_size` PHP serwera (domyślnie 30 × 1024 KB = 30 MB — serwer wymaga `upload_max_filesize`
+         * i `post_max_size` co najmniej 40M, z zapasem na nagłówki multipart i pozostałe pola formularza).
          */
         'max_pages' => $envInt('SCANNER_MAX_PAGES', 30),
-        'max_page_kilobytes' => $envInt('SCANNER_MAX_PAGE_KB', 2048),
+        'max_page_kilobytes' => $envInt('SCANNER_MAX_PAGE_KB', 1024),
 
     ],
 

@@ -17,7 +17,10 @@
  * i usuwaniem, najwyżej `data-max-pages`), „Zapisz PDF” wysyła strony (`pages[]`, `name`) pod `data-url` i dostaje
  * PDF. Z korzenia idzie wtedy anulowalne zdarzenie `pg-scanner:pdf` (`detail.file` — File `<name>.pdf`); bez
  * anulowania plik się pobiera. „Plik” (`[data-pg-scanner-close]`) zatrzymuje kamerę i wraca do widoku sprzed
- * otwarcia; zapisane strony znikają po udanym zapisie (ono też wraca do tego widoku).
+ * otwarcia; zapisane strony znikają po udanym zapisie (ono też wraca do tego widoku). Z `data-qr` (przeglądarki ze
+ * Shape Detection API — `BarcodeDetector`, inaczej nic) kadr kamery jest co pół sekundy sprawdzany pod kątem kodu QR;
+ * pierwszy odczytany kod podmienia `data-name` (więc i nazwę zapisywanego PDF) aż do zamknięcia kamery, kiedy wraca
+ * nazwa sprzed otwarcia i odczyt zaczyna się od nowa.
  *
  * @param {{ root?: string }} [options]
  */
@@ -27,6 +30,15 @@ export function initScanner(options = {}) {
     const QUALITY = 0.9;
     const PAGE_RATIO = 210 / 297; // kartka A4 w pionie (szerokość / wysokość), jak wizjer skanera w telefonie
     const PDF_EVENT = 'pg-scanner:pdf';
+    const QR_INTERVAL_MS = 500;
+    const QR_NAME_MAX_LENGTH = 100;
+    const QR_NAME_UNSAFE = /[^\p{L}\p{N}_ .-]+/gu;
+
+    const qrName = (value) => value
+        .replace(QR_NAME_UNSAFE, '-')
+        .trim()
+        .replace(/^[.-]+|[.-]+$/g, '')
+        .slice(0, QR_NAME_MAX_LENGTH);
 
     const text = (root, key, replacements = {}) => Object.entries(replacements).reduce(
         (value, [name, replacement]) => value.replaceAll(`:${name}`, String(replacement)),
@@ -68,10 +80,23 @@ export function initScanner(options = {}) {
         }
 
         const maxPages = Number(root.dataset.maxPages ?? 0);
+        const defaultName = root.dataset.name ?? '';
+        let qrDetector = null;
+
+        if (root.dataset.qr === 'true' && typeof window.BarcodeDetector === 'function') {
+            try {
+                qrDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+            } catch {
+                qrDetector = null;
+            }
+        }
+
         /** @type {{ blob: Blob, url: string }[]} */
         let pages = [];
         let stream = null;
         let busy = false;
+        let qrFound = false;
+        let qrTimer = null;
 
         const say = (message) => {
             if (status) {
@@ -83,6 +108,11 @@ export function initScanner(options = {}) {
             stream?.getTracks().forEach((track) => track.stop());
             stream = null;
             video.srcObject = null;
+
+            if (qrTimer) {
+                clearInterval(qrTimer);
+                qrTimer = null;
+            }
         };
 
         const close = () => {
@@ -90,6 +120,35 @@ export function initScanner(options = {}) {
             view.hidden = true;
             open.hidden = false;
             swap?.removeAttribute('hidden');
+
+            if (qrDetector) {
+                qrFound = false;
+                root.dataset.name = defaultName;
+            }
+        };
+
+        const scanQr = async () => {
+            if (!qrDetector || qrFound || !stream || video.readyState < 2) {
+                return;
+            }
+
+            try {
+                const [code] = await qrDetector.detect(video);
+                const name = typeof code?.rawValue === 'string' ? qrName(code.rawValue) : '';
+
+                if (name !== '') {
+                    qrFound = true;
+                    root.dataset.name = name;
+                    say(text(root, 'textQrFound', { name }));
+
+                    if (qrTimer) {
+                        clearInterval(qrTimer);
+                        qrTimer = null;
+                    }
+                }
+            } catch {
+                // Klatka bez odczytywalnego kodu albo chwilowa awaria detektora — spróbujemy przy następnej próbce.
+            }
         };
 
         const render = () => {
@@ -162,6 +221,12 @@ export function initScanner(options = {}) {
                 });
                 video.srcObject = stream;
                 say('');
+
+                if (qrDetector && !qrFound) {
+                    qrTimer = setInterval(() => {
+                        void scanQr();
+                    }, QR_INTERVAL_MS);
+                }
             } catch (error) {
                 const name = error instanceof DOMException ? error.name : '';
                 say(text(root, name === 'NotAllowedError' ? 'textDenied' : (['NotFoundError', 'OverconstrainedError'].includes(name) ? 'textCameraMissing' : 'textCameraFailed')));

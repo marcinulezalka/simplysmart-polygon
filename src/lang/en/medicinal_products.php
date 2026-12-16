@@ -24,6 +24,7 @@ return [
     'strength_form' => 'Strength and form',
     'atc' => 'ATC',
     'holder' => 'Marketing authorisation holder',
+    'authorisation' => 'Authorisation',
     'packages' => 'Packages',
     'active' => 'Active',
     'withdrawn' => 'Withdrawn',

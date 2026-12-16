@@ -19,6 +19,7 @@ ginie. Stos `head` — favicon i skrypty strefy. --}}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@hasSection('title')@yield('title') — @endif{{ config('app.name') }}</title>
+    @include('polygon::partials.favicons')
     @packageAssets('polygon', \Simplysmart\Polygon\Theme\ThemeAssets::SIGN_IN)
     @stack('head')
 </head>

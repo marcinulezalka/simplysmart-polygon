@@ -17,6 +17,7 @@ w pasku (z JS; bez JS stoi nad treścią), od 840 px stała obok treści. Sekcje
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title') — {{ config('app.name') }}</title>
+    @include('polygon::partials.favicons')
     @packageAssets('polygon', \Simplysmart\Polygon\Panel\PanelAssets::ENTRIES)
 </head>
 <body class="pg-body pg-panel">

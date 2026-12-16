@@ -13,7 +13,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   (np. jej strefę upuszczania plików) i przywraca go po zamknięciu. Serwer składa strony w jeden PDF A4
   (barryvdh/laravel-dompdf, trasa `account.scanner`, limity `SCANNER_MAX_PAGES` i `SCANNER_MAX_PAGE_KB`), a strona
   dostaje plik w zdarzeniu `pg-scanner:pdf` (docs/strefy.md → „Skaner dokumentów”). Bez zatwierdzonej kamery skaner
-  się nie uruchamia.
+  się nie uruchamia. Opcjonalny prop `qr`: gdy przeglądarka ma Shape Detection API, skaner co pół sekundy sprawdza
+  kadr kamery i pierwszy odczytany kod QR nadaje nazwę zapisywanemu PDF-owi (aż do zamknięcia kamery).
 - Stacje i urządzenia peryferyjne: zaufane urządzenie konta (komputer albo telefon) jest stacją, do której konto
   zgłasza kamerę (z identyfikatorem z przeglądarki), skaner albo drukarkę — tabela `<strefa>_trusted_peripherals`
   w każdej strefie (migracja dodaje ją strefom założonym wcześniej), zatwierdzanie uprawnieniem `peripherals.approve`
@@ -29,6 +30,14 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Rejestr Produktów Leczniczych: produkty i opakowania z raportu XML rejestry.ezdrowie.gov.pl, zakładka „Leki (RPL)”
   w słownikach panelu (wyszukiwanie po nazwie, substancji, ATC, GTIN; „Synchronizuj teraz”), komenda
   `polygon:medicinal-products:sync` i cotygodniowy harmonogram; strefy proszą o aktualizację przez prośby słowników.
+  Lista pomija pozwolenia przeterminowane i zawieszone niezależnie od filtru stanu
+  (`MedicinalProductList::whereNotExpired()`) i pokazuje kolumnę numeru i ważności pozwolenia oraz realne wielkości
+  opakowań zamiast samej ich liczby — bez tego kilka wpisów tej samej nazwy wyglądało identycznie.
+- Favicon strefy `polygon` (`Theme\FaviconAssets`): błyskawica na zaokrąglonym kwadracie w kolorze marki — SVG,
+  PNG 32 px i ikona ekranu głównego iOS, dołączone w layoutach logowania i panelu.
+- `Contracts\ParallelZoneLogin::user()` (`Zones\ZoneSessionPeek`): konto zalogowane w ciasteczku sesji innej strefy,
+  odczytane bez dotykania sesji ani guarda bieżącego żądania — dla akcji strefy A dostępnych tylko kontu zalogowanemu
+  równolegle w strefie B (np. zgłoszenie zadania z pływającego panelu aptis do panelu polygon).
 - Słownik ICD-10 przeniesiony z aptis do polygon, analogicznie do RPL: zasób FHIR Centrum e-Zdrowia
   (`isus.ezdrowie.gov.pl/smpl/ValueSet-PLICD10.json`, certyfikat klienta mTLS na poziomie uzgadniania TLS), zakładka
   „ICD-10” w słownikach panelu (lista, wyszukiwanie, import pliku z odnośnikiem do wyszukiwarki ICD-10 w Rejestrze

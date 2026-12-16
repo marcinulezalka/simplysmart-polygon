@@ -30,6 +30,7 @@ return [
     'camera_failed' => 'Nie udało się uruchomić kamery.',
     'save_failed' => 'Nie udało się utworzyć PDF — spróbuj ponownie.',
     'page_unreadable' => 'Jedno ze zdjęć stron jest nieczytelne — zrób je ponownie.',
+    'qr_found' => 'Nazwa z kodu QR: :name',
     'unavailable' => 'Skanowanie kamerą działa na stacji roboczej z zatwierdzoną kamerą.',
     'unavailable_link' => 'Stacje i urządzenia',
 ];

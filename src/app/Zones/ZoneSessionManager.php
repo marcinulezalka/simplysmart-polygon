@@ -34,6 +34,14 @@ final class ZoneSessionManager extends SessionManager
     }
 
     /**
+     * Strefa ustawiona przez useZone(); null = magazyn aplikacji.
+     */
+    public function currentZone(): ?string
+    {
+        return $this->zone;
+    }
+
+    /**
      * @param string|null $driver
      */
     public function driver($driver = null): Session

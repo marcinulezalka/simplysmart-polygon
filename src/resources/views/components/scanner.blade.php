@@ -8,8 +8,11 @@ każdy inny atrybut) wskazuje element strefy chowany na czas otwartej kamery i p
 resources/scss/scanner.scss (Scanner\ScannerAssets::ENTRIES), kolory daje strefa. PDF składa serwer (POST
 Http\AccountRoutes::SCANNER, Scanner\ScannedDocument) i wraca do przeglądarki: skrypt wysyła z korzenia zdarzenie
 `pg-scanner:pdf` (detail.file — File `<name>.pdf`), a gdy nikt go nie anuluje, plik się pobiera. Bez zatwierdzonej
-kamery na stacji: krótka wskazówka z odnośnikiem do sekcji urządzeń ($hint = false — nic). Props: $name — nazwa pliku
-PDF bez rozszerzenia (domyślnie Scanner\ScanPages::DEFAULT_NAME), $hint. Atrybuty przechodzą na korzeń. --}}
+kamery na stacji: krótka wskazówka z odnośnikiem do sekcji urządzeń ($hint = false — nic). $qr = true odczytuje kod QR
+w kadrze kamery (przeglądarki ze Shape Detection API — bez niego nic się nie dzieje) i, przy pierwszym odczytanym
+kodzie, podmienia nim nazwę pliku zamiast $name (do zamknięcia kamery; kolejne strony tego samego dokumentu nie
+nadpisują już raz znalezionej nazwy). Props: $name — nazwa pliku PDF bez rozszerzenia (domyślnie
+Scanner\ScanPages::DEFAULT_NAME), $hint, $qr (domyślnie false). Atrybuty przechodzą na korzeń. --}}
 @inject('scannerAccess', \Simplysmart\Polygon\Scanner\ScannerAccess::class)
 @inject('scannerPages', \Simplysmart\Polygon\Scanner\ScanPages::class)
 @inject('scannerZone', \Simplysmart\Polygon\Contracts\CurrentZone::class)
@@ -17,6 +20,7 @@ PDF bez rozszerzenia (domyślnie Scanner\ScanPages::DEFAULT_NAME), $hint. Atrybu
 @props([
     'name' => \Simplysmart\Polygon\Scanner\ScanPages::DEFAULT_NAME,
     'hint' => true,
+    'qr' => false,
 ])
 @php
     $zone = $scannerZone->get();
@@ -36,6 +40,8 @@ PDF bez rozszerzenia (domyślnie Scanner\ScanPages::DEFAULT_NAME), $hint. Atrybu
         data-token="{{ csrf_token() }}"
         data-name="{{ $name }}"
         data-max-pages="{{ $scannerPages->maxPages() }}"
+        @if ($qr) data-qr="true" @endif
+        data-text-qr-found="{{ text('polygon::scanner.qr_found') }}"
         data-text-page="{{ text('polygon::scanner.page') }}"
         data-text-pages="{{ text('polygon::scanner.pages') }}"
         data-text-rotate="{{ text('polygon::scanner.rotate') }}"

@@ -24,6 +24,7 @@ return [
     'strength_form' => 'Moc i postać',
     'atc' => 'ATC',
     'holder' => 'Podmiot odpowiedzialny',
+    'authorisation' => 'Pozwolenie',
     'packages' => 'Opakowania',
     'active' => 'Aktywny',
     'withdrawn' => 'Wycofany',
