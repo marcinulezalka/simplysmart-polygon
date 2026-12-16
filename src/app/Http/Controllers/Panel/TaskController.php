@@ -15,6 +15,7 @@ namespace Simplysmart\Polygon\Http\Controllers\Panel;
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -60,14 +61,15 @@ final readonly class TaskController
     {
         $owner = $this->owner();
         $zone = $this->zone->get();
+        /** @var Collection<int, PolygonAccount> $accounts */
+        $accounts = PolygonAccount::query()->orderBy(ColumnNames::NAME)->get();
 
         return $this->views->make('polygon::panel.tasks', [
             ...$this->screen->data($request),
             'unfinished' => $this->list->unfinished($owner),
             'done' => $this->list->recentlyDone($owner),
             'maxCommits' => AccountTasks::MAX_COMMITS,
-            'assignable' => PolygonAccount::query()->orderBy(ColumnNames::NAME)->get()
-                ->map(fn(PolygonAccount $account): array => ['account' => $account, 'avatar' => $this->avatar->data($zone, $account)]),
+            'assignable' => $accounts->map(fn(PolygonAccount $account): array => ['account' => $account, 'avatar' => $this->avatar->data($zone, $account)]),
         ]);
     }
 
@@ -109,7 +111,7 @@ final readonly class TaskController
             'accounts' => ['array'],
             'accounts.*' => ['integer', Rule::exists(PolygonAccount::TABLE, ColumnNames::ID)],
         ]);
-        $accountIds = array_map(intval(...), array_filter((array) $request->input('accounts', []), is_numeric(...)));
+        $accountIds = array_values(array_map(intval(...), array_filter((array) $request->input('accounts', []), is_numeric(...))));
         $this->tasks->assign($found, $accountIds);
 
         return $this->back(PackageText::get('panel.tasks.assigned', ['issue' => $found->issue]));
