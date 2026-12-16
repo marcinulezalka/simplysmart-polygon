@@ -31,6 +31,8 @@ return new class extends Migration {
             $table->string(AccountTask::REPOSITORY_URL)->nullable()->after(AccountTask::COMMITS);
         });
 
+        app(History::class)->sync(AccountTask::TABLE);
+
         Schema::create(self::ASSIGNEES_TABLE, static function (Blueprint $table): void {
             $table->id();
             $table->foreignId(AccountTask::FOREIGN_KEY)->constrained(AccountTask::TABLE)->cascadeOnDelete();
@@ -44,11 +46,14 @@ return new class extends Migration {
 
     public function down(): void
     {
-        app(History::class)->drop(self::ASSIGNEES_TABLE);
+        $history = app(History::class);
+        $history->drop(self::ASSIGNEES_TABLE);
         Schema::dropIfExists(self::ASSIGNEES_TABLE);
 
+        $history->dropTriggers(AccountTask::TABLE);
         Schema::table(AccountTask::TABLE, static function (Blueprint $table): void {
             $table->dropColumn(AccountTask::REPOSITORY_URL);
         });
+        $history->sync(AccountTask::TABLE);
     }
 };
