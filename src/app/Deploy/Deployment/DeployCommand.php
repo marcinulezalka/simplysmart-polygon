@@ -37,6 +37,8 @@ use Simplysmart\Polygon\Deploy\Process\ProcessRunner;
  * Z `--fresh` baza każdego środowiska powstaje od nowa (`migrate:fresh` + `db:seed`, remote.sh z `DEPLOY_FRESH=1`) —
  * tylko po osobnym potwierdzeniu dla przed-produkcji i dla produkcji (także z `--production`); bez potwierdzenia
  * przed-produkcji nic nie jest wdrażane, a bez potwierdzenia produkcji zostaje ona bez zmian.
+ * Przed tym (poza `--dry-run`) EnvKeyCheck pyta osobno o `APP_KEY` i `POLYGON_HMAC_KEY` pusty w którymkolwiek
+ * szablonie środowiska — ze zgodą dopisuje losowy klucz wprost do szablonu, nigdy go nie wypisując.
  */
 final readonly class DeployCommand
 {
@@ -89,6 +91,8 @@ final readonly class DeployCommand
 
             return ExitCode::SUCCESS;
         }
+
+        (new EnvKeyCheck($this->confirmation))->run($project, $output);
 
         if ($options->fresh && ! $this->freshConfirmed("przed-produkcji {$project->preproductionPath}")) {
             $output->error('Wdrożenie przerwane: bez zgody na ' . DeployOptions::FRESH . ' (migrate:fresh) nic nie zostało zmienione.');

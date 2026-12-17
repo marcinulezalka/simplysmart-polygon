@@ -6,6 +6,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- `vendor/bin/deploy`: `EnvKeyCheck` sprawdza `APP_KEY` i `POLYGON_HMAC_KEY` w każdym wzorcu środowiska projektu,
+  który istnieje (`<projekt>.env.local`, `<projekt>.env.production`) — pusty klucz pyta osobno, w każdym pliku
+  osobno (cztery pytania najwyżej); bez terminala albo bez zgody (domyślnie) plik zostaje bez zmian, ze zgodą
+  dopisuje losowy klucz wprost do pliku, nigdy go nie wypisując. Pominięty, gdy `--dry-run`. Pytanie o pusty
+  `APP_KEY` wzorca produkcji ostrzega, że to zwykle zamierzone (serwer zachowuje swój działający klucz — `docs/deploy.md`
+  → „Środowisko serwera”), a o pusty `POLYGON_HMAC_KEY` — że to bezpieczny stan domyślny i zmiana na bazie z kontami
+  jest nieodwracalna.
 - `php artisan polygon:security:hmac-key [--force]`: zapisuje nowy `POLYGON_HMAC_KEY` prosto do `.env`, bez
   wypisywania go (jak `board:vault:key`). Bez istniejącego klucza — zapisuje; z istniejącym — odmawia, chyba że
   `--force` (zmiana na bazie z kontami unieważnia bezpowrotnie indeksy ślepe, kody logowania w drodze i zaufane

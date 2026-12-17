@@ -65,10 +65,17 @@ ręcznie (po kopii bazy). Pominięta paczka wymagana przez inną wdrażaną koń
 ## Wdrożenie (`vendor/bin/deploy`)
 
 1. Z `--with-push` najpierw wypycha paczki z repozytoriów path wymagane przez projekt, które mają commity nieobecne w ich `origin` (`git push --set-upstream origin HEAD`, więc także paczkę bez gałęzi śledzonej), potem projekt; błąd `git push` zatrzymuje wdrożenie, a `--dry-run` tylko wymienia paczki do wypchnięcia.
-   Potem sprawdza, czy repozytorium projektu jest wypchnięte. Niewypchnięte commity projektu zatrzymują wdrożenie, chyba że podasz `--with-push`; niewypchnięta paczka bez `--with-push` daje tylko ostrzeżenie (krok 2).
-2. Buduje świeży manifest wdrożeniowy (jak `composer-private --deploy`; `--dry-run` tylko wymienia paczki). Błąd zatrzymuje wdrożenie.
-3. Aktualizuje przed-produkcję (`PREPRODUCTION_PATH`, klon repozytorium na tym komputerze): kopiuje do niej manifest (i plik instalacji, niżej) i uruchamia `remote.sh`: `git pull`, `composer install --no-dev` z manifestu (bez niego z `composer.lock`), migracje, `polygon:install`, assety paczek (`polygon:assets`, [assety.md](assety.md)), link dysku publicznego (`storage:link`, tylko gdy brak `public/storage` — np. zdjęcia produktów), publikacje paczek projektu (niżej), odświeżony cache konfiguracji, tras i widoków. Gdy obok konfiguracji leży wzorzec `<projekt>.env.local`, kopiuje go jako `.env.production` przed-produkcji (uprawnienia 600), a skrypt tworzy z niego `.env`; bez wzorca `.env` zostaje bez zmian (środowisko serwera i kolejka — niżej).
-4. Pyta, czy wdrożyć produkcję (bez terminala odpowiedź to „nie”; `--production` / `--no-production` pomija pytanie), wysyła manifest i wzorzec środowiska `<projekt>.env.production` (gdy jest) do `DEPLOY_PATH` (`scp`) i uruchamia ten sam skrypt na serwerze przez `ssh`. Skrypt dostaje nazwę manifestu w `DEPLOY_COMPOSER_MANIFEST`; bez niej (ręczne uruchomienie) instaluje z `composer.lock`.
+   Potem sprawdza, czy repozytorium projektu jest wypchnięte. Niewypchnięte commity projektu zatrzymują wdrożenie, chyba że podasz `--with-push`; niewypchnięta paczka bez `--with-push` daje tylko ostrzeżenie (krok 3).
+2. Poza `--dry-run`: `EnvKeyCheck` sprawdza `APP_KEY` i `POLYGON_HMAC_KEY` w każdym istniejącym wzorcu środowiska
+   (`<projekt>.env.local`, `<projekt>.env.production`) — pusty klucz pyta osobno, w każdym pliku osobno (bez
+   terminala albo bez zgody plik zostaje bez zmian). Zgoda dopisuje losowy klucz wprost do pliku, nigdy go nie
+   wypisując. Pusty `APP_KEY` wzorca produkcji jest zwykle zamierzony — serwer zachowuje swój działający klucz
+   (niżej → „Środowisko serwera”), więc pytanie o niego ostrzega przed wygenerowaniem nowego na serwerze, który
+   już działa; pusty `POLYGON_HMAC_KEY` jest bezpiecznym stanem domyślnym (`HmacKey` spada na `APP_KEY`), a ustawienie go na
+   bazie z kontami jest nieodwracalne ([strefy.md → „Bezpieczeństwo żądań”](strefy.md#bezpieczeństwo-żądań)).
+3. Buduje świeży manifest wdrożeniowy (jak `composer-private --deploy`; `--dry-run` tylko wymienia paczki). Błąd zatrzymuje wdrożenie.
+4. Aktualizuje przed-produkcję (`PREPRODUCTION_PATH`, klon repozytorium na tym komputerze): kopiuje do niej manifest (i plik instalacji, niżej) i uruchamia `remote.sh`: `git pull`, `composer install --no-dev` z manifestu (bez niego z `composer.lock`), migracje, `polygon:install`, assety paczek (`polygon:assets`, [assety.md](assety.md)), link dysku publicznego (`storage:link`, tylko gdy brak `public/storage` — np. zdjęcia produktów), publikacje paczek projektu (niżej), odświeżony cache konfiguracji, tras i widoków. Gdy obok konfiguracji leży wzorzec `<projekt>.env.local`, kopiuje go jako `.env.production` przed-produkcji (uprawnienia 600), a skrypt tworzy z niego `.env`; bez wzorca `.env` zostaje bez zmian (środowisko serwera i kolejka — niżej).
+5. Pyta, czy wdrożyć produkcję (bez terminala odpowiedź to „nie”; `--production` / `--no-production` pomija pytanie), wysyła manifest i wzorzec środowiska `<projekt>.env.production` (gdy jest) do `DEPLOY_PATH` (`scp`) i uruchamia ten sam skrypt na serwerze przez `ssh`. Skrypt dostaje nazwę manifestu w `DEPLOY_COMPOSER_MANIFEST`; bez niej (ręczne uruchomienie) instaluje z `composer.lock`.
 
 ### Publikacje paczek (`extra.simplysmart.deploy.artisan`)
 
