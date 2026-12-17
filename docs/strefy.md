@@ -174,8 +174,10 @@ a urządzenie wybrane do zapamiętania staje się zaufane dopiero wtedy. Taka st
   przed porównaniem z limitem (atomowy inkrement w cache).
 - **Klucz HMAC** (`Security\HmacKey`): indeksy ślepe (e-mail konta, PESEL), kody logowania i tokeny zaufanych urządzeń.
   `POLYGON_HMAC_KEY`, a gdy pusty — `APP_KEY`. Osobny klucz oddziela HMAC od szyfrowania (zmiana `APP_KEY` nie psuje
-  wtedy indeksów), ale ustawienie go albo zmiana na działającej bazie unieważnia indeksy (wyszukiwanie kont po e-mailu,
-  pacjentów po PESEL-u), kody w drodze i zaufane urządzenia — indeksy trzeba przeliczyć; komendy do tego jeszcze nie ma.
+  wtedy indeksów). `php artisan polygon:security:hmac-key [--force]` zapisuje nowy klucz prosto do `.env`, bez
+  wypisywania go; bez `--force` odmawia, gdy klucz już jest. Ustawienie go albo zmiana na działającej bazie unieważnia
+  indeksy (wyszukiwanie kont po e-mailu, pacjentów po PESEL-u), kody w drodze i zaufane urządzenia — indeksy trzeba
+  przeliczyć; komendy do tego jeszcze nie ma.
 - **Host podany przez użytkownika** (SSRF): gdy serwer łączy się z hostem z formularza (np. własna skrzynka IMAP/SMTP),
   pole sprawdza `Rules\PublicHost`, a klient jeszcze raz `Security\PublicHost` tuż przed połączeniem (DNS mógł się
   zmienić): tylko adresy globalne — bez loopback, sieci prywatnych, link-local (metadane chmury), CGNAT i zastrzeżonych;

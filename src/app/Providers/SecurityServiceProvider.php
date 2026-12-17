@@ -25,6 +25,7 @@ use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
+use Simplysmart\Polygon\Console\Commands\GenerateHmacKeyCommand;
 use Simplysmart\Polygon\Console\Commands\UnbanIpCommand;
 use Simplysmart\Polygon\Contracts\HostResolver;
 use Simplysmart\Polygon\Http\HoneypotRoutes;
@@ -75,7 +76,7 @@ final class SecurityServiceProvider extends ServiceProvider
         $this->registerHoneypot($config, $limiter);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([UnbanIpCommand::class]);
+            $this->commands([UnbanIpCommand::class, GenerateHmacKeyCommand::class]);
         }
     }
 

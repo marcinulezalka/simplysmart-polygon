@@ -6,6 +6,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- `php artisan polygon:security:hmac-key [--force]`: zapisuje nowy `POLYGON_HMAC_KEY` prosto do `.env`, bez
+  wypisywania go (jak `board:vault:key`). Bez istniejącego klucza — zapisuje; z istniejącym — odmawia, chyba że
+  `--force` (zmiana na bazie z kontami unieważnia bezpowrotnie indeksy ślepe, kody logowania w drodze i zaufane
+  urządzenia — polygon nie ma jeszcze komendy, która by je przeliczyła).
 - Skaner dokumentów kamerą stacji (`<x-polygon::scanner>`): przycisk „Kamera” pokazuje w tym samym miejscu (nie w
   oknie modalnym) podgląd zatwierdzonej kamery bieżącej stacji, kadrowany do proporcji kartki A4 (jak wizjer
   w telefonie), zdjęcia kolejnych stron (przycięte tak samo, obrót, usuwanie) i „Zapisz PDF”; „Plik” zamyka kamerę
