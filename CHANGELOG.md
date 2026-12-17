@@ -9,6 +9,10 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - `Mail\Imap\ImapMessage::$toEmails`: adresy nagłówka `To` wiadomości (dotąd pomijane), obok nadawcy i tematu — klient
   IMAP czyta je przez `DirectoryTree\ImapEngine\MessageInterface::to()`. Umożliwia paczkom filtrowanie importu poczty
   po adresie odbiorcy, gdy jedna skrzynka obsługuje kilka aliasów.
+- `Mail\Rules\MatchesMailboxRules`: wspólny mechanizm reguł filtra skrzynki dla paczek (`MailboxRuleField` — nadawca,
+  temat, odbiorca; `MailboxRuleMode` — biała lista `Include` albo czarna lista `Exclude`, która zawsze wygrywa).
+  Polygon dostaje gotową listę `MailboxRule` (DTO); przechowywanie reguł i pojęcie ich aktywności zostaje w paczce
+  (tak jak skrzynka IMAP sama w sobie — `board_mailboxes`, `aptis_mailbox_accounts`).
 - `vendor/bin/deploy`: `EnvKeyCheck` sprawdza `APP_KEY` i `POLYGON_HMAC_KEY` w każdym wzorcu środowiska projektu,
   który istnieje (`<projekt>.env.local`, `<projekt>.env.production`) — pusty klucz pyta osobno, w każdym pliku
   osobno (cztery pytania najwyżej); bez terminala albo bez zgody (domyślnie) plik zostaje bez zmian, ze zgodą
