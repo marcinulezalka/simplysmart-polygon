@@ -313,6 +313,14 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   prawdziwy obraz strumienia) przechodziła walidację `mimes:jpg,jpeg`, mimo że nie dawała się zdekodować jako
   obrazek — dompdf cicho wstawiał wtedy do gotowego PDF-u własny obrazek zastępczy zamiast strony, bez żadnego
   komunikatu. Nowa reguła (`Scanner\ReadablePage`, `getimagesize()`) odrzuca taką stronę przy zapisie.
+- Rejestracja tras logowania strefy (`Http\SignInRoutes::register`) budowała pełne instancje kroków logowania
+  (przez `SignInFlow::steps()`) tylko po to, żeby odczytać ich klucz do adresu — dla `EmailCodeStep` to eagerly
+  rozwiązywało `Security\HmacKey` przy każdym boocie aplikacji, nie tylko przy obsłudze żądania. `php artisan
+  config:cache` uruchamia drugi, niezależny boot aplikacji w tym samym procesie
+  (`Illuminate\Foundation\Console\ConfigCacheCommand::getFreshConfiguration`); gdy w nim `POLYGON_HMAC_KEY`
+  i `APP_KEY` wypadały puste, całe polecenie kończyło się błędem `RuntimeException`, zatrzymując wdrożenie przed
+  `route:cache` i `view:cache`. `Contracts\SignInStep` ma teraz `routeKey()` (klucz bez instancji), a rejestracja
+  tras czyta go statycznie z listy klas kroków configu strefy, bez tworzenia żadnej z nich.
 
 ### Added
 

@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Http;
 
 use Illuminate\Routing\Router;
-use Simplysmart\Polygon\Auth\SignIn\SignInFlow;
 use Simplysmart\Polygon\Auth\SignIn\Steps\EmailCodeStep;
 use Simplysmart\Polygon\Http\Controllers\Auth\ForgotPinController;
 use Simplysmart\Polygon\Http\Controllers\Auth\LoginController;
@@ -49,7 +48,6 @@ final readonly class SignInRoutes
 
     public function __construct(
         private Router $router,
-        private SignInFlow $flow,
     ) {}
 
     /**
@@ -72,8 +70,8 @@ final readonly class SignInRoutes
             $this->router->post(self::FORGOT_PIN_PATH, [ForgotPinController::class, 'reset'])->middleware($throttle)->name(self::FORGOT_PIN_RESET);
             $this->router->delete(self::FORGOT_PIN_PATH . '/code', [ForgotPinController::class, 'cancel'])->middleware($throttle)->name(self::FORGOT_PIN_CANCEL);
 
-            foreach ($this->flow->steps($zone->auth()) as $step) {
-                $key = $step->key();
+            foreach ($zone->auth()->steps as $step) {
+                $key = $step::routeKey();
                 $guard = EnsureSignInStep::class . ':' . $key;
 
                 $this->router->get($key, [SignInStepController::class, 'show'])->defaults('step', $key)->middleware($guard)->name($key);

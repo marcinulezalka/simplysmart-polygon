@@ -42,6 +42,11 @@ final readonly class PinStep implements SignInStep
         private CurrentZone $zone,
     ) {}
 
+    public static function routeKey(): string
+    {
+        return self::KEY;
+    }
+
     public function key(): string
     {
         return self::KEY;

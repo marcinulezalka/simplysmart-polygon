@@ -43,6 +43,11 @@ final readonly class EmailCodeStep implements SignInStep
         private CurrentZone $zone,
     ) {}
 
+    public static function routeKey(): string
+    {
+        return self::KEY;
+    }
+
     public function key(): string
     {
         return self::KEY;

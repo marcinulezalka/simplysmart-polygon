@@ -27,7 +27,13 @@ use Simplysmart\Polygon\Auth\SignIn\PendingSignIn;
 interface SignInStep
 {
     /**
-     * Klucz kroku: segment URL i nazwa trasy (kebab-case).
+     * Klucz kroku bez tworzenia instancji: rejestracja tras (Http\SignInRoutes) nie buduje przez to
+     * zależności kroku (np. HmacKey) tylko po to, żeby poznać segment adresu.
+     */
+    public static function routeKey(): string;
+
+    /**
+     * Klucz kroku: segment URL i nazwa trasy (kebab-case), taki sam jak routeKey().
      */
     public function key(): string;
 
