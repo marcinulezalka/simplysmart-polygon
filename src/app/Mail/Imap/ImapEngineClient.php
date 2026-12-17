@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Mail\Imap;
 
 use Carbon\CarbonImmutable;
+use DirectoryTree\ImapEngine\Address;
 use DirectoryTree\ImapEngine\Exceptions\ImapCommandException;
 use DirectoryTree\ImapEngine\Exceptions\ImapConnectionException;
 use DirectoryTree\ImapEngine\Exceptions\ImapResponseException;
@@ -187,7 +188,19 @@ final readonly class ImapEngineClient implements ImapClient
             seen: $message->isSeen(),
             inReplyTo: self::id($message->inReplyTo()[0] ?? null),
             references: self::references($message),
+            toEmails: self::emails($message->to()),
         );
+    }
+
+    /**
+     * @param Address[] $addresses
+     * @return list<string>
+     */
+    private static function emails(array $addresses): array
+    {
+        $emails = array_map(static fn(Address $address): string => $address->email(), $addresses);
+
+        return array_values(array_filter($emails, static fn(string $email): bool => $email !== ''));
     }
 
     /**
