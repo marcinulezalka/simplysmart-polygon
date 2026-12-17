@@ -141,7 +141,11 @@ Wzorcem środowiska serwera jest plik na komputerze deweloperskim, w katalogu pr
 `<projekt>.env.local`; poza repozytorium, z sekretami). Zmianę środowiska (np. `<STREFA>_SLUG`, `QUEUE_CONNECTION`, poczta)
 wprowadza się w tym pliku — deploy przy każdym wdrożeniu produkcji wysyła go (`scp`, treść nie trafia na wyjście) jako
 `.env.production` do `DEPLOY_PATH`, a `remote.sh` ustawia mu uprawnienia 600 i kopiuje go jako `.env` (APP_KEY serwera
-zostaje, gdy plik go nie podaje). Zmiana wpisana tylko w `.env` na serwerze zniknie więc przy najbliższym wdrożeniu.
+zostaje, gdy plik go nie podaje — ten sam klucz wraca też do `.env.production` na serwerze, żeby oba pliki były
+spójne: Laravel wczytuje `.env.<APP_ENV>` zamiast `.env`, gdy taki plik istnieje i `APP_ENV` jest już znany, co
+zachodzi przy drugim boocie aplikacji w tym samym procesie — `php artisan config:cache` tak robi — więc pusty
+`APP_KEY` we wzorcu kasowałby prawdziwy klucz w pamięci tego drugiego bootu, a `config:cache` zapisałby to do
+cache'u). Zmiana wpisana tylko w `.env` na serwerze zniknie więc przy najbliższym wdrożeniu.
 Bez wzorca deploy nic nie wysyła i skrypt bierze `.env.production` leżący na serwerze. Przed-produkcja dostaje tak samo
 wzorzec `<projekt>.env.local` (kopiowany lokalnie); bez niego jej `.env` zostaje bez zmian.
 

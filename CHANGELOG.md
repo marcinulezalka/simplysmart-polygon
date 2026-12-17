@@ -321,6 +321,13 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   i `APP_KEY` wypadały puste, całe polecenie kończyło się błędem `RuntimeException`, zatrzymując wdrożenie przed
   `route:cache` i `view:cache`. `Contracts\SignInStep` ma teraz `routeKey()` (klucz bez instancji), a rejestracja
   tras czyta go statycznie z listy klas kroków configu strefy, bez tworzenia żadnej z nich.
+- `remote.sh`: po usunięciu powyższej przyczyny drugi boot `config:cache` (opisany wyżej) nadal mógł zepsuć produkcję
+  inaczej — Laravel wczytuje `.env.<APP_ENV>` zamiast `.env`, gdy taki plik istnieje i `APP_ENV` jest już znany (co
+  zachodzi dopiero przy tym drugim boocie, nie przy pierwszym). Wzorzec `.env.production` zostaje na serwerze
+  celowo z pustym `APP_KEY` (żeby nie unieważnić sesji), więc ten drugi boot czytał wzorzec zamiast scalonego
+  `.env` i kasował prawdziwy klucz w pamięci procesu — `config:cache` zapisywał tak uszkodzoną konfigurację
+  do cache'u, więc każde kolejne żądanie kończyło się `MissingAppKeyException`, aż do `config:clear`. `remote.sh`
+  dopisuje teraz do wzorca ten sam klucz co do scalonego `.env`, żeby oba pliki były spójne.
 
 ### Added
 

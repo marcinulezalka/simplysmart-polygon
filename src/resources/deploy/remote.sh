@@ -84,6 +84,22 @@ elif [[ -f .env.production ]]; then
         cat .env.production > "$env_new"
     fi
     mv -f "$env_new" .env
+    # Laravel wczytuje .env.<APP_ENV> zamiast .env, gdy taki plik istnieje (LoadEnvironmentVariables), ale tylko gdy
+    # APP_ENV jest już znany — na pierwszym boocie procesu jeszcze nie jest (.env się dopiero ładuje), więc nic się
+    # nie dzieje. Artisan config:cache boot'uje aplikację drugi raz w tym samym procesie (ConfigCacheCommand), a przy
+    # tym drugim boocie APP_ENV jest już ustawiony z pierwszego — Laravel znajduje .env.production (ta sama nazwa co
+    # APP_ENV=production) i czyta ten plik zamiast scalonego .env. Gdy wzorzec nie podawał APP_KEY (celowo, żeby nie
+    # unieważnić sesji), to nadpisuje poprawny klucz pustym w pamięci procesu, a config:cache zapisuje tak uszkodzoną
+    # konfigurację do cache — MissingAppKeyException na każdym kolejnym żądaniu, aż do config:clear. Dopisz do
+    # wzorca ten sam klucz co w .env, żeby oba pliki były spójne; wzorzec zostaje (kolejne wdrożenie bez niego bierze
+    # go z serwera — wyżej), ale już nie z pustym APP_KEY.
+    if ! grep -qE '^APP_KEY=.+' .env.production && grep -qE '^APP_KEY=.+' .env; then
+        key_new="$(mktemp .env.production.XXXXXX)"
+        chmod --reference=.env.production "$key_new"
+        grep -vE '^APP_KEY=' .env.production > "$key_new" || true
+        grep -E '^APP_KEY=.+' .env | tail -n1 >> "$key_new"
+        mv -f "$key_new" .env.production
+    fi
 else
     step "Brak .env.production na serwerze — .env zostaje bez zmian"
 fi
