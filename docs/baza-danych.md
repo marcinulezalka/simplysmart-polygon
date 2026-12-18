@@ -747,6 +747,6 @@ bez wycofywania (bez świeżego pełnego stanu słownika z tego przebiegu wycofa
 połączenie z FHIR, bez zapisu, do przycisku diagnostycznego panelu. Komenda `polygon:icd:sync` (`--now` — bez
 kolejki); harmonogram w niedzielę o `polygon.icd10.schedule_at` (`ICD10_SCHEDULE`, `ICD10_SCHEDULE_AT`). Zakładka
 panelu: docs/panel.md → „Słowniki”.
-Strefa (np. aptis), która ICD-10 używa, trzyma tylko podpowiedzi (`Queries\Dictionaries\IcdCodeList::find()`) i prośbę
+Strefa (np. przychodni), która ICD-10 używa, trzyma tylko podpowiedzi (`Queries\Dictionaries\IcdCodeList::find()`) i prośbę
 o aktualizację (`DictionaryUpdates\DictionaryUpdateRequests`) — tak jak przy RPL, bez własnej kopii słownika ani
 bezpośredniej synchronizacji.
