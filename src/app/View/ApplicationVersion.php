@@ -14,15 +14,19 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\View;
 
 use Illuminate\Contracts\Foundation\Application;
-use Simplysmart\Polygon\Deploy\Release\Changelog;
 
 /**
  * Wersja aplikacji do pokazania w interfejsie (np. plakietka na stronie startowej): najnowsze wydanie z CHANGELOG.md
- * projektu (Deploy\Release\Changelog), więc po `composer release` zmienia się sama, bez edycji widoków.
+ * projektu, więc po `composer release` zmienia się sama, bez edycji widoków. Sama szuka pierwszego nagłówka wydania
+ * w formacie Keep a Changelog (sekcje wydań idą od najnowszej, więc pierwszy numerowany nagłówek wystarczy) — bez
+ * zależności od narzędzi release/deploy (`simplysmart/deploy`), których produkcja nigdy nie instaluje.
  */
 final readonly class ApplicationVersion
 {
     public const string CHANGELOG = 'CHANGELOG.md';
+
+    /** Nagłówek wydania Keep a Changelog: „## [x.y.z]”, opcjonalnie z datą; pomija „## [Unreleased]”. */
+    private const string RELEASE_HEADING_PATTERN = '/^## \[(\d+\.\d+\.\d+)\](?:\s|$)/m';
 
     public function __construct(
         private Application $app,
@@ -36,12 +40,14 @@ final readonly class ApplicationVersion
         $path = $this->app->basePath(self::CHANGELOG);
         $contents = is_file($path) ? file_get_contents($path) : false;
 
-        if ($contents === false) {
-            return null;
-        }
+        return $contents === false ? null : self::latestRelease($contents);
+    }
 
-        $version = (new Changelog($contents))->latestRelease();
-
-        return $version === null ? null : (string) $version;
+    /**
+     * Pierwszy nagłówek wydania w treści CHANGELOG.md albo null, gdy nie ma żadnego.
+     */
+    public static function latestRelease(string $contents): ?string
+    {
+        return preg_match(self::RELEASE_HEADING_PATTERN, $contents, $matches) === 1 ? $matches[1] : null;
     }
 }

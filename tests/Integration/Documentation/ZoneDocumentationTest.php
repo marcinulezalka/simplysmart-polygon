@@ -46,7 +46,7 @@ class ZoneDocumentationTest extends ZoneTestCase
     {
         return [
             'wiki' => [DocumentationSystem::Wiki, 'sign-in'],
-            'docs' => [DocumentationSystem::Docs, 'deploy'],
+            'docs' => [DocumentationSystem::Docs, 'instalacja'],
             'preview' => [DocumentationSystem::Preview, 'toasts'],
         ];
     }

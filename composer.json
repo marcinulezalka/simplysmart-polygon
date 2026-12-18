@@ -67,11 +67,7 @@
         }
     },
     "bin": [
-        "bin/composer-private",
-        "bin/deploy",
-        "bin/package-check",
-        "bin/polygon-cron",
-        "bin/version-release"
+        "bin/polygon-cron"
     ],
     "scripts": {
         "lint": "pint --test",

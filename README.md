@@ -1,6 +1,6 @@
 # polygon
 
-Rdzeń bazy danych aplikacji simplysmart i narzędzia deweloperskie:
+Rdzeń bazy danych aplikacji simplysmart:
 
 - **Baza danych** — wszystkie migracje i seedery bazowe (także stockowe `users`, `cache`, `jobs`): kolumny standardowe, pule id, pełna historia zmian triggerami z aktorem (żądania `web`, zadania kolejki), modele `DataModel` z relacjami w traitach i etykietami kolumn, przejścia stanu wiersza, konta strefy `polygon_accounts` i konta frontendu `users`, uprawnienia spatie/laravel-permission z rolami w organizacji (zespół spatie = organizacja) oraz słowniki lokalizacji (waluty, języki, kraje, stawki VAT, kursy walut, dni wolne, jednostki miar) z seederami, organizacje z typami jednostek, członkostwem kont stref, organizacją hero „Simplysmart” i kontekstem organizacji konta w strefie, odczytami (`Queries\Dictionaries`) i zarządzaniem (`DictionaryManagement`); opis: [docs/baza-danych.md](docs/baza-danych.md); domyślna konfiguracja systemu z plików JSON: [docs/instalacja.md](docs/instalacja.md).
 - **Strefy i logowanie** — mechanizm stref polygon (własny segment URL, guard, tabele kont, sesja, role spatie w guardzie strefy) i logowanie kodem z e-maila + PIN z blokadami, limitami, zaufanymi urządzeniami, blokadą ekranu, zmianą PIN-u i zapasowym e-mailem; bez widoków — ekrany i szablony maili dostarcza paczka strefy; opis: [docs/strefy.md](docs/strefy.md).
@@ -8,7 +8,6 @@ Rdzeń bazy danych aplikacji simplysmart i narzędzia deweloperskie:
 - **Assety i tryby kolorystyczne** — Vite w każdej paczce uruchamiany orkiestratorem `bin/assets.mjs` (`npm run build`/`dev` projektu), `@packageAssets`, `polygon:assets` oraz tryby `ColorTheme` (jasny, ciemny, WCAG, WCAG duży kontrast); opis: [docs/assety.md](docs/assety.md).
 - **Ikony** — ikony Iconify `zestaw:ikona` (`Icons\IconifyIcon`, web component `iconify-icon`), lokalne kolekcje Iconify JSON z SVG po stronie serwera (`Icons\IconifyCollection`), dozwolone zestawy i sprawdzanie ikony w API z cache (`Icons\IconCatalog`, `Rules\IconName`), komendy `polygon:icons:subset` i `polygon:icons:png` (PNG do e-maili); opis: [docs/ikony.md](docs/ikony.md).
 - **Dokumentacja** — Wiki (biznesowa, użytkownik), Docs (techniczna, programista) i Preview (design system) po zalogowaniu w strefie, w konwencji docs Laravela i układzie trzech kolumn, ze źródłami dopisywanymi przez paczki; opis: [docs/dokumentacja.md](docs/dokumentacja.md).
-- **Narzędzia** — wydania SemVer (`vendor/bin/version-release`) i wdrożenia przed-produkcja → produkcja (`vendor/bin/deploy`), instalacja paczek prywatnych spoza repozytorium (`vendor/bin/composer-private`); opis: [docs/deploy.md](docs/deploy.md).
 
 Paczka Composer: `simplysmart/polygon`, namespace `Simplysmart\Polygon\`.
 
@@ -39,7 +38,7 @@ php artisan polygon:account:create jan@example.com "Jan Kowalski" --role=owner  
 
 Paczka jest w `require`, bo jej migracje i modele działają też na serwerach. Ustawienia (`src/config/polygon.php`) zmienia się przez `.env`: `APP_CURRENCY`, `APP_LOCALES`, `APP_COUNTRY`.
 
-Konfiguracje wdrażanych projektów leżą w projekcie: `infrastructure/deploy/vendors/<projekt>/<projekt>.env` albo `infrastructure/deploy/vendors/<projekt>.env` (wzór `resources/deploy/deploy-vendor.env.example`).
+Wydania SemVer, wdrożenia i instalacja paczek prywatnych: `simplysmart/deploy` (`vendor/bin/version-release`, `vendor/bin/deploy`, `vendor/bin/composer-private`), nie ta paczka.
 
 ## Jakość kodu
 

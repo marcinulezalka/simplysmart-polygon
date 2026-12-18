@@ -65,13 +65,6 @@
         <ul class="pg-doc__list pg-nav-drawer__list">
                             <li><a class="pg-nav-drawer__item" href="https://simplysmart13.local/admiro/docs/tlumaczenia" >Tłumaczenia i formatowanie</a></li>
                     </ul>
-            <h2 class="pg-doc__group pg-nav-drawer__headline">Wydania i wdrożenia</h2>
-        <ul class="pg-doc__list pg-nav-drawer__list">
-                            <li><a class="pg-nav-drawer__item" href="https://simplysmart13.local/admiro/docs/deploy" >Wydania i wdrożenia</a></li>
-                            <li><a class="pg-nav-drawer__item" href="https://simplysmart13.local/admiro/docs/deploy#paczki-prywatne-vendorbincomposer-private" >Paczki prywatne</a></li>
-                            <li><a class="pg-nav-drawer__item" href="https://simplysmart13.local/admiro/docs/deploy#wdrożenie-vendorbindeploy" >Wdrożenie</a></li>
-                            <li><a class="pg-nav-drawer__item" href="https://simplysmart13.local/admiro/docs/deploy#cron" >Cron</a></li>
-                    </ul>
             <h2 class="pg-doc__group pg-nav-drawer__headline">Meta</h2>
         <ul class="pg-doc__list pg-nav-drawer__list">
                             <li><a class="pg-nav-drawer__item" href="https://simplysmart13.local/admiro/docs/dokumentacja" >Wiki, Docs i Preview</a></li>
@@ -108,8 +101,10 @@ php artisan db:seed             # słowniki, organizacje (hero), pliki instalacj
 <code>$this-&gt;callAfterResolving(InstallFiles::class, static fn(InstallFiles $files) =&gt; $files-&gt;add($path))</code>.</li>
 <li>Pliki projektu z <code>.env</code>: <code>POLYGON_INSTALL_FILES=install/strefy.json,install/konta.json</code> (<code>polygon.install.files</code>,
 ścieżki względem katalogu projektu albo absolutne), w podanej kolejności.</li>
-<li>Przy wdrożeniu <code>vendor/bin/deploy &lt;projekt&gt;</code>: plik <code>&lt;projekt&gt;.json</code> obok konfiguracji wdrożenia
-(<code>infrastructure/deploy/vendors/&lt;projekt&gt;/</code> albo <code>infrastructure/deploy/vendors/</code>) z komputera deweloperskiego, przesłany jako <code>storage/app/&lt;projekt&gt;.install.json</code> i dopisany na końcu (<a href="https://simplysmart13.local/admiro/docs/deploy">deploy.md</a>).</li>
+<li>Przy wdrożeniu <code>vendor/bin/deploy &lt;projekt&gt;</code> (paczka <code>simplysmart/deploy</code>): plik <code>&lt;projekt&gt;.json</code> obok konfiguracji
+wdrożenia, scentralizowanej w tej paczce (<code>infrastructure/deploy/vendors/&lt;projekt&gt;/</code> albo
+<code>infrastructure/deploy/vendors/</code>), z komputera deweloperskiego, przesłany jako <code>storage/app/&lt;projekt&gt;.install.json</code>
+i dopisany na końcu (<code>vendor/simplysmart/deploy/docs/deploy.md</code>).</li>
 </ol>
 <p>Pliki są łączone per strefa: uprawnienia się sumują, rola z pliku stosowanego później zastępuje rolę o tej samej nazwie,
 konta są dopisywane (ten sam adres w dwóch plikach to błąd). Organizacje (sekcja główna <code>organizations</code>) są wspólne dla

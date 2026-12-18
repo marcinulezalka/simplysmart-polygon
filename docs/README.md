@@ -12,4 +12,4 @@ Mapa tematów — gdzie dopisać zmianę (skill `docs-after-tests` projektu czyt
 | Vite paczek, `@packageAssets`, tryby kolorystyczne, motyw Material Design 3, bazowe zasady UI stref | [assety.md](assety.md) |
 | Ikony Iconify, kolekcje, PNG do maili | [ikony.md](ikony.md) |
 | Wiki, Docs i Preview: strony, spisy, layout, źródła paczek | [dokumentacja.md](dokumentacja.md) |
-| Wydania, wdrożenia, paczki prywatne, cron | [deploy.md](deploy.md) |
+| Wydania, wdrożenia, paczki prywatne, konfiguracja crona (`bin/polygon-cron` żyje tutaj, dokumentacja w paczce `simplysmart/deploy`) | `vendor/simplysmart/deploy/docs/deploy.md` |

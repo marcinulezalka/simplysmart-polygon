@@ -4,6 +4,20 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- Mechanizm release/deploy (`Deploy\*`, `bin/{deploy,composer-private,package-check,version-release}`,
+  `docs/deploy.md`, `src/resources/deploy/`) wydzielony do nowej paczki `simplysmart/deploy` — w pełni wolny od
+  Laravela i od reszty polygonu, więc przenosiny są czystym wydzieleniem bez zmiany zachowania. Polecenia
+  `vendor/bin/version-release`, `vendor/bin/deploy`, `vendor/bin/composer-private` dalej działają w projekcie, teraz
+  z `simplysmart/deploy`. `bin/polygon-cron` (runtime crona już wdrożonej aplikacji) zostaje w polygon.
+
+### Changed
+
+- `View\ApplicationVersion`: odczyt najnowszej wersji z CHANGELOG.md przestał korzystać z `Deploy\Release\Changelog`
+  (usunięty stąd) — sam szuka pierwszego nagłówka „## [x.y.z]” (`latestRelease()`, publiczna, testowana wprost),
+  bez zależności od `simplysmart/deploy`, którego produkcja nigdy nie instaluje.
+
 ### Added
 
 - `Documentation\Contracts\DocumentationPageLoader` i `DocumentationExampleRenderer`: silnik renderujący Wiki/Docs/
