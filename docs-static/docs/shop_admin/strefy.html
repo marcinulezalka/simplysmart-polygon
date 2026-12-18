@@ -692,7 +692,7 @@ kolory i to, co robi z gotowym plikiem.</p>
 <tr>
 <td>PDF</td>
 <td>POST <code>account/scanner</code> (<code>account.scanner</code>, <code>ScannerController</code>): pola <code>pages[]</code> (JPEG) i <code>name</code>, limity <code>polygon.scanner</code> (<code>SCANNER_MAX_PAGES</code>, domyślnie 30; <code>SCANNER_MAX_PAGE_KB</code>, domyślnie 1024 — iloczyn, domyślnie 30 MB, wymaga <code>post_max_size</code>/<code>upload_max_filesize</code> PHP serwera co najmniej 40M), bez stacji z zatwierdzoną kamerą 403; <code>Scanner\ScannedDocument</code> (widok <code>polygon::scanner.pdf</code>)</td>
-<td>gotowy plik musi też zmieścić się pod własnym limitem wgrywania strefy (np. aptis <code>aptis.uploads.max_kb</code>)</td>
+<td>gotowy plik musi też zmieścić się pod własnym limitem wgrywania strefy (np. przychodni <code>przychodnia.uploads.max_kb</code>)</td>
 </tr>
 <tr>
 <td>Układ</td>
