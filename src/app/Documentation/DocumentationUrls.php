@@ -43,17 +43,9 @@ final readonly class DocumentationUrls
             return null;
         }
 
-        $url = $this->urls->route($zone->routeName($this->route($zone, $system)), DocumentationRoutes::parameters($path));
+        $url = $this->urls->route($zone->routeName(DocumentationRoutes::showName($system)), DocumentationRoutes::parameters($path));
 
         return $anchor === null ? $url : $url . '#' . $anchor;
-    }
-
-    /**
-     * Poza strefą z `url_key` nie ma hasha sesji, więc adresem jest wejście bez niego.
-     */
-    private function route(ZoneDefinition $zone, DocumentationSystem $system): string
-    {
-        return $zone->urlKey && $this->current()?->name !== $zone->name ? DocumentationRoutes::entryName($system) : DocumentationRoutes::showName($system);
     }
 
     private function zone(): ?ZoneDefinition

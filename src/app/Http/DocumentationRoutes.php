@@ -18,20 +18,16 @@ use Illuminate\Routing\Router;
 use Simplysmart\Polygon\Documentation\DocumentationSource;
 use Simplysmart\Polygon\Documentation\DocumentationSystem;
 use Simplysmart\Polygon\Http\Controllers\Documentation\DocumentationController;
-use Simplysmart\Polygon\Http\Controllers\Documentation\DocumentationEntryController;
 use Simplysmart\Polygon\Zones\AccessTier;
 use Simplysmart\Polygon\Zones\ZoneDefinition;
 
 /**
- * Wiki, Docs i Preview (Documentation\DocumentationSystem) w każdej strefie z ekranami, po zalogowaniu (poziom
- * Authenticated). Strefa z `url_key` ma strony pod hashem sesji i wejścia bez hasha (registerEntries()), do których
- * prowadzą linki spoza strefy: gość loguje się i wraca, zalogowany trafia na stronę z hashem swojej sesji.
+ * Wiki, Docs i Preview (Documentation\DocumentationSystem) w każdej strefie z ekranami, publiczne (poziom Public) —
+ * bez logowania i bez hasha sesji w adresie, także w strefie z `url_key`.
  */
 final readonly class DocumentationRoutes
 {
     private const string SHOW = 'show';
-
-    private const string ENTRY = 'entry';
 
     private const string SYSTEM = 'system';
 
@@ -51,27 +47,12 @@ final readonly class DocumentationRoutes
         }
     }
 
-    public function registerEntries(ZoneDefinition $zone): void
-    {
-        foreach (DocumentationSystem::cases() as $system) {
-            $this->add($zone, $system, DocumentationEntryController::class, self::entryName($system));
-        }
-    }
-
     /**
      * Krótka nazwa trasy strony systemu.
      */
     public static function showName(DocumentationSystem $system): string
     {
         return $system->value . '.' . self::SHOW;
-    }
-
-    /**
-     * Krótka nazwa wejścia do systemu bez hasha sesji (tylko strefa z `url_key`).
-     */
-    public static function entryName(DocumentationSystem $system): string
-    {
-        return $system->value . '.' . self::ENTRY;
     }
 
     /**
@@ -113,7 +94,7 @@ final readonly class DocumentationRoutes
     private function add(ZoneDefinition $zone, DocumentationSystem $system, string $controller, string $name): void
     {
         $this->router->get($system->value . '/{' . self::PAGE . '?}', $controller)
-            ->middleware(AccessTier::Authenticated->middleware($zone))
+            ->middleware(AccessTier::Public->middleware($zone))
             ->where(self::PAGE, self::PAGE_PATTERN)
             ->defaults(self::SYSTEM, $system->value)
             ->name($name);

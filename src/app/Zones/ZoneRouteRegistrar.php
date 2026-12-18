@@ -27,9 +27,10 @@ use Simplysmart\Polygon\Localization\DictionaryLocales;
  * Rejestruje trasy strefy: prefiks URL (slug), prefiks nazw `<strefa>.`, grupę middleware strefy oraz middleware
  * poziomu dostępu każdego pliku tras (public.php, account.php, zone.php; brakujący plik jest pomijany, pliki definiują
  * ścieżki względne i krótkie nazwy). Strefa z logowaniem i kompletem ekranów (ZoneDefinition::hasScreens()) dostaje
- * też trasy logowania (Http\SignInRoutes), konta (Http\AccountRoutes) i dokumentacji (Http\DocumentationRoutes). Strefa z `url_key` ma trasy po zalogowaniu (konto,
+ * też trasy logowania (Http\SignInRoutes), konta (Http\AccountRoutes) i dokumentacji (Http\DocumentationRoutes — zawsze
+ * publiczna, poziom Public, bez hasha nawet w strefie z `url_key`). Strefa z `url_key` ma trasy po zalogowaniu (konto,
  * account.php, zone.php) pod hashem sesji: `/<slug>/<hash>/…` (Zones\ZoneUrlKey, Http\Middleware\RequireZoneUrlKey),
- * a logowanie i public.php zostają pod `/<slug>/…`.
+ * a logowanie, dokumentacja i public.php zostają pod `/<slug>/…`.
  */
 final readonly class ZoneRouteRegistrar
 {
@@ -114,7 +115,7 @@ final readonly class ZoneRouteRegistrar
         $this->router->group($attributes, function () use ($zone): void {
             if ($zone->hasScreens()) {
                 $this->signIn->register($zone);
-                $this->documentation->registerEntries($zone);
+                $this->documentation->register($zone);
             }
 
             $this->registerFiles($zone, false);
@@ -125,7 +126,6 @@ final readonly class ZoneRouteRegistrar
         $this->router->group($hashed, function () use ($zone): void {
             if ($zone->hasScreens()) {
                 $this->account->register($zone);
-                $this->documentation->register($zone);
             }
 
             $this->registerFiles($zone, true);

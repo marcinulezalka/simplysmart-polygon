@@ -16,18 +16,17 @@ namespace Simplysmart\Polygon\Tests\Integration\Documentation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Simplysmart\Polygon\Documentation\DocumentationPages;
 use Simplysmart\Polygon\Documentation\DocumentationSystem;
-use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
 /**
- * Strony dokumentacji dla zalogowanego w strefie: układ trzech kolumn, linki, zakładki, przykłady, noindex, 404.
+ * Strony dokumentacji, publiczne (Http\DocumentationRoutes, poziom Public): układ trzech kolumn, linki, zakładki,
+ * przykłady, noindex, 404 — gość i zalogowany widzą to samo.
  */
 class DocumentationPageTest extends ZoneTestCase
 {
-    protected function setUp(): void
+    public function test_a_guest_opens_the_page_too(): void
     {
-        parent::setUp();
-        $this->signedIn($this->account(AlphaAccount::class), 'alpha');
+        $this->get('/alpha/wiki/sign-in')->assertOk();
     }
 
     /**

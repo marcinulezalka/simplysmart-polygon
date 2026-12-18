@@ -39,6 +39,7 @@ return [
     'pin_setup_title' => 'Set your PIN',
     'pin_setup_intro' => 'The PIN has :min to :max digits. Avoid repeated and consecutive digits.',
     'pin_confirmation' => 'Repeat the PIN',
+    'sign_in' => 'Sign in',
     'sign_out' => 'Sign out',
     'signed_in_as' => 'Signed in as :name.',
     'failure' => 'Could not sign in. Check your details and try again.',

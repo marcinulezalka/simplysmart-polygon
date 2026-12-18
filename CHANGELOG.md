@@ -310,6 +310,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   `startsInLeftover()`). Bloki bez reszty — bez zmian. `BookSlot::bookOverflow(..., leftoverOnly: true)` zapisuje tylko
   to pierwsze miejsce, sprawdzane pod blokadami (docs/baza-danych.md → „Rezerwacja nadliczbowa”).
 - Najkrótszy slot grafiku to 1 minuta (`ScheduleConflicts::MIN_SLOT_MINUTES`, wcześniej 5) — długość wizyty dowolna.
+- Wiki, Docs i Preview (`Http\DocumentationRoutes`) są teraz publiczne (poziom `AccessTier::Public`) we wszystkich
+  strefach, także z `url_key` — adres strony nie ma już segmentu hasha sesji nawet tam. Warunek wstępny dla
+  statycznej publikacji dokumentacji (`simplysmart/wiki`): hash sesji w adresie zmieniał się po każdym wylogowaniu,
+  więc link zapieczony raz przy eksporcie byłby nieważny dla realnej sesji. `DocumentationUrls::route()` zwraca
+  zawsze adres `show`, bez rozróżnienia na strefę z `url_key`.
 
 ### Fixed
 
@@ -376,6 +381,9 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - Tokeny motywu Polygon `--pg-*` (`--pg-bg`, `--pg-surface`, `--pg-accent` itd.) i warianty `.pg-button--secondary`,
   `.pg-button--soft`, klasy `.pg-input`, `.pg-field*` — zastępują je tokeny `--md-sys-*` i komponenty M3
   (`.pg-button--outlined`, `.pg-button--tonal`, `.pg-text-field*`).
+- `Http\Controllers\Documentation\DocumentationEntryController`, `Http\DocumentationRoutes::registerEntries()`
+  i `entryName()` — martwe po publicznym dostępie do dokumentacji (wejście bez hasha sesji nie jest już potrzebne,
+  bo trasa `show` sama nigdy nie ma hasha).
 
 ## [1.0.0] - 2026-11-29
 

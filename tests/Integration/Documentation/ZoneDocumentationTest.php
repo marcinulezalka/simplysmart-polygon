@@ -22,13 +22,12 @@ use Simplysmart\Polygon\Documentation\DocumentationSystem;
 use Simplysmart\Polygon\Documentation\DocumentationUrls;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\AlphaAccount;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\BetaAccount;
-use Simplysmart\Polygon\Tests\Fixtures\Zones\GammaAccount;
 use Simplysmart\Polygon\Tests\Fixtures\Zones\GammaZoneServiceProvider;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
 
 /**
- * Wiki, Docs i Preview w strefie (Http\DocumentationRoutes): tylko po zalogowaniu, źródło paczki tylko w jej strefie,
- * wejście bez hasha sesji.
+ * Wiki, Docs i Preview w strefie (Http\DocumentationRoutes): publiczne (bez logowania, bez hasha sesji nawet w
+ * strefie z `url_key`), źródło paczki tylko w jej strefie.
  */
 class ZoneDocumentationTest extends ZoneTestCase
 {
@@ -53,17 +52,17 @@ class ZoneDocumentationTest extends ZoneTestCase
     }
 
     #[DataProvider('pages')]
-    public function test_a_guest_signs_in_first(DocumentationSystem $system, string $page): void
+    public function test_a_guest_opens_the_page_without_signing_in(DocumentationSystem $system, string $page): void
     {
-        $this->get("/alpha/{$system->value}/{$page}")->assertRedirect(route('alpha.auth.login'));
-        $this->get("/gamma/{$system->value}/{$page}")->assertRedirect(route('gamma.auth.login'));
-        $this->get("/polygon/{$system->value}/{$page}")->assertRedirect(route('polygon.auth.login'));
+        $this->get("/alpha/{$system->value}/{$page}")->assertOk();
+        $this->get("/gamma/{$system->value}/{$page}")->assertOk();
+        $this->get("/polygon/{$system->value}/{$page}")->assertOk();
     }
 
     #[DataProvider('pages')]
-    public function test_an_account_of_another_zone_is_a_guest(DocumentationSystem $system, string $page): void
+    public function test_an_account_of_another_zone_also_opens_the_page(DocumentationSystem $system, string $page): void
     {
-        $this->signedIn($this->account(BetaAccount::class), 'beta')->get("/alpha/{$system->value}/{$page}")->assertRedirect(route('alpha.auth.login'));
+        $this->signedIn($this->account(BetaAccount::class), 'beta')->get("/alpha/{$system->value}/{$page}")->assertOk();
     }
 
     #[DataProvider('pages')]
@@ -84,14 +83,10 @@ class ZoneDocumentationTest extends ZoneTestCase
     }
 
     #[DataProvider('pages')]
-    public function test_the_entry_leads_to_the_page_under_the_session_hash(DocumentationSystem $system, string $page): void
+    public function test_the_address_has_no_session_hash_even_in_a_zone_with_one(DocumentationSystem $system, string $page): void
     {
-        $this->signedIn($this->account(GammaAccount::class), 'gamma');
-        $target = $this->get("/gamma/{$system->value}/{$page}")->assertRedirect()->headers->get('Location');
-
-        $this->assertIsString($target);
-        $this->assertMatchesRegularExpression("#/gamma/[a-z0-9]{20}/{$system->value}/{$page}$#", $target);
-        $this->get($target)->assertOk()->assertSee('<html', false);
+        $this->get("/gamma/{$system->value}/{$page}")->assertOk()->assertSee('<html', false);
+        $this->assertSame(route("gamma.{$system->value}.show", $page), url("/gamma/{$system->value}/{$page}"));
     }
 
     public function test_an_address_is_unknown_outside_a_zone_when_several_zones_have_documentation(): void
