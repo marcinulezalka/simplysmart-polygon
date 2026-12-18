@@ -15,19 +15,25 @@ namespace Simplysmart\Polygon\Http\Controllers\Documentation;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Response;
+use Simplysmart\Polygon\Documentation\Contracts\DocumentationColumnsRenderer;
+use Simplysmart\Polygon\Documentation\Contracts\DocumentationPageLoader;
 use Simplysmart\Polygon\Documentation\DocumentationPages;
-use Simplysmart\Polygon\Documentation\DocumentationScreen;
 use Simplysmart\Polygon\Documentation\DocumentationSystem;
+use Simplysmart\Polygon\Documentation\DocumentationUrls;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Odpowiedź ze stroną dokumentacji, wspólna dla kontrolerów systemów.
+ * Odpowiedź ze stroną dokumentacji, wspólna dla kontrolerów systemów: nagłówek i layout zawsze żywe
+ * (`polygon::documentation.layout`), treść kolumn przez `DocumentationColumnsRenderer` — statyczna na produkcji,
+ * żywa z `simplysmart/wiki`.
  */
 final readonly class DocumentationResponse
 {
     public function __construct(
         private DocumentationPages $pages,
-        private DocumentationScreen $screen,
+        private DocumentationColumnsRenderer $columns,
+        private DocumentationPageLoader $loader,
+        private DocumentationUrls $urls,
         private ResponseFactory $responses,
     ) {}
 
@@ -44,6 +50,13 @@ final readonly class DocumentationResponse
             throw new NotFoundHttpException();
         }
 
-        return $this->responses->view('polygon::documentation.page', $this->screen->data($page, $zone), 200, ['X-Robots-Tag' => 'noindex']);
+        $data = [
+            'title' => $this->loader->load($page)->title,
+            'system' => $system,
+            'tabs' => $this->urls->tabs(),
+            'columns' => $this->columns->render($page, $zone),
+        ];
+
+        return $this->responses->view('polygon::documentation.layout', $data, 200, ['X-Robots-Tag' => 'noindex']);
     }
 }

@@ -48,6 +48,22 @@ final readonly class DocumentationUrls
         return $anchor === null ? $url : $url . '#' . $anchor;
     }
 
+    /**
+     * Adresy zakładek: system => początek systemu w bieżącej strefie.
+     *
+     * @return array<string, string>
+     */
+    public function tabs(): array
+    {
+        $tabs = [];
+
+        foreach (DocumentationSystem::cases() as $system) {
+            $tabs[$system->value] = (string) $this->page($system);
+        }
+
+        return $tabs;
+    }
+
     private function zone(): ?ZoneDefinition
     {
         $current = $this->current();

@@ -315,6 +315,15 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   statycznej publikacji dokumentacji (`simplysmart/wiki`): hash sesji w adresie zmieniał się po każdym wylogowaniu,
   więc link zapieczony raz przy eksporcie byłby nieważny dla realnej sesji. `DocumentationUrls::route()` zwraca
   zawsze adres `show`, bez rozróżnienia na strefę z `url_key`.
+- Widoki dokumentacji przeniesione do `simplysmart/wiki`: `Http\Controllers\Documentation\DocumentationResponse`
+  renderuje tylko górny pasek (`documentation/layout.blade.php`, zawsze żywy — CSRF wylogowania, motyw, rozmiar
+  czcionki) i nowy kontrakt `Documentation\Contracts\DocumentationColumnsRenderer::render()` na całą zawartość
+  `.pg-doc__columns` (spis boczny, treść, spis treści strony). Bez `simplysmart/wiki` (produkcja) domyślny
+  `Documentation\StaticColumnsRenderer` czyta artefakt wyeksportowany komendą `wiki:export --format=columns`
+  (`docs-static/<system>/<strefa>/<strona>.html`) — osobny plik na każdą rzeczywistą strefę z dokumentacją, bo
+  adresy w spisie bocznym idą przez bieżącą strefę żądania i różnią się nawet przy identycznej treści. Brak
+  artefaktu — czytelny placeholder, nie błąd 500. `Documentation\DocumentationScreen` (dane kolumn) zostaje bez
+  zmian w kodzie, ale produkcja już go bezpośrednio nie woła — tylko żywy podgląd (`wiki`) i eksport.
 
 ### Fixed
 

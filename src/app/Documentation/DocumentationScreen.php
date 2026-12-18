@@ -47,7 +47,7 @@ final readonly class DocumentationScreen
             'groups' => $this->groups($page, $zone),
             'previous' => $previous,
             'next' => $next,
-            'tabs' => $this->tabs(),
+            'tabs' => $this->urls->tabs(),
         ];
     }
 
@@ -110,19 +110,4 @@ final readonly class DocumentationScreen
         return $page === null ? null : ['title' => $this->loader->load($page)->title, 'url' => (string) $this->urls->page($page->source->system, $page->path())];
     }
 
-    /**
-     * Adresy zakładek: system => początek systemu w bieżącej strefie.
-     *
-     * @return array<string, string>
-     */
-    private function tabs(): array
-    {
-        $tabs = [];
-
-        foreach (DocumentationSystem::cases() as $system) {
-            $tabs[$system->value] = (string) $this->urls->page($system);
-        }
-
-        return $tabs;
-    }
 }

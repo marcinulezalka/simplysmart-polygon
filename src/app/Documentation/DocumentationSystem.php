@@ -18,7 +18,7 @@ use Simplysmart\Polygon\Localization\PackageText;
 
 /**
  * System dokumentacji (docs/dokumentacja.md): wartość to katalog w paczce i segment adresu. Wiki — dokumentacja
- * biznesowa użytkownika, Docs — techniczna programisty, Preview — design system. Wszystkie po zalogowaniu w strefie.
+ * biznesowa użytkownika, Docs — techniczna programisty, Preview — design system. Wszystkie publiczne, w strefie.
  */
 enum DocumentationSystem: string implements HasLabel
 {

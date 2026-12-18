@@ -1,16 +1,21 @@
 # Wiki, Docs i Preview
 
 Trzy systemy dokumentacji w konwencji docs Laravela i w jednym układzie trzech kolumn (spis bazowy, treść, spis treści
-strony). Kod: `src/app/Documentation/`, widoki: `src/resources/views/documentation/` (poza nimi polygon ma tylko ekrany własnej strefy `polygon` i stronę startową przed premierą, [strefy.md](strefy.md)).
+strony). Kod: `src/app/Documentation/`. Widoki górnego paska (`layout.blade.php`, `partials/header.blade.php`) zostają
+w `src/resources/views/documentation/` polygonu — zawsze żywe (niżej, „Renderowanie”); widoki kolumn
+(`columns.blade.php`, `partials/index.blade.php`, `partials/toc.blade.php`, `example.blade.php`) fizycznie leżą
+w `simplysmart/wiki`, pod tym samym namespace'em (`polygon::documentation.*`, bez zmiany wywołań). Poza nimi polygon
+ma tylko ekrany własnej strefy `polygon` i stronę startową przed premierą, [strefy.md](strefy.md).
 
 | System | Odbiorca | Katalog | Adres | Dostęp |
 | --- | --- | --- | --- | --- |
-| Wiki | użytkownik aplikacji (dokumentacja biznesowa) | `wiki/` | `/<slug strefy>/wiki/{strona}` (`<strefa>.wiki.show`) | każde zalogowane konto strefy |
-| Docs | programista (dokumentacja techniczna) | `docs/` | `/<slug strefy>/docs/{strona}` (`<strefa>.docs.show`) | każde zalogowane konto strefy |
-| Preview | programista i projektant (design system) | `preview/` | `/<slug strefy>/preview/{strona}` (`<strefa>.preview.show`) | każde zalogowane konto strefy |
+| Wiki | użytkownik aplikacji (dokumentacja biznesowa) | `wiki/` | `/<slug strefy>/wiki/{strona}` (`<strefa>.wiki.show`) | publiczny |
+| Docs | programista (dokumentacja techniczna) | `docs/` | `/<slug strefy>/docs/{strona}` (`<strefa>.docs.show`) | publiczny |
+| Preview | programista i projektant (design system) | `preview/` | `/<slug strefy>/preview/{strona}` (`<strefa>.preview.show`) | publiczny |
 
-Żaden system nie jest publiczny: gość trafia na logowanie strefy, a po nim na stronę. Wszystkie strony mają `noindex`.
-Widzi je każde konto strefy, więc strony nie zawierają sekretów ani danych osobowych.
+Wszystkie trzy systemy są publiczne (`AccessTier::Public`) — gość otwiera stronę bez logowania, nawet w strefie
+z sesyjnym hashem w adresie (`url_key`), bo trasy dokumentacji nigdy nie leżą pod tym hashem (niżej). Wszystkie
+strony mają `noindex`. Strony nie mogą zawierać sekretów ani danych osobowych.
 
 ## Strona
 
@@ -33,8 +38,9 @@ używają motywu Material Design 3 ([assety.md](assety.md#motyw-material-design)
 ## Trasy w strefie
 
 `Http\DocumentationRoutes` rejestruje Wiki, Docs i Preview w każdej strefie z ekranami (`ZoneDefinition::hasScreens()`).
-Aplikacja bez takiej strefy nie ma dokumentacji. W strefie z `url_key` strony są pod hashem sesji, a
-`/<slug>/<system>/{strona}` (`<strefa>.<system>.entry`) to wejście dla linków spoza strefy: gość loguje się i wraca na stronę.
+Aplikacja bez takiej strefy nie ma dokumentacji. Trasy są zawsze publiczne i zawsze poza prefiksem `{zoneKey}`
+(`Zones\ZoneRouteRegistrar`), nawet w strefie z `url_key` — adres strony nigdy nie niesie hasha sesji, niezależnie
+od tego, czy odwiedzający jest zalogowany.
 
 ## Paczka strefy
 
@@ -54,21 +60,38 @@ $this->callAfterResolving(DocumentationSources::class, static function (Document
 
 ## Renderowanie: żywe (dev) albo statyczne (produkcja)
 
-Trasy, kontroler, widoki i rejestr źródeł (wyżej) są zawsze w polygonie, nawet bez `simplysmart/wiki`. Samo
-renderowanie Markdown i przykładów Preview jest za dwoma kontraktami polygonu
-(`Documentation\Contracts\DocumentationPageLoader`, `DocumentationExampleRenderer`):
+Strona ma dwie warstwy, bo tylko jedna z nich da się zamrozić raz na stałe:
 
-- **Bez `simplysmart/wiki`** (zawsze na produkcji — `composer install --no-dev`, paczka jest tam wyłącznie
-  `require-dev`): domyślny `Documentation\StaticPageLoader` czyta artefakt wyeksportowany wcześniej komendą
-  `wiki:export` (`<katalog źródła>/../docs-static/<system>/<strona>.json`); strona bez artefaktu pokazuje zastępczy
-  komunikat zamiast błędu. Przykłady Preview (`Documentation\NullExampleRenderer`) pokazują zastępczy komunikat —
-  wymagają żywego renderowania Blade z motywem i rozmiarem czcionki gościa, więc nie dają się zamrozić statycznie.
-- **Z `simplysmart/wiki`** (środowisko deweloperskie, `require-dev` projektu): `WikiServiceProvider` nadpisuje oba
-  bindingi żywym renderowaniem (`LivePageLoader` + `league/commonmark`, `PreviewExample`) — treść `.md` renderuje się
-  na bieżąco przy każdej zmianie pliku.
+- **Górny pasek** (`documentation/layout.blade.php` + `partials/header.blade.php`) jest zawsze w polygonie i zawsze
+  żywy, renderowany przy każdym żądaniu — niesie formularz wylogowania (`@csrf`, tylko dla zalogowanego — gość
+  dostaje link logowania) i wybór motywu/rozmiaru czcionki z bieżącego ciasteczka odwiedzającego. Tego nie da się
+  upiec: token CSRF czy motyw zapisany raz byłby nieważny albo nieaktualny dla każdej innej sesji.
+- **`.pg-doc__columns`** (spis boczny, treść, spis treści strony, przełącznik poprzednia/następna) zależy tylko od
+  (system, strefa, strona) — bezstanowe, więc dające się wyeksportować raz i serwować bez renderowania przy każdym
+  żądaniu. Za kontraktem polygonu `Documentation\Contracts\DocumentationColumnsRenderer::render(DocumentationPage $page, string $zone): string`:
 
-Przed wdrożeniem uruchom `php artisan wiki:export` i commituj `docs-static/` (analogicznie do `public/build/` —
-[assety.md](assety.md)); bez tego strony bez wcześniej wyeksportowanego artefaktu pokażą zastępczy komunikat.
-Opcjonalnie `wiki:export --format=html,md` (albo `--format=all`) publikuje samodzielne, statyczne pliki
-`docs-publish/<system>/<strona>.{html,md}` do rozpowszechnienia poza aplikacją (bez logowania do strefy) —
-szczegóły: `README.md` paczki `simplysmart/wiki`.
+| Implementacja | Pakiet | Kiedy |
+| --- | --- | --- |
+| `Documentation\StaticColumnsRenderer` | polygon (domyślna, `bindIf`) | zawsze na produkcji (`composer install --no-dev`) — czyta artefakt wyeksportowany komendą `wiki:export --format=columns` (`<katalog źródła>/../docs-static/<system>/<strefa>/<strona>.html`); bez artefaktu pokazuje zastępczy komunikat zamiast błędu 500. |
+| `Documentation\LiveColumnsRenderer` | `simplysmart/wiki` (nadpisuje, `bind`) | środowisko deweloperskie (`require-dev` projektu) — woła niezmieniony `Documentation\DocumentationScreen::data()` i renderuje `polygon::documentation.columns` na bieżąco przy każdej zmianie pliku `.md`. |
+
+Treść i przykłady Preview wewnątrz kolumn idą tą samą drogą co dotąd, za dwoma kontraktami polygonu
+(`Documentation\Contracts\DocumentationPageLoader`, `DocumentationExampleRenderer`, zawsze wewnętrznie wołane przez
+`DocumentationScreen::data()`, nigdy bezpośrednio przez kontroler): bez `wiki` domyślny `StaticPageLoader` czyta
+`docs-static/<system>/<strona>.json`, a `NullExampleRenderer` pokazuje zastępczy komunikat dla przykładów Preview
+(wymagają żywego Blade z motywem i rozmiarem czcionki gościa — nie dają się zamrozić). Z `wiki` oba są żywe
+(`LivePageLoader` + `league/commonmark`, `PreviewExample`).
+
+**Osobny artefakt kolumn na każdą rzeczywistą strefę z dokumentacją** (nie jeden wspólny): adresy w spisie bocznym
+(`Documentation\DocumentationUrls::page()`) idą przez bieżącą strefę żądania, więc ta sama treść ma inny, poprawny
+adres w każdej strefie — nie da się ich zapiec wspólnie, nawet gdy zestaw widocznych źródeł jest identyczny.
+`wiki:export` renderuje więc każdą stronę osobno dla każdej strefy z `ZoneDefinition::hasScreens()` (ten sam warunek,
+pod którym w ogóle rejestrują się jej trasy dokumentacji), wiążąc na czas renderowania tę strefę przez
+`Contracts\CurrentZone::within()` (tak jak normalnie robi to middleware `UseZone` przy żywym żądaniu — w komendzie
+konsolowej go nie ma).
+
+Przed wdrożeniem uruchom `php artisan wiki:export` (domyślnie `--format=json,columns`) i commituj `docs-static/`
+(analogicznie do `public/build/` — [assety.md](assety.md)); bez tego strony bez wcześniej wyeksportowanego artefaktu
+pokażą zastępczy komunikat. Opcjonalnie `wiki:export --format=html,md` (albo `--format=all`) publikuje samodzielne,
+statyczne pliki `docs-publish/<system>/<strona>.{html,md}` do rozpowszechnienia poza aplikacją (bez logowania do
+strefy) — szczegóły: `README.md` paczki `simplysmart/wiki`.

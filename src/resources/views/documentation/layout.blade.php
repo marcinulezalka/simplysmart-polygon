@@ -1,6 +1,8 @@
-{{-- Layout dokumentacji (Wiki, Docs, Preview) w Material Design 3: górny pasek z zakładkami systemów i trzy kolumny — spis bazowy
-(szuflada nawigacji), treść i spis treści strony; układ zależy od klasy okna M3 (resources/scss/documentation/app.scss).
-Zmienne: Documentation\DocumentationScreen::data(). --}}
+{{-- Layout dokumentacji (Wiki, Docs, Preview) w Material Design 3: górny pasek (zawsze żywy, partials/header) i
+`$columns` — gotowy HTML `.pg-doc__columns` (spis bazowy, treść, spis treści strony; trzy kolumny, układ zależy od
+klasy okna M3, resources/scss/documentation/app.scss), dostarczony przez Contracts\DocumentationColumnsRenderer —
+domyślnie czytany ze statycznego artefaktu (`wiki:export`), żywo renderowany tylko z `simplysmart/wiki`. Zmienne:
+$title, $system, $tabs (Http\Controllers\Documentation\DocumentationResponse), $columns. --}}
 @inject('themePreference', \Simplysmart\Polygon\View\ColorThemePreference::class)
 @inject('fontSizePreference', \Simplysmart\Polygon\View\FontSizePreference::class)
 <!DOCTYPE html>
@@ -15,18 +17,6 @@ Zmienne: Documentation\DocumentationScreen::data(). --}}
 <body class="pg-body pg-doc" data-pg-doc-copy="{{ text('polygon::documentation.copy') }}" data-pg-doc-copied="{{ text('polygon::documentation.copied') }}">
     <a class="pg-skip-link" href="#pg-doc-content">{{ text('polygon::documentation.skip') }}</a>
     @include('polygon::documentation.partials.header')
-    <div class="pg-doc__columns">
-        <aside class="pg-doc__index" id="pg-doc-index">
-            @include('polygon::documentation.partials.index')
-        </aside>
-        <main class="pg-doc__main" id="pg-doc-content" tabindex="-1">
-            @yield('content')
-        </main>
-        <aside class="pg-doc__toc">
-            @if ($headings !== [])
-                @include('polygon::documentation.partials.toc')
-            @endif
-        </aside>
-    </div>
+    {!! $columns !!}
 </body>
 </html>
