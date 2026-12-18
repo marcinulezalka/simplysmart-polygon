@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Documentation;
 
+use Simplysmart\Polygon\Documentation\Contracts\DocumentationExampleRenderer;
+use Simplysmart\Polygon\Documentation\Contracts\DocumentationPageLoader;
+
 /**
  * Dane widoku strony dokumentacji: spis bazowy (kolumna 1), treść (2), spis treści strony (3), zakładki systemów
  * i sąsiednie strony.
@@ -22,10 +25,10 @@ final readonly class DocumentationScreen
     public function __construct(
         private DocumentationSources $sources,
         private DocumentationPages $pages,
-        private PageLoader $loader,
+        private DocumentationPageLoader $loader,
         private DocumentationUrls $urls,
         private LinkRewriter $links,
-        private PreviewExample $examples,
+        private DocumentationExampleRenderer $examples,
     ) {}
 
     /**
@@ -52,7 +55,7 @@ final readonly class DocumentationScreen
     {
         $html = $this->links->rewrite($rendered->html, $page->source);
 
-        return (string) preg_replace_callback(MarkdownRenderer::EXAMPLE_PATTERN, fn(array $marker): string => $this->examples->html($rendered->examples[(int) $marker[1]] ?? '', $page->source, $rendered->title), $html);
+        return (string) preg_replace_callback(RenderedPage::EXAMPLE_PATTERN, fn(array $marker): string => $this->examples->html($rendered->examples[(int) $marker[1]] ?? '', $page->source, $rendered->title), $html);
     }
 
     /**

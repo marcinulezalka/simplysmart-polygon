@@ -1,0 +1,22 @@
+{
+    "title": "Design system",
+    "html": "<h1 id=\"design-system\">Design system</h1>\n<p>Preview to motyw Material Design 3 strefy <code>polygon</code> na żywo: każdy przykład stoi nad swoim kodem i reaguje na tryb kolorystyczny oraz rozmiar tekstu z nagłówka.</p>\n<h2 id=\"scope\">Zakres</h2>\n<p>Motyw to tokeny systemowe M3 (<code>--md-sys-*</code>, <code>--md-ref-*</code>) i komponenty M3 w klasach <code>.pg-*</code>. Używają go ekrany logowania i konta, dokumentacja i strona przed premierą; strefa z własnym motywem go nie ładuje. Mechanizmy stref (toasty, dzwonek, panel akcji) mają poza motywem tylko układ, więc taka strefa maluje je swoimi tokenami i pokazuje na własnych stronach Preview.</p>\n<h2 id=\"inheritance\">Co dziedziczą strony powyżej</h2>\n<p>Spis idzie od podstaw, przez komponenty, do całego motywu. Poniższe zasady obowiązują na każdej z tych stron, więc komponenty ich nie powtarzają.</p>\n<table>\n<thead>\n<tr>\n<th>Zasada</th>\n<th>Co dają</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"../docs/assety.md#bazowe-zasady-ui-stref\">Bazowe zasady UI stref</a></td>\n<td>kształty, elevation, powierzchnie, przyciski i kroje M3</td>\n</tr>\n<tr>\n<td><a href=\"colors.md#modes\">Tryby kolorystyczne</a></td>\n<td>wartości tokenów w każdym trybie</td>\n</tr>\n<tr>\n<td><a href=\"typography.md#sizes\">Rozmiar tekstu</a></td>\n<td>skalę wszystkich wymiarów w <code>rem</code></td>\n</tr>\n<tr>\n<td><a href=\"responsive.md\">Responsywność</a></td>\n<td>układ według klas okna M3</td>\n</tr>\n<tr>\n<td><a href=\"wcag.md\">WCAG 2.2</a></td>\n<td>fokus, kontrast, cel dotyku, ruch i wymuszone kolory</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"add-page\">Nowa strona</h2>\n<p>Jak dopisać stronę i przykład: <a href=\"../docs/dokumentacja.md\">Wiki, Docs i Preview</a>. Podstawy i komponenty trafiają do swojej grupy, a opis wspólny dla wielu stron — do zasad globalnych.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "scope",
+            "text": "Zakres"
+        },
+        {
+            "level": 2,
+            "id": "inheritance",
+            "text": "Co dziedziczą strony powyżej"
+        },
+        {
+            "level": 2,
+            "id": "add-page",
+            "text": "Nowa strona"
+        }
+    ],
+    "examples": []
+}

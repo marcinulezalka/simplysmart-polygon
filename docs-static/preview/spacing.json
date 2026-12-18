@@ -1,0 +1,12 @@
+{
+    "title": "Odstępy",
+    "html": "<h1 id=\"odstępy\">Odstępy</h1>\n<p>Odstępy w <code>rem</code> na siatce 4 px (0.25rem) Material Design 3, więc rosną razem z <a href=\"typography.md#sizes\">rozmiarem tekstu</a>.</p>\n<h2 id=\"scale\">Skala</h2>\n<table>\n<thead>\n<tr>\n<th>Odstęp</th>\n<th>Gdzie</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>0.25rem (4 px)</td>\n<td>ikona i etykieta w małych elementach</td>\n</tr>\n<tr>\n<td>0.5rem (8 px)</td>\n<td>przyciski obok siebie, chipy</td>\n</tr>\n<tr>\n<td>0.75rem (12 px)</td>\n<td>elementy pozycji listy, pasek nawigacji</td>\n</tr>\n<tr>\n<td>1rem (16 px)</td>\n<td>wnętrze kart, pola i ich etykiety, marginesy na wąskim ekranie</td>\n</tr>\n<tr>\n<td>1.5rem (24 px)</td>\n<td>wnętrze okien dialogowych, marginesy od 600 px</td>\n</tr>\n<tr>\n<td>2rem (32 px) i więcej</td>\n<td>sekcje strony</td>\n</tr>\n</tbody>\n</table>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "scale",
+            "text": "Skala"
+        }
+    ],
+    "examples": []
+}

@@ -50,6 +50,14 @@ prywatne, więc `composer update` usuwa je z `composer.deploy.lock`, a przed-pro
 projekt wdraża się na serwer bez paczek innych serwisów. Ich tabel i wierszy `migrations` deploy nie rusza — usuwa się je
 ręcznie (po kopii bazy). Pominięta paczka wymagana przez inną wdrażaną kończy budowę manifestu błędem composera.
 
+`simplysmart/wiki` (silnik renderujący Wiki/Docs/Preview, `docs/dokumentacja.md`) jest `require-dev` projektu i
+polygonu, więc bez `DEPLOY_WITHOUT=wiki` w konfiguracji wejdzie do manifestu i będzie wymagać działającego zdalnego
+`origin` — mimo że `composer install --no-dev` (niżej) go i tak nigdy nie zainstaluje. Każda konfiguracja projektu
+(`infrastructure/deploy/vendors/`) powinna mieć `DEPLOY_WITHOUT=wiki` (dopisz do istniejącej listy, jeśli projekt już
+pomija inne paczki). Przed wdrożeniem uruchom `php artisan wiki:export` i commituj `docs-static/` w repozytorium
+paczki, której treść eksportujesz — bez tego strona bez wcześniej wyeksportowanego artefaktu pokaże zastępczy
+komunikat zamiast treści (analogicznie do `public/build/` — [assety.md](assety.md)).
+
 ## Struktura
 
 - `bin/`: punkty wejścia (`deploy`, `package-check`, `version-release`) i wspólny `autoload.php`, który bierze autoloader Composera projektu.

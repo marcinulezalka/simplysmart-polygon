@@ -1,0 +1,17 @@
+{
+    "title": "Zapasowy e-mail",
+    "html": "<h1 id=\"zapasowy-e-mail\">Zapasowy e-mail</h1>\n<p>Drugi adres, na który przyjdzie kod, gdy nie pamiętasz PIN-u.</p>\n<blockquote class=\"pg-doc-alert pg-doc-alert--note\"><p class=\"pg-doc-alert__title\">Uwaga</p><p>Szkic — strona czeka na pełną treść.</p>\n</blockquote>\n<h2 id=\"add\">Dodanie adresu</h2>\n<p>Nowy adres potwierdza się kodem.</p>\n<h2 id=\"change\">Zmiana i usunięcie</h2>\n<p>Jak zmienić albo usunąć zapasowy adres.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "add",
+            "text": "Dodanie adresu"
+        },
+        {
+            "level": 2,
+            "id": "change",
+            "text": "Zmiana i usunięcie"
+        }
+    ],
+    "examples": []
+}

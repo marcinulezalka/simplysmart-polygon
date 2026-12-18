@@ -1,0 +1,14 @@
+{
+    "title": "Pływający panel akcji",
+    "html": "<h1 id=\"pływający-panel-akcji\">Pływający panel akcji</h1>\n<p>Mechanizm i podział odpowiedzialności: <a href=\"../docs/strefy.md#p%C5%82ywaj%C4%85cy-panel-akcji\">Pływający panel akcji</a>.</p>\n<h2 id=\"panel\">Panel</h2>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo__stage&quot;&gt;&lt;/div&gt;\n&lt;div class=&quot;pg-float pg-float--bottom-right&quot; data-pg-float&gt;\n    &lt;div class=&quot;pg-toasts&quot; data-pg-toasts&gt;&lt;/div&gt;\n    &lt;div class=&quot;pg-float__panel&quot;&gt;\n        &lt;button type=&quot;button&quot; data-pg-float-toggle aria-expanded=&quot;false&quot;&gt;Akcje&lt;/button&gt;\n        &lt;div data-pg-float-body hidden&gt;\n            &lt;button type=&quot;button&quot;&gt;Nowy wpis&lt;/button&gt;\n            &lt;button type=&quot;button&quot; data-pg-float-close&gt;Zamknij&lt;/button&gt;\n        &lt;/div&gt;\n    &lt;/div&gt;\n&lt;/div&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "panel",
+            "text": "Panel"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-demo__stage\"></div>\n<div class=\"pg-float pg-float--bottom-right\" data-pg-float>\n    <div class=\"pg-toasts\" data-pg-toasts></div>\n    <div class=\"pg-float__panel\">\n        <button type=\"button\" data-pg-float-toggle aria-expanded=\"false\">Akcje</button>\n        <div data-pg-float-body hidden>\n            <button type=\"button\">Nowy wpis</button>\n            <button type=\"button\" data-pg-float-close>Zamknij</button>\n        </div>\n    </div>\n</div>\n"
+    ]
+}

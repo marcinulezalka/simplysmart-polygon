@@ -1,0 +1,20 @@
+{
+    "title": "Edytor treści",
+    "html": "<h1 id=\"edytor-treści\">Edytor treści</h1>\n<p>Edytor WYSIWYG <code>&lt;x-polygon::rich-text&gt;</code> do dłuższych treści sformatowanych (dokumenty prawne, opisy). Treść jest\nzapisywana jako Markdown, a wyświetlana jako HTML przez <code>View\\RichText::html()</code> (surowy HTML z treści jest zamieniany\nna tekst, niebezpieczne odnośniki pomijane). Opis: <a href=\"../docs/assety.md#edytor-tre%C5%9Bci\">Edytor treści</a>.</p>\n<h2 id=\"editor\">Edytor z paskiem formatowania</h2>\n<p>Pasek M3 z przełącznikami (stan <code>aria-pressed</code>, także tłem wskaźnika): zwykły tekst, nagłówek, podtytuł, pogrubienie,\nkursywa, listy, cytat, odnośnik (Ctrl+K), cofnij i ponów. Pasek ma jeden przystanek Tab, między przyciskami prowadzą\nstrzałki, Home i End. Wklejony tekst traci style i znaczniki spoza tego zestawu. Bez JS zostaje pole z Markdown.</p>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;form onsubmit=&quot;return false&quot;&gt;\n    &lt;x-polygon::rich-text id=&quot;preview-body&quot; name=&quot;body&quot; label=&quot;Treść&quot; :value=&quot;'## Cel przetwarzania' . PHP_EOL . PHP_EOL . 'Dane przetwarzamy, aby **świadczyć usługę** i *rozliczać* płatności.' . PHP_EOL . PHP_EOL . '- dane konta' . PHP_EOL . '- dane rozliczeniowe'&quot; hint=&quot;Publikacja wymaga tytułu i treści.&quot; /&gt;\n&lt;/form&gt;\n</code></pre>\n<h2 id=\"readonly\">Tylko do odczytu</h2>\n<p>Pole wyłączone (np. w <code>&lt;fieldset disabled&gt;</code> bez uprawnienia do zmian) pokazuje sformatowaną treść bez paska.</p>\n<!--pg-doc-example:1-->\n<pre><code class=\"language-blade\">&lt;fieldset disabled style=&quot;margin:0;padding:0;border:0&quot;&gt;\n    &lt;x-polygon::rich-text id=&quot;preview-readonly&quot; name=&quot;readonly&quot; label=&quot;Treść&quot; value=&quot;Treść widoczna **bez możliwości zmiany**.&quot; /&gt;\n&lt;/fieldset&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "editor",
+            "text": "Edytor z paskiem formatowania"
+        },
+        {
+            "level": 2,
+            "id": "readonly",
+            "text": "Tylko do odczytu"
+        }
+    ],
+    "examples": [
+        "<form onsubmit=\"return false\">\n    <x-polygon::rich-text id=\"preview-body\" name=\"body\" label=\"Treść\" :value=\"'## Cel przetwarzania' . PHP_EOL . PHP_EOL . 'Dane przetwarzamy, aby **świadczyć usługę** i *rozliczać* płatności.' . PHP_EOL . PHP_EOL . '- dane konta' . PHP_EOL . '- dane rozliczeniowe'\" hint=\"Publikacja wymaga tytułu i treści.\" />\n</form>\n",
+        "<fieldset disabled style=\"margin:0;padding:0;border:0\">\n    <x-polygon::rich-text id=\"preview-readonly\" name=\"readonly\" label=\"Treść\" value=\"Treść widoczna **bez możliwości zmiany**.\" />\n</fieldset>\n"
+    ]
+}

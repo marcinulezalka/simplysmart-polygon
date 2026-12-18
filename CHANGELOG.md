@@ -6,6 +6,14 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- `Documentation\Contracts\DocumentationPageLoader` i `DocumentationExampleRenderer`: silnik renderujący Wiki/Docs/
+  Preview (`MarkdownRenderer`, `PreviewExample`, `league/commonmark`) wydzielony do nowej paczki `simplysmart/wiki`
+  (`require-dev`, nigdy na produkcji) — polygon zachowuje trasy, kontroler, widoki i rejestr źródeł, a bez `wiki`
+  domyślnie serwuje artefakt wyeksportowany komendą `wiki:export` (`Documentation\StaticPageLoader`,
+  `docs-static/<system>/<strona>.json`; `NullExampleRenderer` dla przykładów Preview, które wymagają żywego
+  renderowania). Szczegóły: `docs/dokumentacja.md`.
+- `Documentation\DocumentationSources::all()`: każde zarejestrowane źródło niezależnie od strefy, do użytku przez
+  `wiki:export`.
 - `Mail\Imap\ImapMessage::$toEmails`: adresy nagłówka `To` wiadomości (dotąd pomijane), obok nadawcy i tematu — klient
   IMAP czyta je przez `DirectoryTree\ImapEngine\MessageInterface::to()`. Umożliwia paczkom filtrowanie importu poczty
   po adresie odbiorcy, gdy jedna skrzynka obsługuje kilka aliasów.

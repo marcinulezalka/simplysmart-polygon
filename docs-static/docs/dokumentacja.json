@@ -1,0 +1,27 @@
+{
+    "title": "Wiki, Docs i Preview",
+    "html": "<h1 id=\"wiki-docs-i-preview\">Wiki, Docs i Preview</h1>\n<p>Trzy systemy dokumentacji w konwencji docs Laravela i w jednym układzie trzech kolumn (spis bazowy, treść, spis treści\nstrony). Kod: <code>src/app/Documentation/</code>, widoki: <code>src/resources/views/documentation/</code> (poza nimi polygon ma tylko ekrany własnej strefy <code>polygon</code> i stronę startową przed premierą, <a href=\"strefy.md\">strefy.md</a>).</p>\n<table>\n<thead>\n<tr>\n<th>System</th>\n<th>Odbiorca</th>\n<th>Katalog</th>\n<th>Adres</th>\n<th>Dostęp</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Wiki</td>\n<td>użytkownik aplikacji (dokumentacja biznesowa)</td>\n<td><code>wiki/</code></td>\n<td><code>/&lt;slug strefy&gt;/wiki/{strona}</code> (<code>&lt;strefa&gt;.wiki.show</code>)</td>\n<td>każde zalogowane konto strefy</td>\n</tr>\n<tr>\n<td>Docs</td>\n<td>programista (dokumentacja techniczna)</td>\n<td><code>docs/</code></td>\n<td><code>/&lt;slug strefy&gt;/docs/{strona}</code> (<code>&lt;strefa&gt;.docs.show</code>)</td>\n<td>każde zalogowane konto strefy</td>\n</tr>\n<tr>\n<td>Preview</td>\n<td>programista i projektant (design system)</td>\n<td><code>preview/</code></td>\n<td><code>/&lt;slug strefy&gt;/preview/{strona}</code> (<code>&lt;strefa&gt;.preview.show</code>)</td>\n<td>każde zalogowane konto strefy</td>\n</tr>\n</tbody>\n</table>\n<p>Żaden system nie jest publiczny: gość trafia na logowanie strefy, a po nim na stronę. Wszystkie strony mają <code>noindex</code>.\nWidzi je każde konto strefy, więc strony nie zawierają sekretów ani danych osobowych.</p>\n<h2 id=\"strona\">Strona</h2>\n<ul>\n<li>Plik <code>&lt;strona&gt;.md</code> (kebab-case, w Wiki i Preview po angielsku), treść po polsku. <code>README.md</code> nie jest stroną.</li>\n<li>Układ: <code># Tytuł</code>, lista linków do sekcji, treść, a przed każdym nagłówkiem <code>&lt;a name=&quot;kotwica&quot;&gt;&lt;/a&gt;</code>. Lista jest dla GitHuba;\nw aplikacji znika, bo spis treści powstaje z nagłówków <code>##</code> i <code>###</code>. Nagłówek bez kotwicy dostaje slug jak na GitHubie.</li>\n<li>Alerty: <code>&gt; [!NOTE]</code>, <code>&gt; [!TIP]</code>, <code>&gt; [!IMPORTANT]</code>, <code>&gt; [!WARNING]</code>, <code>&gt; [!CAUTION]</code>.</li>\n<li>Linki względne: <code>strona.md#kotwica</code>, do innego systemu <code>../wiki/strona.md</code>. Działają na GitHubie i w aplikacji\n(<code>Documentation\\LinkRewriter</code>).</li>\n<li>Każda strona jest w spisie <code>documentation.md</code> (<code>- ## Grupa</code>, pod nią <code>- [Tytuł](strona.md)</code>); test pilnuje spisu i linków.</li>\n<li>Strona jest przetwarzana raz i trzymana w cache; zmiana pliku odświeża ją sama. Zmiana wyniku przetwarzania —\npodnieś <code>MarkdownRenderer::VERSION</code>.</li>\n</ul>\n<h2 id=\"przykład-w-preview\">Przykład w Preview</h2>\n<p>Blok kodu z opisem <code>blade preview</code> pokazuje się jako żywy przykład nad swoim kodem (<code>Documentation\\PreviewExample</code>): Blade\nrenderuje się w osobnej ramce z assetami źródła, w bieżącym trybie koloru i rozmiarze tekstu. Przykłady polygonu\nużywają motywu Material Design 3 (<a href=\"assety.md#motyw-material-design\">assety.md</a>); komponenty strefy pokazuje jej paczka.</p>\n<h2 id=\"trasy-w-strefie\">Trasy w strefie</h2>\n<p><code>Http\\DocumentationRoutes</code> rejestruje Wiki, Docs i Preview w każdej strefie z ekranami (<code>ZoneDefinition::hasScreens()</code>).\nAplikacja bez takiej strefy nie ma dokumentacji. W strefie z <code>url_key</code> strony są pod hashem sesji, a\n<code>/&lt;slug&gt;/&lt;system&gt;/{strona}</code> (<code>&lt;strefa&gt;.&lt;system&gt;.entry</code>) to wejście dla linków spoza strefy: gość loguje się i wraca na stronę.</p>\n<h2 id=\"paczka-strefy\">Paczka strefy</h2>\n<p>Paczka dopisuje swoje katalogi w <code>register()</code> providera; jej strony mają adres <code>&lt;klucz&gt;/&lt;strona&gt;</code> i stoją w spisie po stronach\npolygonu:</p>\n<pre><code class=\"language-php\">$this-&gt;callAfterResolving(DocumentationSources::class, static function (DocumentationSources $sources): void {\n    $sources-&gt;add(new DocumentationSource(DocumentationSystem::Wiki, 'shop', self::ROOT . '/../wiki'));\n    $sources-&gt;add(new DocumentationSource(DocumentationSystem::Docs, 'shop', self::ROOT . '/../docs', zone: 'shop'));\n    $sources-&gt;add(new DocumentationSource(DocumentationSystem::Preview, 'shop', self::ROOT . '/../preview', assets: ['shop' =&gt; ['resources/scss/app.scss']]));\n});\n</code></pre>\n<p>Źródło ze strefą widzą tylko jej konta; Docs paczki muszą ją nazwać, a Wiki i Preview bez niej są w każdej strefie z ekranami. Adres strony na ekranie paczki (np. w podpowiedzi „Wiki”) daje\n<code>DocumentationUrls::page(DocumentationSystem::Wiki, 'sign-in', 'limits')</code> (null poza strefą, gdy stref z ekranami jest kilka).</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "strona",
+            "text": "Strona"
+        },
+        {
+            "level": 2,
+            "id": "przykład-w-preview",
+            "text": "Przykład w Preview"
+        },
+        {
+            "level": 2,
+            "id": "trasy-w-strefie",
+            "text": "Trasy w strefie"
+        },
+        {
+            "level": 2,
+            "id": "paczka-strefy",
+            "text": "Paczka strefy"
+        }
+    ],
+    "examples": []
+}

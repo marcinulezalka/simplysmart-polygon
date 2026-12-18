@@ -1,0 +1,14 @@
+{
+    "title": "Klawiatura numeryczna PIN-u",
+    "html": "<h1 id=\"klawiatura-numeryczna-pin-u\">Klawiatura numeryczna PIN-u</h1>\n<p>Mechanizm i podział odpowiedzialności: <a href=\"../docs/strefy.md#klawiatura-numeryczna-pin-u\">Klawiatura numeryczna PIN-u</a>.</p>\n<h2 id=\"field\">Pole z klawiaturą</h2>\n<p>Przycisk pokazuje klawisze. „C” czyści pole, „OK” wysyła formularz, a jego zwykły przycisk jest wtedy ukryty. Klawisze to tonalne koła M3 (co najmniej 48 px, WCAG 2.5.8)\nz warstwą stanu przy najechaniu i wciśnięciu.</p>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;form onsubmit=&quot;return false&quot;&gt;\n    &lt;div data-pg-pinpad&gt;\n        &lt;div class=&quot;pg-text-field pg-text-field--trailing&quot;&gt;\n            &lt;input class=&quot;pg-text-field__input&quot; id=&quot;pin&quot; type=&quot;password&quot; inputmode=&quot;numeric&quot; maxlength=&quot;8&quot; placeholder=&quot; &quot;&gt;\n            &lt;label class=&quot;pg-text-field__label&quot; for=&quot;pin&quot;&gt;Kod PIN&lt;/label&gt;\n            &lt;span class=&quot;pg-text-field__trailing&quot;&gt;&lt;button type=&quot;button&quot; aria-label=&quot;Klawiatura&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;pin-pinpad&quot; data-pg-pinpad-toggle hidden&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('grid-3x3', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}&lt;/button&gt;&lt;/span&gt;\n        &lt;/div&gt;\n        &lt;x-polygon::pinpad id=&quot;pin-pinpad&quot; /&gt;\n    &lt;/div&gt;\n    &lt;p&gt;&lt;button class=&quot;pg-button&quot; type=&quot;submit&quot; data-pg-pinpad-submit&gt;Zatwierdź&lt;/button&gt;&lt;/p&gt;\n&lt;/form&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "field",
+            "text": "Pole z klawiaturą"
+        }
+    ],
+    "examples": [
+        "<form onsubmit=\"return false\">\n    <div data-pg-pinpad>\n        <div class=\"pg-text-field pg-text-field--trailing\">\n            <input class=\"pg-text-field__input\" id=\"pin\" type=\"password\" inputmode=\"numeric\" maxlength=\"8\" placeholder=\" \">\n            <label class=\"pg-text-field__label\" for=\"pin\">Kod PIN</label>\n            <span class=\"pg-text-field__trailing\"><button type=\"button\" aria-label=\"Klawiatura\" aria-expanded=\"false\" aria-controls=\"pin-pinpad\" data-pg-pinpad-toggle hidden>{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('grid-3x3', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}</button></span>\n        </div>\n        <x-polygon::pinpad id=\"pin-pinpad\" />\n    </div>\n    <p><button class=\"pg-button\" type=\"submit\" data-pg-pinpad-submit>Zatwierdź</button></p>\n</form>\n"
+    ]
+}

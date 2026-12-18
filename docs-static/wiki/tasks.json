@@ -1,0 +1,22 @@
+{
+    "title": "Zadania",
+    "html": "<h1 id=\"zadania\">Zadania</h1>\n<p>Osobista lista rzeczy do zrobienia w panelu zarządzania. Każde konto widzi tylko swoje zadania.</p>\n<h2 id=\"list\">Lista zadań</h2>\n<p>Wpisz nazwę w polu „Nowe zadanie” i wybierz „Dodaj”. Zadanie dostaje kolejny numer, np. <code>#12</code>; numer usuniętego\nzadania nie wraca. „Zmień” pozwala dopisać tytuł, opis i termin albo usunąć zadanie. Zadanie po terminie ma czerwoną\nplakietkę.</p>\n<h2 id=\"status\">Stany zadania</h2>\n<table>\n<thead>\n<tr>\n<th>Stan</th>\n<th>Co znaczy</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Otwarte</td>\n<td>Do zrobienia. „Rozpocznij” przenosi je do pracy.</td>\n</tr>\n<tr>\n<td>W toku</td>\n<td>Pracujesz nad nim.</td>\n</tr>\n<tr>\n<td>Do sprawdzenia</td>\n<td>Zrobione i zapisane w kodzie; czeka na sprawdzenie po wdrożeniu. Możesz dodać linki do commitów, po jednym w wierszu.</td>\n</tr>\n<tr>\n<td>Wykonane</td>\n<td>Odhaczone okrągłym przyciskiem przy nazwie. Ten sam przycisk przywraca zadanie do otwartych.</td>\n</tr>\n</tbody>\n</table>\n<p>Lista pokazuje najpierw zadania do zrobienia, a pod nimi 20 ostatnio wykonanych.</p>\n<h2 id=\"search\">Wyszukiwanie w panelu</h2>\n<p>Pole „Szukaj w panelu” w górnym pasku przeszukuje sekcje panelu, organizacje (nazwa, skrót, NIP, miasto),\nadministratorów (imię i nazwisko albo pełny adres e-mail) i słowniki. Wystarczą 2 znaki. Wyniki są pogrupowane;\nzakładki nad nimi zawężają wyszukiwanie do jednej grupy. Widzisz tylko to, do czego masz dostęp.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "list",
+            "text": "Lista zadań"
+        },
+        {
+            "level": 2,
+            "id": "status",
+            "text": "Stany zadania"
+        },
+        {
+            "level": 2,
+            "id": "search",
+            "text": "Wyszukiwanie w panelu"
+        }
+    ],
+    "examples": []
+}

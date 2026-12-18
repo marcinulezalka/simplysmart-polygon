@@ -1,0 +1,27 @@
+{
+    "title": "PIN",
+    "html": "<h1 id=\"pin\">PIN</h1>\n<p>Ustawienie, zmiana i odzyskanie PIN-u.</p>\n<blockquote class=\"pg-doc-alert pg-doc-alert--note\"><p class=\"pg-doc-alert__title\">Uwaga</p><p>Szkic — strona czeka na pełną treść.</p>\n</blockquote>\n<h2 id=\"first-pin\">Pierwszy PIN</h2>\n<p>PIN ustawia się przy pierwszym logowaniu.</p>\n<h2 id=\"change\">Zmiana PIN-u</h2>\n<p>Zmiana PIN-u wymaga kodu z e-maila.</p>\n<h2 id=\"reset\">Reset PIN-u</h2>\n<p>Usunięcie PIN-u wylogowuje wszystkie urządzenia, a nowy PIN ustawia się przy następnym logowaniu.</p>\n<h2 id=\"forgotten\">Nie pamiętam PIN-u</h2>\n<p>Odzyskanie dostępu przez <a href=\"recovery-email.md\">zapasowy e-mail</a>.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "first-pin",
+            "text": "Pierwszy PIN"
+        },
+        {
+            "level": 2,
+            "id": "change",
+            "text": "Zmiana PIN-u"
+        },
+        {
+            "level": 2,
+            "id": "reset",
+            "text": "Reset PIN-u"
+        },
+        {
+            "level": 2,
+            "id": "forgotten",
+            "text": "Nie pamiętam PIN-u"
+        }
+    ],
+    "examples": []
+}

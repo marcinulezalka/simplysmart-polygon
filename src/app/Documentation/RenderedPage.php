@@ -21,6 +21,9 @@ namespace Simplysmart\Polygon\Documentation;
  */
 final readonly class RenderedPage
 {
+    /** Znacznik przykładu Preview w `$html` (wstawiany przez `Simplysmart\Wiki\Documentation\MarkdownRenderer`), numer grupy — indeks w `$examples`. */
+    public const string EXAMPLE_PATTERN = '/<!--pg-doc-example:(\d+)-->/';
+
     /**
      * @param list<DocumentationHeading> $headings
      * @param list<string> $examples Kod Blade przykładów (indeks — numer znacznika).

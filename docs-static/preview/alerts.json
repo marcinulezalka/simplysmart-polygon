@@ -1,0 +1,19 @@
+{
+    "title": "Alerty",
+    "html": "<h1 id=\"alerty\">Alerty</h1>\n<p>Komunikat w kolorze kontenera roli, z ikoną i tytułem — znaczenie nie samym kolorem. Komunikat po akcji ma <code>role=&quot;status&quot;</code>, błąd — <code>role=&quot;alert&quot;</code> (WCAG 4.1.3).</p>\n<h2 id=\"component\">Komunikaty</h2>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo pg-demo--column&quot;&gt;\n    &lt;div class=&quot;pg-alert&quot; role=&quot;status&quot;&gt;&lt;div&gt;&lt;p class=&quot;pg-alert__title&quot;&gt;Informacja&lt;/p&gt;&lt;p&gt;Nowa wersja cennika od 1 stycznia.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;\n    &lt;div class=&quot;pg-alert pg-alert--success&quot; role=&quot;status&quot;&gt;&lt;div&gt;&lt;p class=&quot;pg-alert__title&quot;&gt;Zapisano&lt;/p&gt;&lt;p&gt;Zmiany są widoczne dla zespołu.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;\n    &lt;div class=&quot;pg-alert pg-alert--warning&quot;&gt;&lt;div&gt;&lt;p class=&quot;pg-alert__title&quot;&gt;Uwaga&lt;/p&gt;&lt;p&gt;Termin płatności mija jutro.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;\n    &lt;div class=&quot;pg-alert pg-alert--danger&quot; role=&quot;alert&quot;&gt;&lt;div&gt;&lt;p class=&quot;pg-alert__title&quot;&gt;Błąd&lt;/p&gt;&lt;p&gt;Nie udało się wysłać faktury.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;\n&lt;/div&gt;\n</code></pre>\n<h2 id=\"markdown\">W treści dokumentacji</h2>\n<p>Alerty piszemy jak na GitHubie: <code>&gt; [!NOTE]</code>.</p>\n<blockquote class=\"pg-doc-alert pg-doc-alert--note\"><p class=\"pg-doc-alert__title\">Uwaga</p><p>Informacja.</p>\n</blockquote>\n<blockquote class=\"pg-doc-alert pg-doc-alert--tip\"><p class=\"pg-doc-alert__title\">Wskazówka</p><p>Wskazówka.</p>\n</blockquote>\n<blockquote class=\"pg-doc-alert pg-doc-alert--important\"><p class=\"pg-doc-alert__title\">Ważne</p><p>Ważne.</p>\n</blockquote>\n<blockquote class=\"pg-doc-alert pg-doc-alert--warning\"><p class=\"pg-doc-alert__title\">Ostrzeżenie</p><p>Ostrzeżenie.</p>\n</blockquote>\n<blockquote class=\"pg-doc-alert pg-doc-alert--caution\"><p class=\"pg-doc-alert__title\">Niebezpieczeństwo</p><p>Niebezpieczeństwo.</p>\n</blockquote>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "component",
+            "text": "Komunikaty"
+        },
+        {
+            "level": 2,
+            "id": "markdown",
+            "text": "W treści dokumentacji"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-demo pg-demo--column\">\n    <div class=\"pg-alert\" role=\"status\"><div><p class=\"pg-alert__title\">Informacja</p><p>Nowa wersja cennika od 1 stycznia.</p></div></div>\n    <div class=\"pg-alert pg-alert--success\" role=\"status\"><div><p class=\"pg-alert__title\">Zapisano</p><p>Zmiany są widoczne dla zespołu.</p></div></div>\n    <div class=\"pg-alert pg-alert--warning\"><div><p class=\"pg-alert__title\">Uwaga</p><p>Termin płatności mija jutro.</p></div></div>\n    <div class=\"pg-alert pg-alert--danger\" role=\"alert\"><div><p class=\"pg-alert__title\">Błąd</p><p>Nie udało się wysłać faktury.</p></div></div>\n</div>\n"
+    ]
+}

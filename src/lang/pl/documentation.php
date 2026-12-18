@@ -35,4 +35,6 @@ return [
     'font_size' => 'Rozmiar tekstu',
     'copy' => 'Kopiuj',
     'copied' => 'Skopiowano',
+    'not_published' => 'Ta strona nie jest jeszcze opublikowana.',
+    'example_unavailable' => 'Ten przykład jest dostępny tylko w środowisku deweloperskim.',
 ];

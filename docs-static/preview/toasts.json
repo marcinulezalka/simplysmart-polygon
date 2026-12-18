@@ -1,0 +1,14 @@
+{
+    "title": "Toasty",
+    "html": "<h1 id=\"toasty\">Toasty</h1>\n<p>Komunikat po akcji. Polygon daje układ (<code>.pg-toast</code>), wygląd M3 snackbar (<code>inverse-surface</code>, błąd — <code>error-container</code>) — motyw strefy <code>polygon</code> albo motyw strefy.</p>\n<h2 id=\"kinds\">Rodzaje</h2>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-toasts pg-toasts--static&quot;&gt;\n    &lt;div class=&quot;pg-toast pg-toast--status&quot;&gt;&lt;div class=&quot;pg-toast__body&quot;&gt;Zapisano zmiany.&lt;/div&gt;&lt;button class=&quot;pg-toast__close&quot; type=&quot;button&quot; aria-label=&quot;Zamknij&quot;&gt;×&lt;/button&gt;&lt;/div&gt;\n    &lt;div class=&quot;pg-toast pg-toast--danger&quot; role=&quot;alert&quot;&gt;&lt;div class=&quot;pg-toast__body&quot;&gt;Nie udało się zapisać.&lt;/div&gt;&lt;button class=&quot;pg-toast__close&quot; type=&quot;button&quot; aria-label=&quot;Zamknij&quot;&gt;×&lt;/button&gt;&lt;/div&gt;\n&lt;/div&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "kinds",
+            "text": "Rodzaje"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-toasts pg-toasts--static\">\n    <div class=\"pg-toast pg-toast--status\"><div class=\"pg-toast__body\">Zapisano zmiany.</div><button class=\"pg-toast__close\" type=\"button\" aria-label=\"Zamknij\">×</button></div>\n    <div class=\"pg-toast pg-toast--danger\" role=\"alert\"><div class=\"pg-toast__body\">Nie udało się zapisać.</div><button class=\"pg-toast__close\" type=\"button\" aria-label=\"Zamknij\">×</button></div>\n</div>\n"
+    ]
+}

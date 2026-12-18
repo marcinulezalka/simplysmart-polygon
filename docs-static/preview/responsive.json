@@ -1,0 +1,17 @@
+{
+    "title": "Responsywność",
+    "html": "<h1 id=\"responsywność\">Responsywność</h1>\n<p>Układy dopasowują się do klas okna Material Design 3, nie do urządzeń. Zmniejsz okno albo powiększ tekst, a przykłady i ta strona przełożą się same.</p>\n<h2 id=\"window-classes\">Klasy okna</h2>\n<table>\n<thead>\n<tr>\n<th>Klasa</th>\n<th>Szerokość</th>\n<th>Układ</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>compact</td>\n<td>&lt; 600 px (<code>37.5rem</code>)</td>\n<td>jedna kolumna; nawigacja dolna albo szuflada modalna; karta logowania na całe okno</td>\n</tr>\n<tr>\n<td>medium</td>\n<td>600–839 px</td>\n<td>jedna kolumna z marginesami; pasek nawigacji albo szuflada modalna</td>\n</tr>\n<tr>\n<td>expanded</td>\n<td>840–1199 px (<code>52.5rem</code>)</td>\n<td>stała szuflada obok treści</td>\n</tr>\n<tr>\n<td>large</td>\n<td>1200–1599 px (<code>75rem</code>)</td>\n<td>trzy kolumny: szuflada, treść, spis treści strony</td>\n</tr>\n<tr>\n<td>extra-large</td>\n<td>≥ 1600 px</td>\n<td>jak large, treść ograniczona do czytelnej szerokości</td>\n</tr>\n</tbody>\n</table>\n<h2 id=\"rules\">Zasady</h2>\n<ul>\n<li>Progi w <code>rem</code>, więc powiększony tekst (<code>aa</code>, <code>aaa</code>, zoom przeglądarki) przełącza układ na węższy, zamiast ucinać treść.</li>\n<li>Bez poziomego przewijania strony przy 320 px szerokości (WCAG 1.4.10); szerokie tabele przewijają się we własnym regionie z fokusem (<a href=\"tables.md#wide\">Tabele</a>), a w panelu układają wiersze w karty (<a href=\"tables.md#stack\">Tabele</a>).</li>\n<li>Tekst w <code>rem</code> i bez stałych wysokości bloków tekstu, więc zwiększone odstępy liter, słów i wierszy nie gubią treści (WCAG 1.4.12).</li>\n<li>Cel dotyku każdej kontrolki co najmniej 24 × 24 px, przycisków 48 × 48 px (WCAG 2.5.8).</li>\n<li>Treść czytelna do 75 znaków w wierszu.</li>\n</ul>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "window-classes",
+            "text": "Klasy okna"
+        },
+        {
+            "level": 2,
+            "id": "rules",
+            "text": "Zasady"
+        }
+    ],
+    "examples": []
+}

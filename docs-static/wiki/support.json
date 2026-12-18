@@ -1,0 +1,17 @@
+{
+    "title": "Wsparcie",
+    "html": "<h1 id=\"wsparcie\">Wsparcie</h1>\n<p>Jak zgłosić problem.</p>\n<blockquote class=\"pg-doc-alert pg-doc-alert--note\"><p class=\"pg-doc-alert__title\">Uwaga</p><p>Szkic — strona czeka na pełną treść.</p>\n</blockquote>\n<h2 id=\"before\">Zanim zgłosisz</h2>\n<p>Co sprawdzić przed zgłoszeniem.</p>\n<h2 id=\"report\">Zgłoszenie</h2>\n<p>Co napisać w zgłoszeniu. Nie podawaj PIN-u ani kodu z e-maila.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "before",
+            "text": "Zanim zgłosisz"
+        },
+        {
+            "level": 2,
+            "id": "report",
+            "text": "Zgłoszenie"
+        }
+    ],
+    "examples": []
+}

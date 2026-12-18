@@ -1,0 +1,22 @@
+{
+    "title": "Faktury",
+    "html": "<h1 id=\"faktury\">Faktury</h1>\n<p>Wystawianie i wysyłanie faktur.</p>\n<blockquote class=\"pg-doc-alert pg-doc-alert--note\"><p class=\"pg-doc-alert__title\">Uwaga</p><p>Szkic — strona czeka na pełną treść.</p>\n</blockquote>\n<h2 id=\"issue\">Wystawienie faktury</h2>\n<p>Dane potrzebne do faktury.</p>\n<h2 id=\"send\">Wysyłka</h2>\n<p>Wysyłka faktury i jej stan.</p>\n<h2 id=\"sync\">Synchronizacja</h2>\n<p>Wymiana danych z systemem fakturowym.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "issue",
+            "text": "Wystawienie faktury"
+        },
+        {
+            "level": 2,
+            "id": "send",
+            "text": "Wysyłka"
+        },
+        {
+            "level": 2,
+            "id": "sync",
+            "text": "Synchronizacja"
+        }
+    ],
+    "examples": []
+}

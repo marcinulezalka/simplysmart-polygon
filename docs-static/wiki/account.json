@@ -1,0 +1,17 @@
+{
+    "title": "Konto",
+    "html": "<h1 id=\"konto\">Konto</h1>\n<p>Co jest zapisane na Twoim koncie i gdzie to zmienić.</p>\n<h2 id=\"data\">Dane konta</h2>\n<p>Na stronie <strong>Profil</strong> (awatar w prawym górnym rogu panelu) widać imię i nazwisko, adres e-mail, zdjęcie i język. Imię\ni nazwisko zmienisz sam; adres e-mail służy do logowania, więc zmienia go administrator.</p>\n<p>Awatar: na karcie <strong>Awatar</strong> wpisz jedną albo dwie litery inicjałów, wybierz kolor tła i — jeśli chcesz — zdjęcie PNG,\nJPEG albo WebP (najwyżej 2 MB), potem kliknij <strong>Zapisz awatar</strong>. Zdjęcie jest zaszyfrowane i widzisz je tylko Ty.\nZaznacz <strong>Usuń zdjęcie</strong>, żeby wrócić do inicjałów na wybranym kolorze.</p>\n<h2 id=\"settings\">Ustawienia</h2>\n<ul>\n<li><strong>Wygląd</strong> — tryb kolorów i rozmiar tekstu. Zapisują się na koncie, więc po zalogowaniu widzisz je na każdym\nurządzeniu; zmienisz je przełącznikami w górnym pasku albo na karcie <strong>Wygląd</strong> profilu. <strong>Przywróć ustawienia\nprzeglądarki</strong> usuwa wygląd z konta.</li>\n<li><strong>Język interfejsu</strong> — gdy aplikacja ma kilka języków. „Domyślny” oznacza język aplikacji; nowy język działa od razu\npo zapisaniu profilu.</li>\n</ul>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "data",
+            "text": "Dane konta"
+        },
+        {
+            "level": 2,
+            "id": "settings",
+            "text": "Ustawienia"
+        }
+    ],
+    "examples": []
+}

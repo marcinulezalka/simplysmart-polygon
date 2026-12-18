@@ -35,4 +35,6 @@ return [
     'font_size' => 'Text size',
     'copy' => 'Copy',
     'copied' => 'Copied',
+    'not_published' => 'This page has not been published yet.',
+    'example_unavailable' => 'This example is only available in the development environment.',
 ];

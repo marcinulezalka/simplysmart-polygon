@@ -1,0 +1,19 @@
+{
+    "title": "Bloki kodu",
+    "html": "<h1 id=\"bloki-kodu\">Bloki kodu</h1>\n<p>Blok kodu ma przycisk kopiowania.</p>\n<h2 id=\"code\">Kod</h2>\n<pre><code class=\"language-php\">text_action('save'); // „Zapisz”\n</code></pre>\n<h2 id=\"example\">Przykład</h2>\n<p>Opis bloku <code>blade preview</code> zamienia go w żywy przykład:</p>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;button class=&quot;pg-button&quot; type=&quot;button&quot;&gt;Przykład&lt;/button&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "code",
+            "text": "Kod"
+        },
+        {
+            "level": 2,
+            "id": "example",
+            "text": "Przykład"
+        }
+    ],
+    "examples": [
+        "<button class=\"pg-button\" type=\"button\">Przykład</button>\n"
+    ]
+}

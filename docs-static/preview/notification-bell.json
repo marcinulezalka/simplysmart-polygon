@@ -1,0 +1,20 @@
+{
+    "title": "Dzwonek powiadomień",
+    "html": "<h1 id=\"dzwonek-powiadomień\">Dzwonek powiadomień</h1>\n<p>Licznik nieprzeczytanych i historia komunikatów w tej przeglądarce.</p>\n<h2 id=\"badge\">Licznik</h2>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;button class=&quot;pg-bell&quot; type=&quot;button&quot; aria-label=&quot;Powiadomienia: 3 nowe&quot;&gt;Powiadomienia&lt;span class=&quot;pg-bell__badge&quot;&gt;3&lt;/span&gt;&lt;/button&gt;\n</code></pre>\n<h2 id=\"list\">Lista</h2>\n<!--pg-doc-example:1-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-notifications&quot;&gt;\n    &lt;ul class=&quot;pg-notifications__list&quot;&gt;\n        &lt;li class=&quot;pg-notifications__item&quot;&gt;&lt;span class=&quot;pg-notifications__text&quot;&gt;Zapisano zmiany.&lt;/span&gt;&lt;span class=&quot;pg-notifications__time&quot;&gt;12:30&lt;/span&gt;&lt;/li&gt;\n    &lt;/ul&gt;\n&lt;/div&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "badge",
+            "text": "Licznik"
+        },
+        {
+            "level": 2,
+            "id": "list",
+            "text": "Lista"
+        }
+    ],
+    "examples": [
+        "<button class=\"pg-bell\" type=\"button\" aria-label=\"Powiadomienia: 3 nowe\">Powiadomienia<span class=\"pg-bell__badge\">3</span></button>\n",
+        "<div class=\"pg-notifications\">\n    <ul class=\"pg-notifications__list\">\n        <li class=\"pg-notifications__item\"><span class=\"pg-notifications__text\">Zapisano zmiany.</span><span class=\"pg-notifications__time\">12:30</span></li>\n    </ul>\n</div>\n"
+    ]
+}

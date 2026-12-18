@@ -1,0 +1,22 @@
+{
+    "title": "Czym jest Wiki",
+    "html": "<h1 id=\"czym-jest-wiki\">Czym jest Wiki</h1>\n<p>Wiki opisuje aplikację z punktu widzenia osoby, która w niej pracuje.</p>\n<blockquote class=\"pg-doc-alert pg-doc-alert--note\"><p class=\"pg-doc-alert__title\">Uwaga</p><p>Szkic — strona czeka na pełną treść.</p>\n</blockquote>\n<h2 id=\"who-is-it-for\">Dla kogo jest Wiki</h2>\n<p>Dla kogo napisano te strony.</p>\n<h2 id=\"how-to-read\">Jak czytać Wiki</h2>\n<p>Spis po lewej prowadzi do tematów, spis po prawej do sekcji bieżącej strony.</p>\n<h2 id=\"hints\">Podpowiedzi na ekranach</h2>\n<p>Skąd biorą się podpowiedzi „Wiki” na ekranach i dokąd prowadzą.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "who-is-it-for",
+            "text": "Dla kogo jest Wiki"
+        },
+        {
+            "level": 2,
+            "id": "how-to-read",
+            "text": "Jak czytać Wiki"
+        },
+        {
+            "level": 2,
+            "id": "hints",
+            "text": "Podpowiedzi na ekranach"
+        }
+    ],
+    "examples": []
+}

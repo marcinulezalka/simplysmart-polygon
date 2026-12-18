@@ -64,4 +64,15 @@ final class DocumentationSources
     {
         return array_values(array_filter($this->sources, static fn(DocumentationSource $source): bool => $source->system === $system && ($source->zone === null || $source->zone === $zone)));
     }
+
+    /**
+     * Każde zarejestrowane źródło, niezależnie od strefy (`wiki:export` z `simplysmart/wiki`: eksport nie czyta
+     * strony z poziomu konkretnej strefy, więc filtr `visible()` tu nie pasuje).
+     *
+     * @return list<DocumentationSource>
+     */
+    public function all(): array
+    {
+        return $this->sources;
+    }
 }

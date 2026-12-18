@@ -1,0 +1,26 @@
+{
+    "title": "Okna, menu i postęp",
+    "html": "<h1 id=\"okna-menu-i-postęp\">Okna, menu i postęp</h1>\n<h2 id=\"dialog\">Okno dialogowe</h2>\n<p>Natywny <code>&lt;dialog&gt;</code> otwierany <code>showModal()</code>: fokus zostaje w oknie, Esc zamyka, a po zamknięciu fokus wraca do przycisku (WCAG 2.4.3). Zaokrąglenie <code>extra-large</code>, tło przyciemniające <code>scrim</code>.</p>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;dialog class=&quot;pg-dialog&quot; open aria-labelledby=&quot;dialog-title&quot; style=&quot;position: static&quot;&gt;\n    &lt;h2 class=&quot;pg-dialog__headline&quot; id=&quot;dialog-title&quot;&gt;Usunąć fakturę?&lt;/h2&gt;\n    &lt;p&gt;Faktura FV/12 zniknie z listy. Można ją przywrócić z kosza przez 30 dni.&lt;/p&gt;\n    &lt;div class=&quot;pg-dialog__actions&quot;&gt;\n        &lt;button class=&quot;pg-button pg-button--text&quot; type=&quot;button&quot;&gt;Anuluj&lt;/button&gt;\n        &lt;button class=&quot;pg-button pg-button--danger&quot; type=&quot;button&quot;&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('trash-2', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}Usuń&lt;/button&gt;\n    &lt;/div&gt;\n&lt;/dialog&gt;\n</code></pre>\n<h2 id=\"menu\">Menu</h2>\n<!--pg-doc-example:1-->\n<pre><code class=\"language-blade\">&lt;ul class=&quot;pg-menu&quot; role=&quot;menu&quot; aria-label=&quot;Akcje faktury&quot;&gt;\n    &lt;li role=&quot;none&quot;&gt;&lt;button class=&quot;pg-menu__item&quot; type=&quot;button&quot; role=&quot;menuitem&quot;&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('pencil', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}Edytuj&lt;/button&gt;&lt;/li&gt;\n    &lt;li role=&quot;none&quot;&gt;&lt;button class=&quot;pg-menu__item&quot; type=&quot;button&quot; role=&quot;menuitem&quot;&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('copy', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}Duplikuj&lt;/button&gt;&lt;/li&gt;\n    &lt;li role=&quot;none&quot;&gt;&lt;button class=&quot;pg-menu__item&quot; type=&quot;button&quot; role=&quot;menuitem&quot;&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('download', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}Pobierz PDF&lt;/button&gt;&lt;/li&gt;\n&lt;/ul&gt;\n</code></pre>\n<h2 id=\"progress\">Postęp</h2>\n<p>Natywny <code>&lt;progress&gt;</code> z nazwą (<code>aria-label</code> albo <code>&lt;label&gt;</code>).</p>\n<!--pg-doc-example:2-->\n<pre><code class=\"language-blade\">&lt;progress class=&quot;pg-progress&quot; value=&quot;60&quot; max=&quot;100&quot; aria-label=&quot;Wysyłanie faktur&quot;&gt;60%&lt;/progress&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "dialog",
+            "text": "Okno dialogowe"
+        },
+        {
+            "level": 2,
+            "id": "menu",
+            "text": "Menu"
+        },
+        {
+            "level": 2,
+            "id": "progress",
+            "text": "Postęp"
+        }
+    ],
+    "examples": [
+        "<dialog class=\"pg-dialog\" open aria-labelledby=\"dialog-title\" style=\"position: static\">\n    <h2 class=\"pg-dialog__headline\" id=\"dialog-title\">Usunąć fakturę?</h2>\n    <p>Faktura FV/12 zniknie z listy. Można ją przywrócić z kosza przez 30 dni.</p>\n    <div class=\"pg-dialog__actions\">\n        <button class=\"pg-button pg-button--text\" type=\"button\">Anuluj</button>\n        <button class=\"pg-button pg-button--danger\" type=\"button\">{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('trash-2', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}Usuń</button>\n    </div>\n</dialog>\n",
+        "<ul class=\"pg-menu\" role=\"menu\" aria-label=\"Akcje faktury\">\n    <li role=\"none\"><button class=\"pg-menu__item\" type=\"button\" role=\"menuitem\">{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('pencil', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}Edytuj</button></li>\n    <li role=\"none\"><button class=\"pg-menu__item\" type=\"button\" role=\"menuitem\">{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('copy', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}Duplikuj</button></li>\n    <li role=\"none\"><button class=\"pg-menu__item\" type=\"button\" role=\"menuitem\">{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('download', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}Pobierz PDF</button></li>\n</ul>\n",
+        "<progress class=\"pg-progress\" value=\"60\" max=\"100\" aria-label=\"Wysyłanie faktur\">60%</progress>\n"
+    ]
+}

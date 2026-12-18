@@ -51,3 +51,24 @@ $this->callAfterResolving(DocumentationSources::class, static function (Document
 
 Źródło ze strefą widzą tylko jej konta; Docs paczki muszą ją nazwać, a Wiki i Preview bez niej są w każdej strefie z ekranami. Adres strony na ekranie paczki (np. w podpowiedzi „Wiki”) daje
 `DocumentationUrls::page(DocumentationSystem::Wiki, 'sign-in', 'limits')` (null poza strefą, gdy stref z ekranami jest kilka).
+
+## Renderowanie: żywe (dev) albo statyczne (produkcja)
+
+Trasy, kontroler, widoki i rejestr źródeł (wyżej) są zawsze w polygonie, nawet bez `simplysmart/wiki`. Samo
+renderowanie Markdown i przykładów Preview jest za dwoma kontraktami polygonu
+(`Documentation\Contracts\DocumentationPageLoader`, `DocumentationExampleRenderer`):
+
+- **Bez `simplysmart/wiki`** (zawsze na produkcji — `composer install --no-dev`, paczka jest tam wyłącznie
+  `require-dev`): domyślny `Documentation\StaticPageLoader` czyta artefakt wyeksportowany wcześniej komendą
+  `wiki:export` (`<katalog źródła>/../docs-static/<system>/<strona>.json`); strona bez artefaktu pokazuje zastępczy
+  komunikat zamiast błędu. Przykłady Preview (`Documentation\NullExampleRenderer`) pokazują zastępczy komunikat —
+  wymagają żywego renderowania Blade z motywem i rozmiarem czcionki gościa, więc nie dają się zamrozić statycznie.
+- **Z `simplysmart/wiki`** (środowisko deweloperskie, `require-dev` projektu): `WikiServiceProvider` nadpisuje oba
+  bindingi żywym renderowaniem (`LivePageLoader` + `league/commonmark`, `PreviewExample`) — treść `.md` renderuje się
+  na bieżąco przy każdej zmianie pliku.
+
+Przed wdrożeniem uruchom `php artisan wiki:export` i commituj `docs-static/` (analogicznie do `public/build/` —
+[assety.md](assety.md)); bez tego strony bez wcześniej wyeksportowanego artefaktu pokażą zastępczy komunikat.
+Opcjonalnie `wiki:export --format=html,md` (albo `--format=all`) publikuje samodzielne, statyczne pliki
+`docs-publish/<system>/<strona>.{html,md}` do rozpowszechnienia poza aplikacją (bez logowania do strefy) —
+szczegóły: `README.md` paczki `simplysmart/wiki`.

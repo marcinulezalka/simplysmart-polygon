@@ -1,0 +1,31 @@
+{
+    "title": "Kształty i elevation",
+    "html": "<h1 id=\"kształty-i-elevation\">Kształty i elevation</h1>\n<p>Zaokrąglenia ze skali kształtów M3 (<code>--md-sys-shape-corner-*</code>), uniesienie z poziomów elevation (<code>--md-sys-elevation-level1</code>–<code>3</code>). W trybach WCAG cieni nie ma — krawędź rysuje <code>--md-sys-elevation-edge</code>.</p>\n<h2 id=\"shape\">Kształty</h2>\n<p><code>extra-small</code> — pola i menu, <code>small</code> — chipy, <code>medium</code> — karty, <code>large</code> — szuflady i FAB, <code>extra-large</code> — okna dialogowe, <code>full</code> — przyciski.</p>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo&quot;&gt;\n    @foreach (['extra-small', 'small', 'medium', 'large', 'extra-large', 'full'] as $corner)\n        &lt;div class=&quot;pg-demo__box pg-demo__box--{{ $corner }}&quot;&gt;{{ $corner }}&lt;/div&gt;\n    @endforeach\n&lt;/div&gt;\n</code></pre>\n<h2 id=\"elevation\">Elevation</h2>\n<p><code>level1</code> — karty i przyciski uniesione, <code>level2</code> — menu i panel akcji, <code>level3</code> — okna dialogowe, snackbar i FAB.</p>\n<!--pg-doc-example:1-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo&quot;&gt;\n    @foreach ([1, 2, 3] as $level)\n        &lt;div class=&quot;pg-demo__box pg-demo__box--medium pg-demo__box--level{{ $level }}&quot;&gt;level{{ $level }}&lt;/div&gt;\n    @endforeach\n&lt;/div&gt;\n</code></pre>\n<h2 id=\"states\">Stany</h2>\n<p>Najechanie, fokus i wciśnięcie kładą na komponencie warstwę stanu w kolorze jego treści (8%, 10%, 10%); kontrolka nieaktywna ma 12% tła i 38% treści. Kształt i położenie się nie zmieniają.</p>\n<h2 id=\"tokens\">Tokeny</h2>\n<!--pg-doc-example:2-->\n<pre><code class=\"language-blade\">@inject('tokens', \\Simplysmart\\Polygon\\Theme\\ThemeTokens::class)\n&lt;div class=&quot;pg-demo__scroll&quot; tabindex=&quot;0&quot; role=&quot;region&quot; aria-label=&quot;Tokeny kształtów, stanów i ruchu&quot;&gt;\n    &lt;table class=&quot;pg-table&quot;&gt;\n        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Token&lt;/th&gt;&lt;th&gt;Wartość&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;\n        &lt;tbody&gt;\n            @foreach ($tokens-&gt;base() as $token =&gt; $value)\n                @continue(str_contains($token, 'typeface') || str_contains($token, 'typescale'))\n                &lt;tr&gt;&lt;td class=&quot;pg-demo__mono&quot;&gt;{{ $token }}&lt;/td&gt;&lt;td class=&quot;pg-demo__mono&quot;&gt;{{ $value }}&lt;/td&gt;&lt;/tr&gt;\n            @endforeach\n        &lt;/tbody&gt;\n    &lt;/table&gt;\n&lt;/div&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "shape",
+            "text": "Kształty"
+        },
+        {
+            "level": 2,
+            "id": "elevation",
+            "text": "Elevation"
+        },
+        {
+            "level": 2,
+            "id": "states",
+            "text": "Stany"
+        },
+        {
+            "level": 2,
+            "id": "tokens",
+            "text": "Tokeny"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-demo\">\n    @foreach (['extra-small', 'small', 'medium', 'large', 'extra-large', 'full'] as $corner)\n        <div class=\"pg-demo__box pg-demo__box--{{ $corner }}\">{{ $corner }}</div>\n    @endforeach\n</div>\n",
+        "<div class=\"pg-demo\">\n    @foreach ([1, 2, 3] as $level)\n        <div class=\"pg-demo__box pg-demo__box--medium pg-demo__box--level{{ $level }}\">level{{ $level }}</div>\n    @endforeach\n</div>\n",
+        "@inject('tokens', \\Simplysmart\\Polygon\\Theme\\ThemeTokens::class)\n<div class=\"pg-demo__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Tokeny kształtów, stanów i ruchu\">\n    <table class=\"pg-table\">\n        <thead><tr><th>Token</th><th>Wartość</th></tr></thead>\n        <tbody>\n            @foreach ($tokens->base() as $token => $value)\n                @continue(str_contains($token, 'typeface') || str_contains($token, 'typescale'))\n                <tr><td class=\"pg-demo__mono\">{{ $token }}</td><td class=\"pg-demo__mono\">{{ $value }}</td></tr>\n            @endforeach\n        </tbody>\n    </table>\n</div>\n"
+    ]
+}

@@ -1,0 +1,26 @@
+{
+    "title": "Odznaki i chipy",
+    "html": "<h1 id=\"odznaki-i-chipy\">Odznaki i chipy</h1>\n<p>Stan zawsze z tekstem, nie samym kolorem (WCAG 1.4.1).</p>\n<h2 id=\"kinds\">Odznaki stanu</h2>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo&quot;&gt;\n    &lt;span class=&quot;pg-badge&quot;&gt;Szkic&lt;/span&gt;\n    &lt;span class=&quot;pg-badge pg-badge--info&quot;&gt;Nowe&lt;/span&gt;\n    &lt;span class=&quot;pg-badge pg-badge--success&quot;&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('check', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}Opłacona&lt;/span&gt;\n    &lt;span class=&quot;pg-badge pg-badge--warning&quot;&gt;Oczekuje&lt;/span&gt;\n    &lt;span class=&quot;pg-badge pg-badge--danger&quot;&gt;Odrzucona&lt;/span&gt;\n&lt;/div&gt;\n</code></pre>\n<h2 id=\"count\">Licznik</h2>\n<p>M3 badge: liczba na ikonie albo przy etykiecie; czytnik ekranu dostaje pełną nazwę.</p>\n<!--pg-doc-example:1-->\n<pre><code class=\"language-blade\">&lt;span class=&quot;pg-badge pg-badge--count&quot; aria-label=&quot;3 nowe powiadomienia&quot;&gt;3&lt;/span&gt;\n</code></pre>\n<h2 id=\"chips\">Chipy</h2>\n<p>Asystujący (akcja) i filtrujący (<code>aria-pressed</code>, zaznaczony ma ikonę).</p>\n<!--pg-doc-example:2-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-chip-set&quot;&gt;\n    &lt;button class=&quot;pg-chip&quot; type=&quot;button&quot;&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('calendar', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}Dodaj do kalendarza&lt;/button&gt;\n    &lt;button class=&quot;pg-chip&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg('check', ['class' =&gt; 'pg-icon', 'aria-hidden' =&gt; 'true']) !!}Opłacone&lt;/button&gt;\n    &lt;button class=&quot;pg-chip&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;Nieopłacone&lt;/button&gt;\n&lt;/div&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "kinds",
+            "text": "Odznaki stanu"
+        },
+        {
+            "level": 2,
+            "id": "count",
+            "text": "Licznik"
+        },
+        {
+            "level": 2,
+            "id": "chips",
+            "text": "Chipy"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-demo\">\n    <span class=\"pg-badge\">Szkic</span>\n    <span class=\"pg-badge pg-badge--info\">Nowe</span>\n    <span class=\"pg-badge pg-badge--success\">{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('check', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}Opłacona</span>\n    <span class=\"pg-badge pg-badge--warning\">Oczekuje</span>\n    <span class=\"pg-badge pg-badge--danger\">Odrzucona</span>\n</div>\n",
+        "<span class=\"pg-badge pg-badge--count\" aria-label=\"3 nowe powiadomienia\">3</span>\n",
+        "<div class=\"pg-chip-set\">\n    <button class=\"pg-chip\" type=\"button\">{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('calendar', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}Dodaj do kalendarza</button>\n    <button class=\"pg-chip\" type=\"button\" aria-pressed=\"true\">{!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg('check', ['class' => 'pg-icon', 'aria-hidden' => 'true']) !!}Opłacone</button>\n    <button class=\"pg-chip\" type=\"button\" aria-pressed=\"false\">Nieopłacone</button>\n</div>\n"
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "title": "Logowanie",
+    "html": "<h1 id=\"logowanie\">Logowanie</h1>\n<p>Logowanie kodem z e-maila i PIN-em.</p>\n<blockquote class=\"pg-doc-alert pg-doc-alert--note\"><p class=\"pg-doc-alert__title\">Uwaga</p><p>Szkic — strona czeka na pełną treść.</p>\n</blockquote>\n<h2 id=\"steps\">Kroki logowania</h2>\n<p>Adres e-mail, kod z wiadomości, a potem PIN.</p>\n<h2 id=\"code\">Kod z e-maila</h2>\n<p>Jak długo działa kod i jak wysłać nowy.</p>\n<h2 id=\"limits\">Limity prób i blokada</h2>\n<p>Co się dzieje po zbyt wielu błędnych próbach.</p>\n<h2 id=\"sign-out\">Wylogowanie</h2>\n<p>Wylogowanie z tej przeglądarki i ze wszystkich urządzeń.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "steps",
+            "text": "Kroki logowania"
+        },
+        {
+            "level": 2,
+            "id": "code",
+            "text": "Kod z e-maila"
+        },
+        {
+            "level": 2,
+            "id": "limits",
+            "text": "Limity prób i blokada"
+        },
+        {
+            "level": 2,
+            "id": "sign-out",
+            "text": "Wylogowanie"
+        }
+    ],
+    "examples": []
+}

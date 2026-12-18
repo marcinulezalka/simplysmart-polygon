@@ -1,0 +1,24 @@
+{
+    "title": "Marka",
+    "html": "<h1 id=\"marka\">Marka</h1>\n<p>Źródła marki polygonu leżą w <code>src/resources/brand/</code> (zasady i pełna lista plików: <code>src/resources/brand/README.md</code>).</p>\n<h2 id=\"logo\">Logotyp</h2>\n<p>Logotyp „polygon” (<code>&lt;x-polygon::brand-logo&gt;</code>): SVG osadzony inline z <code>fill=&quot;currentColor&quot;</code>, więc przyjmuje kolor\ntekstu i sam przełącza się w motywie ciemnym — bez PNG i bez zależności od motywu. Domyślna wysokość to wysokość\nlinii tekstu (<code>height:1em</code>); atrybuty na komponencie ją nadpisują.</p>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo&quot;&gt;\n    &lt;div style=&quot;padding:1.5rem 2rem;border-radius:var(--md-sys-shape-corner-large);background:#ffffff;color:#000000;&quot;&gt;&lt;x-polygon::brand-logo style=&quot;height:2rem;width:auto&quot; /&gt;&lt;/div&gt;\n    &lt;div style=&quot;padding:1.5rem 2rem;border-radius:var(--md-sys-shape-corner-large);background:#000000;color:#ffffff;&quot;&gt;&lt;x-polygon::brand-logo style=&quot;height:2rem;width:auto&quot; /&gt;&lt;/div&gt;\n&lt;/div&gt;\n</code></pre>\n<p>Użycie w ekranach logowania strefy <code>polygon</code> (slot <code>brand</code> layoutu logowania): <a href=\"sign-in-layout.md#sign-in\">Layout logowania</a>.</p>\n<h2 id=\"rules\">Zasady użycia</h2>\n<ul>\n<li>Na stronie — SVG osadzony inline (<code>&lt;x-polygon::brand-logo&gt;</code>), nie <code>&lt;img&gt;</code>.</li>\n<li>PNG tylko tam, gdzie SVG nie działa (maile, dokumenty) — polygon na razie nie ma takiej wersji, więc te miejsca\nzostają przy nazwie aplikacji tekstem.</li>\n<li>Wokół logo zostaw wolne pole co najmniej wysokości kropki nad „i”.</li>\n<li>Nie rozciągaj, nie obracaj i nie zmieniaj proporcji logo.</li>\n</ul>\n<h2 id=\"files\">Pliki</h2>\n<table>\n<thead>\n<tr>\n<th>Plik</th>\n<th>Do czego</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>logo/polygon.svg</code></td>\n<td>wzorzec logotypu, <code>currentColor</code> — źródło <code>&lt;x-polygon::brand-logo&gt;</code></td>\n</tr>\n<tr>\n<td><code>logo/polygon-on-light.svg</code></td>\n<td>czarny, na jasne tło — poza CSS (np. eksport płaski)</td>\n</tr>\n<tr>\n<td><code>logo/polygon-on-dark.svg</code></td>\n<td>biały, na ciemne tło — poza CSS</td>\n</tr>\n</tbody>\n</table>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "logo",
+            "text": "Logotyp"
+        },
+        {
+            "level": 2,
+            "id": "rules",
+            "text": "Zasady użycia"
+        },
+        {
+            "level": 2,
+            "id": "files",
+            "text": "Pliki"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-demo\">\n    <div style=\"padding:1.5rem 2rem;border-radius:var(--md-sys-shape-corner-large);background:#ffffff;color:#000000;\"><x-polygon::brand-logo style=\"height:2rem;width:auto\" /></div>\n    <div style=\"padding:1.5rem 2rem;border-radius:var(--md-sys-shape-corner-large);background:#000000;color:#ffffff;\"><x-polygon::brand-logo style=\"height:2rem;width:auto\" /></div>\n</div>\n"
+    ]
+}

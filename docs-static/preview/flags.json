@@ -1,0 +1,30 @@
+{
+    "title": "Flagi",
+    "html": "<h1 id=\"flagi\">Flagi</h1>\n<p><code>&lt;x-polygon::flag code=&quot;…&quot;&gt;</code> to flaga kraju albo języka (kod <code>flag_icon</code> słowników, np. <code>pl</code>, <code>gb-eng</code>) jako obrazek\n4:3. Pliki SVG flag-icons (MIT) są hostowane w paczce i serwowane trasą <code>polygon.flags.show</code> (<code>/polygon/flagi/{kod}.svg</code>)\nz długim cache; kod spoza zestawu dostaje neutralną flagę.</p>\n<h2 id=\"name\">Przy nazwie</h2>\n<p>Flaga stoi przed nazwą kraju albo języka, z odstępem i cienkim obrysem, który oddziela białe pola flagi od tła.</p>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo&quot;&gt;\n    &lt;span&gt;&lt;x-polygon::flag code=&quot;pl&quot; /&gt;Polska&lt;/span&gt;\n    &lt;span&gt;&lt;x-polygon::flag code=&quot;de&quot; /&gt;Niemcy&lt;/span&gt;\n    &lt;span&gt;&lt;x-polygon::flag code=&quot;gb-eng&quot; /&gt;Anglia&lt;/span&gt;\n    &lt;span&gt;&lt;x-polygon::flag code=&quot;jp&quot; /&gt;Japonia&lt;/span&gt;\n    &lt;span&gt;&lt;x-polygon::flag code=&quot;zz&quot; /&gt;Kod spoza zestawu&lt;/span&gt;\n&lt;/div&gt;\n</code></pre>\n<h2 id=\"sizes\">Rozmiary</h2>\n<p>Szerokość w pikselach daje <code>size</code> (domyślnie 20); wysokość to ¾ szerokości.</p>\n<!--pg-doc-example:1-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo&quot;&gt;\n    &lt;x-polygon::flag code=&quot;pl&quot; :size=&quot;16&quot; label=&quot;Polska, 16 px&quot; /&gt;\n    &lt;x-polygon::flag code=&quot;pl&quot; label=&quot;Polska, 20 px&quot; /&gt;\n    &lt;x-polygon::flag code=&quot;pl&quot; :size=&quot;32&quot; label=&quot;Polska, 32 px&quot; /&gt;\n    &lt;x-polygon::flag code=&quot;pl&quot; :size=&quot;48&quot; label=&quot;Polska, 48 px&quot; /&gt;\n&lt;/div&gt;\n</code></pre>\n<h2 id=\"accessibility\">Dostępność</h2>\n<ul>\n<li>Flaga obok nazwy jest dekoracyjna (pusty <code>alt</code>) — czytnik czyta samą nazwę.</li>\n<li>Flaga bez nazwy dostaje opis w <code>label</code> (np. „Polska”). Sama flaga nigdy nie jest jedyną informacją: kolor i wzór\nnie zastępują nazwy.</li>\n<li>Obrazek ma stałe wymiary (<code>width</code>, <code>height</code>), więc nie przesuwa układu po wczytaniu; <code>loading=&quot;lazy&quot;</code>.</li>\n</ul>\n<h2 id=\"rules\">Zasady</h2>\n<ul>\n<li>Kod flagi bierz ze słownika (<code>flag_icon</code> kraju albo języka), nie z nazwy kraju.</li>\n<li>Bez kodu komponent nic nie rysuje — waluty i wpisy bez flagi zostają bez obrazka.</li>\n</ul>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "name",
+            "text": "Przy nazwie"
+        },
+        {
+            "level": 2,
+            "id": "sizes",
+            "text": "Rozmiary"
+        },
+        {
+            "level": 2,
+            "id": "accessibility",
+            "text": "Dostępność"
+        },
+        {
+            "level": 2,
+            "id": "rules",
+            "text": "Zasady"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-demo\">\n    <span><x-polygon::flag code=\"pl\" />Polska</span>\n    <span><x-polygon::flag code=\"de\" />Niemcy</span>\n    <span><x-polygon::flag code=\"gb-eng\" />Anglia</span>\n    <span><x-polygon::flag code=\"jp\" />Japonia</span>\n    <span><x-polygon::flag code=\"zz\" />Kod spoza zestawu</span>\n</div>\n",
+        "<div class=\"pg-demo\">\n    <x-polygon::flag code=\"pl\" :size=\"16\" label=\"Polska, 16 px\" />\n    <x-polygon::flag code=\"pl\" label=\"Polska, 20 px\" />\n    <x-polygon::flag code=\"pl\" :size=\"32\" label=\"Polska, 32 px\" />\n    <x-polygon::flag code=\"pl\" :size=\"48\" label=\"Polska, 48 px\" />\n</div>\n"
+    ]
+}

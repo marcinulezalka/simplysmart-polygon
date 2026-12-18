@@ -1,0 +1,32 @@
+{
+    "title": "Tłumaczenia i formatowanie",
+    "html": "<h1 id=\"tłumaczenia-i-formatowanie\">Tłumaczenia i formatowanie</h1>\n<p>Warstwa tłumaczeń polygon: kaskada tekstów bez języka zapasowego, helpery <code>text_*</code> i <code>local_*</code>, polskie teksty\nframeworka w paczce oraz szablon i import tłumaczeń JSON.</p>\n<h2 id=\"kaskada-tekstów-contractstexttranslator-translationcascadetexttranslator\">Kaskada tekstów (<code>Contracts\\TextTranslator</code>, <code>Translation\\CascadeTextTranslator</code>)</h2>\n<p>Klucz <code>paczka::plik.klucz</code> jest szukany po kolei: w paczce (z nadpisaniem projektu <code>lang/vendor/&lt;paczka&gt;/&lt;język&gt;/</code>),\nw polygon (<code>polygon::</code>), w <code>lang/</code> projektu. Każdy krok pyta tylko o bieżący język; gdy klucza nie ma nigdzie, wraca\nklucz w podanej postaci, więc brak tłumaczenia jest od razu widoczny.</p>\n<table>\n<thead>\n<tr>\n<th>Helper</th>\n<th>Klucz</th>\n<th>Przykład</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>text($key)</code></td>\n<td>dowolny</td>\n<td><code>text('validation.required', ['attribute' =&gt; 'email'])</code></td>\n</tr>\n<tr>\n<td><code>text_action($key)</code></td>\n<td><code>actions.&lt;klucz&gt;</code></td>\n<td><code>text_action('save')</code> → „Zapisz”</td>\n</tr>\n<tr>\n<td><code>text_data($model, $kolumna)</code></td>\n<td><code>data.&lt;model&gt;.&lt;kolumna&gt;</code>, potem <code>data.&lt;kolumna&gt;</code></td>\n<td><code>text_data(Country::class, 'alpha_code_2')</code></td>\n</tr>\n<tr>\n<td><code>text_file($key)</code></td>\n<td><code>files.&lt;klucz&gt;</code></td>\n<td>etykiety plików eksportu</td>\n</tr>\n<tr>\n<td><code>text_email($key)</code></td>\n<td><code>emails.&lt;klucz&gt;</code></td>\n<td>treści wiadomości e-mail</td>\n</tr>\n</tbody>\n</table>\n<p>Nowa rodzina tekstów to nowy przypadek <code>Translation\\TextGroup</code> i jeden helper w <code>src/app/helpers.php</code>. Kod paczki bez\nkontenera w konstruktorze (enumy) używa <code>Localization\\PackageText</code> (ta sama kaskada w przestrzeni <code>polygon::</code>).</p>\n<h2 id=\"formatowanie-contractslocalformatter-localizationintllocalformatter\">Formatowanie (<code>Contracts\\LocalFormatter</code>, <code>Localization\\IntlLocalFormatter</code>)</h2>\n<p><code>local_money($kwota, $waluta = null)</code> (domyślnie <code>APP_CURRENCY</code>), <code>local_number()</code>, <code>local_date()</code>, <code>local_day()</code>,\n<code>local_month()</code> — według bieżącego języka (intl), np. <code>local_money(1234.5)</code> → „1 234,50 zł”.</p>\n<h2 id=\"teksty-frameworka-po-polsku-translationcoretranslationpath\">Teksty frameworka po polsku (<code>Translation\\CoreTranslationPath</code>)</h2>\n<p><code>src/lang/pl/{validation,auth,passwords,pagination}.php</code> paczki są wstawiane między tłumaczenia frameworka a <code>lang/</code>\nprojektu: zastępują angielskie domyślne komunikaty Laravela w języku <code>pl</code>, a plik w <code>lang/pl/</code> projektu nadal wygrywa\nnad paczką. Angielskie komunikaty zostają z frameworka.</p>\n<h2 id=\"szablon-i-import-tłumaczeń\">Szablon i import tłumaczeń</h2>\n<pre><code class=\"language-bash\">php artisan polygon:translations:export en --source=pl --output=en.json   # teksty paczek + istniejące tłumaczenia\nphp artisan polygon:translations:export de --source=pl --blank            # pusty szablon nowego języka\nphp artisan polygon:translations:import en.json                           # do lang/vendor/&lt;przestrzeń&gt;/&lt;język&gt;/\n</code></pre>\n<p>Szablon (<code>Translation\\TranslationTemplate</code>) ma klucze <code>przestrzeń::plik.klucz</code> z tekstem źródłowym i tłumaczeniem.\nImport (<code>Translation\\TranslationImport</code>) przyjmuje tylko klucze szablonu z niepustym tłumaczeniem (ścieżki są więc\nbezpieczne), zachowuje istniejące nadpisania i zapisuje pliki atomowo; najwyżej 5 MB na plik. Plik może też zawierać\nwiele języków (<code>source</code> i lista <code>languages</code> szablonów, eksport z panelu) — <code>Translation\\TranslationDocuments</code> rozpoznaje\noba formaty i przyjmuje tylko kody języków pasujące do <code>LOCALE_PATTERN</code>.</p>\n<p>W panelu to samo daje zakładka „Tłumaczenia” w słownikach (docs/panel.md → „Słowniki”). Import z panelu zapisuje pliki\nw <code>lang/vendor/</code> instalacji, na której działa; żeby tłumaczenia przetrwały kolejne wdrożenia z czystego klonu, dołącz je\ndo repozytorium projektu.</p>\n<h2 id=\"współistnienie-z-inną-warstwą-tłumaczeń\">Współistnienie z inną warstwą tłumaczeń</h2>\n<p>Helpery są definiowane warunkowo (<code>function_exists</code>). W projekcie z drugą paczką definiującą te same helpery wygrywają\nhelpery tej, którą Composer załaduje pierwszą — taki projekt używa jednej warstwy tłumaczeń.</p>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "kaskada-tekstów-contractstexttranslator-translationcascadetexttranslator",
+            "text": "Kaskada tekstów (Contracts\\TextTranslator, Translation\\CascadeTextTranslator)"
+        },
+        {
+            "level": 2,
+            "id": "formatowanie-contractslocalformatter-localizationintllocalformatter",
+            "text": "Formatowanie (Contracts\\LocalFormatter, Localization\\IntlLocalFormatter)"
+        },
+        {
+            "level": 2,
+            "id": "teksty-frameworka-po-polsku-translationcoretranslationpath",
+            "text": "Teksty frameworka po polsku (Translation\\CoreTranslationPath)"
+        },
+        {
+            "level": 2,
+            "id": "szablon-i-import-tłumaczeń",
+            "text": "Szablon i import tłumaczeń"
+        },
+        {
+            "level": 2,
+            "id": "współistnienie-z-inną-warstwą-tłumaczeń",
+            "text": "Współistnienie z inną warstwą tłumaczeń"
+        }
+    ],
+    "examples": []
+}

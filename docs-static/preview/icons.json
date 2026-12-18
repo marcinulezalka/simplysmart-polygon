@@ -1,0 +1,14 @@
+{
+    "title": "Ikony",
+    "html": "<h1 id=\"ikony\">Ikony</h1>\n<p>Ikony Iconify <code>zestaw:ikona</code>. Mechanizm: <a href=\"../docs/ikony.md\">Ikony</a>.</p>\n<h2 id=\"local\">Zestawy lokalne</h2>\n<!--pg-doc-example:0-->\n<pre><code class=\"language-blade\">&lt;div class=&quot;pg-demo&quot;&gt;\n    @foreach (['heart-pulse', 'calendar', 'search', 'settings'] as $name)\n        {!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?-&gt;svg($name, ['height' =&gt; '32']) !!}\n    @endforeach\n&lt;/div&gt;\n</code></pre>\n",
+    "headings": [
+        {
+            "level": 2,
+            "id": "local",
+            "text": "Zestawy lokalne"
+        }
+    ],
+    "examples": [
+        "<div class=\"pg-demo\">\n    @foreach (['heart-pulse', 'calendar', 'search', 'settings'] as $name)\n        {!! \\Simplysmart\\Polygon\\Icons\\LocalIconSets::get('lucide')?->svg($name, ['height' => '32']) !!}\n    @endforeach\n</div>\n"
+    ]
+}
