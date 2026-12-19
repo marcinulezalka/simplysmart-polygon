@@ -271,6 +271,8 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 - `vendor/bin/deploy` znajduje konfigurację projektu także w dowolnym podkatalogu
   `infrastructure/deploy/vendors/<katalog>/<projekt>.env` (np. projekt po zmianie nazwy w dotychczasowym katalogu) — po
   katalogu projektu i układzie płaskim; ten sam plik w dwóch podkatalogach to błąd z obiema ścieżkami.
+- Wycinek ikon `resources/icons/lucide.json` (`Icons\IconifyCollection`): dołączone `copyright` i `sparkles`, do
+  plakietek informacyjnych przy okładkach artykułów.
 
 ### Changed
 
