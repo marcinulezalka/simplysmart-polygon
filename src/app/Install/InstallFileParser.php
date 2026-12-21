@@ -15,6 +15,7 @@ namespace Simplysmart\Polygon\Install;
 
 use JsonException;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Enums\ColorTheme;
 use Simplysmart\Polygon\Organizations\DefaultOrganization;
 use Simplysmart\Polygon\Permissions\RequiredRole;
 
@@ -26,7 +27,8 @@ use Simplysmart\Polygon\Permissions\RequiredRole;
  *     "permissions": ["settings.view", "settings.manage"],
  *     "roles": {"guest": {"permissions": []}, "support": {"permissions": ["settings.view"]},
  *               "owner": {"inherits": ["support"], "permissions": ["settings.manage"]}, "hero": {"permissions": "*"}},
- *     "accounts": [{"email": "support@example.com", "name": "Support", "roles": ["hero"], "id": "random"}]}}}
+ *     "accounts": [{"email": "support@example.com", "name": "Support", "roles": ["hero"], "id": "random"}]}},
+ *  "theme": {"default": "monochrome", "show_switcher": true}}
  * ```
  * Katalog `roles` to role każdej zarejestrowanej strefy z kontami, z uprawnieniami `[]` albo `"*"` (wszystkie uprawnienia
  * strefy); strefa ustawia im własne w `zones.<strefa>.roles`. Plik ma co najmniej jedną z sekcji.
@@ -35,6 +37,9 @@ use Simplysmart\Polygon\Permissions\RequiredRole;
  * i `except` z listy `permissions`, `inherits` do istniejących ról bez cykli, konta z poprawnym adresem, unikalnym
  * w pliku (istnienie ich ról sprawdza Installer po połączeniu plików); `id` konta to `"random"` (losowy slot 1–999) albo brak (id od 1000).
  * Organizacje (sekcję `organizations` i organizacje kont) czyta InstallOrganizationParser, pojedyncze wartości — InstallValues.
+ * `theme` jest opcjonalna: `default` to wartość Enums\ColorTheme, `show_switcher` (domyślnie true, gdy pominięte) —
+ * czy pokazywać przełącznik palety w oknie „Dostępność” (Theme\ThemeDefaults, ThemeInstaller zapisuje ją na organizacji
+ * hero); kilka plików z sekcją `theme` — wygrywa ostatni połączony przez Installer.
  */
 final readonly class InstallFileParser
 {
@@ -55,8 +60,8 @@ final readonly class InstallFileParser
     {
         $data = $this->decode($path);
 
-        if (! array_key_exists('zones', $data) && ! array_key_exists('roles', $data) && ! array_key_exists('organizations', $data)) {
-            throw InvalidInstallFile::in($path, 'the file needs "roles", "zones" or "organizations".');
+        if (! array_key_exists('zones', $data) && ! array_key_exists('roles', $data) && ! array_key_exists('organizations', $data) && ! array_key_exists('theme', $data)) {
+            throw InvalidInstallFile::in($path, 'the file needs "roles", "zones", "organizations" or "theme".');
         }
 
         $zones = $data['zones'] ?? [];
@@ -71,7 +76,40 @@ final readonly class InstallFileParser
             $result[] = $this->zone($path, (string) $zone, $definition);
         }
 
-        return new InstallFile($this->catalog($path, $data['roles'] ?? []), $result, $this->organizationParser->organizations($path, $data['organizations'] ?? []));
+        return new InstallFile(
+            $this->catalog($path, $data['roles'] ?? []),
+            $result,
+            $this->organizationParser->organizations($path, $data['organizations'] ?? []),
+            $this->theme($path, $data['theme'] ?? null),
+        );
+    }
+
+    /**
+     * Opcjonalna sekcja `theme`: `default` to wartość Enums\ColorTheme, `show_switcher` opcjonalna flaga (domyślnie true).
+     *
+     * @throws InvalidInstallFile
+     */
+    private function theme(string $path, mixed $theme): ?InstallTheme
+    {
+        if ($theme === null) {
+            return null;
+        }
+
+        $theme = $this->values->object($path, $theme, 'theme', ['default', 'show_switcher']);
+        $default = $theme['default'] ?? null;
+        $default = is_string($default) ? ColorTheme::tryFrom($default) : null;
+
+        if ($default === null) {
+            throw InvalidInstallFile::in($path, 'theme.default must be a known color theme.');
+        }
+
+        $showSwitcher = $theme['show_switcher'] ?? true;
+
+        if (! is_bool($showSwitcher)) {
+            throw InvalidInstallFile::in($path, 'theme.show_switcher must be true or false.');
+        }
+
+        return new InstallTheme($default, $showSwitcher);
     }
 
     /**

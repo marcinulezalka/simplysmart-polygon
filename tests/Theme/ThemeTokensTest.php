@@ -84,6 +84,7 @@ final class ThemeTokensTest extends TestCase
             'dark' => [ColorTheme::Dark, 4.5, $outline],
             'wcag' => [ColorTheme::Wcag, 4.5, $strict],
             'wcag-contrast' => [ColorTheme::WcagContrast, 7.0, $strict],
+            'monochrome' => [ColorTheme::Monochrome, 4.5, $outline],
         ];
     }
 
@@ -92,7 +93,7 @@ final class ThemeTokensTest extends TestCase
     {
         $tokens = new ThemeTokens();
 
-        $this->assertSame([ColorTheme::Light, ColorTheme::Dark, ColorTheme::Wcag, ColorTheme::WcagContrast], $tokens->modes());
+        $this->assertSame([ColorTheme::Light, ColorTheme::Dark, ColorTheme::Wcag, ColorTheme::WcagContrast, ColorTheme::Monochrome], $tokens->modes());
         $this->assertArrayHasKey('--md-sys-shape-corner-full', $tokens->base());
         $this->assertArrayHasKey('--md-sys-typescale-body-large', $tokens->base());
 

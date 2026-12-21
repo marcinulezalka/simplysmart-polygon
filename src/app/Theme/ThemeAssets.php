@@ -21,11 +21,12 @@ use Simplysmart\Polygon\Pinpad\PinpadAssets;
  */
 final class ThemeAssets
 {
-    /** @var list<string> Tokeny M3 i krój Roboto Flex: jasny i ciemny, WCAG, WCAG duży kontrast. */
+    /** @var list<string> Tokeny M3 i krój Roboto Flex: jasny i ciemny, WCAG, WCAG duży kontrast, Monochrome. */
     public const array THEMES = [
         'resources/scss/polygon/theme.scss',
         'resources/scss/polygon/wcag/theme.scss',
         'resources/scss/polygon/wcag-contrast/theme.scss',
+        'resources/scss/polygon/monochrome/theme.scss',
     ];
 
     /** @var list<string> Komponenty M3 i tokeny. */

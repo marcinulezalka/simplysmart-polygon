@@ -15,10 +15,13 @@ namespace Simplysmart\Polygon\Install;
 
 /**
  * Wynik instalacji: adresy kont założonych teraz i już istniejących (tylko z dopisanymi rolami) oraz nazwy
- * organizacji, zasobów organizacji, umów najmu i wpisów grafiku założonych teraz i już istniejących (bez zmian).
+ * organizacji, zasobów organizacji, umów najmu i wpisów grafiku założonych teraz i już istniejących (bez zmian), oraz
+ * opis zastosowanego motywu instalacji (ThemeInstaller), gdy któryś plik miał sekcję `theme`.
  */
 final class InstallReport
 {
+    public ?string $theme = null;
+
     /**
      * @var list<string>
      */

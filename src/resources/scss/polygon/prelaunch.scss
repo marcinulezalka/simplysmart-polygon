@@ -179,6 +179,7 @@
 .pg-prelaunch__form-body { display: flex; flex-direction: column; gap: 0.875rem; padding: 1.125rem 1.25rem 1.25rem; }
 .pg-prelaunch__apps { margin: 0; padding: 0; border: 0; }
 .pg-prelaunch__apps legend { margin-bottom: 0.375rem; padding: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.8125rem; font-weight: 500; }
+.pg-prelaunch__apps-note { margin: -0.25rem 0 0.5rem; color: var(--md-sys-color-on-surface-variant); font-size: 0.75rem; line-height: 1.4; }
 .pg-prelaunch__apps-grid { display: flex; flex-direction: column; gap: 0.5rem; }
 .pg-prelaunch__app { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; box-sizing: border-box; padding: 0.5rem 0.75rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); cursor: pointer; }
 .pg-prelaunch__app:has(input:checked) { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
@@ -186,6 +187,9 @@
 .pg-prelaunch__app:has(input:focus-visible) { outline: var(--md-sys-focus-width) solid var(--md-sys-color-focus-ring); outline-offset: var(--md-sys-focus-offset); }
 .pg-prelaunch__app-input { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pg-prelaunch__app-icon { display: flex; flex: none; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+// Próbki koloru palety motywu (Enums\ColorTheme::swatches()), zamiast ikony w kółku — jak w .pg-prelaunch__app-icon, ale płasko.
+.pg-prelaunch__app-icon--swatches { width: auto; height: auto; border-radius: 0; background: none; gap: 0.25rem; }
+.pg-prelaunch__app-icon--swatches span { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; }
 .pg-prelaunch__app-text { display: flex; flex: 1; flex-direction: column; gap: 0.0625rem; min-width: 0; }
 .pg-prelaunch__app-name { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
 .pg-prelaunch__app-desc { color: var(--md-sys-color-on-surface-variant); font-size: 0.8125rem; line-height: 1.35; }

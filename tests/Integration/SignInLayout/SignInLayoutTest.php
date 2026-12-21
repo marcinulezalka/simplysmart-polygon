@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\SignInLayout;
 
 use Dom\HTMLDocument;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -22,10 +23,13 @@ use Tests\TestCase;
 
 /**
  * Layout obszaru logowania (`polygon::layouts.sign-in`): jeden nagłówek h1, błędy przy polach albo nad formularzem i komunikat
- * po akcji.
+ * po akcji. RefreshDatabase: organizacja hero niesie domyślny motyw instalacji (Theme\ThemeDefaults,
+ * View\ColorThemePreference).
  */
 class SignInLayoutTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const string SCREEN = <<<'BLADE'
         @extends('polygon::layouts.sign-in')
         @section('error-fields', 'email, code')

@@ -20,6 +20,17 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
 ### Added
 
+- `Enums\ColorTheme`: osiem nowych wartości palety motywu (`isPalette()`) — bazowa `monochrome` (własny motyw Material
+  Design 3, `resources/scss/polygon/monochrome/theme.scss`, działa w całym polygonie) i siedem palet marki
+  (`moderngrad`, `cloud-neon`, `blue-acid`, `acid-lime`, `night-purple`, `sapphire-tension`, `ocean-steward` —
+  `swatches()`, CSS tylko w `simplysmart/simplo`, poza polygonem bez efektu wizualnego). Nowa trzecia grupa
+  „Paleta” w oknie „Dostępność” (prelaunch/partials/header.blade.php, resources/js/accessibility-menu.js), obok
+  istniejącego trybu jasny/ciemny/auto i kontrastu WCAG.
+- `Theme\ThemeDefaults` i sekcja `"theme"` plików instalacji (`{"default": "monochrome", "show_switcher": true}`,
+  `Install\InstallTheme`, `Install\ThemeInstaller`): domyślny motyw instalacji i widoczność przełącznika palety,
+  zapisane w `json_default_settings.theme` organizacji hero; kilka plików z sekcją `theme` — wygrywa ostatni
+  połączony. `View\ColorThemePreference::current()` wraca do tego domyślnego motywu zamiast do `ColorTheme::Auto`,
+  gdy nie ma ciasteczka ani wyglądu konta.
 - `Documentation\Contracts\DocumentationPageLoader` i `DocumentationExampleRenderer`: silnik renderujący Wiki/Docs/
   Preview (`MarkdownRenderer`, `PreviewExample`, `league/commonmark`) wydzielony do nowej paczki `simplysmart/wiki`
   (`require-dev`, nigdy na produkcji) — polygon zachowuje trasy, kontroler, widoki i rejestr źródeł, a bez `wiki`

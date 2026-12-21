@@ -1,11 +1,16 @@
 {{-- Nagłówek stron startowych Polygon (prelaunch/show, prelaunch/legal): znak z odnośnikiem do `polygon.home` ze znaczkiem
 etapu obok (po lewej), przełącznik trybu kolorów auto / jasny / ciemny — grupa radiowa z przesuwanym wskaźnikiem
 (resources/js/theme-toggle.js) — i rozwijane okno „Dostępność” w wyglądzie karty formularza zapisu (szary nagłówek,
-jasna treść, szara stopka „Przywróć domyślne” / „Gotowe”): rozmiar tekstu A / AA / AAA (Enums\FontSize) i kontrast
-standardowy / WCAG / WCAG duży kontrast (Enums\ColorTheme; resources/js/accessibility-menu.js). Wybory trafiają do ciasteczek View\ColorThemePreference i View\FontSizePreference
-wspólnych ze strefami; bez JS oba elementy są ukryte, a strona zostaje w trybie z ciasteczek albo systemu.
-Ikona okna „Dostępność” to `famicons:accessibility` z lokalnego zestawu resources/icons/famicons.json.
+jasna treść, szara stopka „Przywróć domyślne” / „Gotowe”): rozmiar tekstu A / AA / AAA (Enums\FontSize), kontrast
+standardowy / WCAG / WCAG duży kontrast i paleta motywu (Enums\ColorTheme::isPalette(); resources/js/accessibility-menu.js) —
+wybór palety zastępuje tryb jasny/ciemny i kontrast powyżej, dopóki nie wybierze się innego trybu. Wybory trafiają do
+ciasteczek View\ColorThemePreference i View\FontSizePreference wspólnych ze strefami; bez JS wszystkie trzy grupy są
+ukryte, a strona zostaje w trybie z ciasteczek albo systemu.
+Ikona okna „Dostępność” to `famicons:accessibility` z lokalnego zestawu resources/icons/famicons.json. Grupa `pg-palette`
+znika, gdy instalacja ma `show_switcher: false` (sekcja `theme` pliku instalacji, Theme\ThemeDefaults) — reszta okna
+(rozmiar tekstu, kontrast) zostaje.
 Wymaga `$icon`, `$themePreference` i `$fontSizePreference` z widoku. --}}
+@inject('themeDefaults', \Simplysmart\Polygon\Theme\ThemeDefaults::class)
 @php
     $accessibilityIcons = \Simplysmart\Polygon\Icons\IconifyCollection::load(\Simplysmart\Polygon\Providers\PolygonServiceProvider::ROOT . '/resources/icons/famicons.json');
     $accessibilityIcon = static fn (string $class) => $accessibilityIcons->svg('accessibility', ['class' => $class, 'aria-hidden' => 'true', 'focusable' => 'false']);
@@ -22,6 +27,12 @@ Wymaga `$icon`, `$themePreference` i `$fontSizePreference` z widoku. --}}
         \Simplysmart\Polygon\Enums\ColorTheme::WcagContrast->value => ['icon' => 'contrast', 'label' => \Simplysmart\Polygon\Enums\ColorTheme::WcagContrast->label(), 'description' => text('prelaunch.accessibility.contrast_wcag_contrast_description')],
     ];
     $currentContrast = array_key_exists($currentTheme->value, $contrastOptions) ? $currentTheme->value : 'standard';
+    $paletteOptions = [];
+    foreach (\Simplysmart\Polygon\Enums\ColorTheme::cases() as $paletteCase) {
+        if ($paletteCase->isPalette()) {
+            $paletteOptions[$paletteCase->value] = $paletteCase;
+        }
+    }
 @endphp
 <header class="pg-prelaunch__header">
     <div class="pg-prelaunch__identity">
@@ -90,6 +101,28 @@ Wymaga `$icon`, `$themePreference` i `$fontSizePreference` z widoku. --}}
                                 @endforeach
                             </div>
                         </fieldset>
+                        @if ($themeDefaults->showSwitcher())
+                            <fieldset class="pg-prelaunch__apps">
+                                <legend>{{ text('prelaunch.accessibility.theme') }}</legend>
+                                <p class="pg-prelaunch__apps-note">{{ text('prelaunch.accessibility.theme_note') }}</p>
+                                <div class="pg-prelaunch__apps-grid">
+                                    @foreach ($paletteOptions as $paletteValue => $palette)
+                                        <label class="pg-prelaunch__app">
+                                            <input type="radio" class="pg-prelaunch__app-input" name="pg-palette" value="{{ $paletteValue }}" @checked($paletteValue === $currentTheme->value)>
+                                            <span class="pg-prelaunch__app-check" aria-hidden="true">{!! $icon('check', 'pg-icon') !!}</span>
+                                            <span class="pg-prelaunch__app-icon pg-prelaunch__app-icon--swatches" aria-hidden="true">
+                                                @foreach ($palette->swatches() ?? [] as $swatch)
+                                                    <span style="background:{{ $swatch }}"></span>
+                                                @endforeach
+                                            </span>
+                                            <span class="pg-prelaunch__app-text">
+                                                <span class="pg-prelaunch__app-name">{{ $palette->label() }}</span>
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                        @endif
                     </div>
                 </div>
                 <div class="pg-prelaunch__form-foot">

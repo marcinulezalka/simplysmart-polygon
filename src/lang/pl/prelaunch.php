@@ -94,6 +94,8 @@ return [
         'contrast_standard_description' => 'Kolory trybu jasnego albo ciemnego z przełącznika obok',
         'contrast_wcag_description' => 'Tekst w kontraście co najmniej 4,5:1 (AA), bez cieni',
         'contrast_wcag_contrast_description' => 'Kontrast co najmniej 7:1 (AAA), jasny tekst na czarnym tle',
+        'theme' => 'Motyw',
+        'theme_note' => 'Paleta koloru zastępuje tryb jasny / ciemny i kontrast obok, dopóki nie wybierzesz innego trybu.',
         'reset' => 'Przywróć domyślne',
         'done' => 'Gotowe',
     ],

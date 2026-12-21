@@ -77,6 +77,10 @@ final class InstallCommand extends Command
             $this->line("Grafik już istnieje: {$description} (bez zmian).");
         }
 
+        if ($report->theme !== null) {
+            $this->info($report->theme);
+        }
+
         $this->info('Instalacja zakończona.');
 
         return self::SUCCESS;

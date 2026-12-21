@@ -94,6 +94,8 @@ return [
         'contrast_standard_description' => 'Light or dark mode colours from the switch next to it',
         'contrast_wcag_description' => 'Text contrast of at least 4.5:1 (AA), no shadows',
         'contrast_wcag_contrast_description' => 'Contrast of at least 7:1 (AAA), light text on black',
+        'theme' => 'Theme',
+        'theme_note' => 'A colour palette replaces the light / dark mode and contrast above until you pick another mode.',
         'reset' => 'Restore defaults',
         'done' => 'Done',
     ],

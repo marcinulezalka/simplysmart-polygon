@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\Articles;
 
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Simplysmart\Polygon\Articles\ArticleRegistry;
 use Simplysmart\Polygon\Http\Controllers\Articles\ListArticlesController;
 use Simplysmart\Polygon\Http\Controllers\Articles\ShowArticleController;
@@ -24,9 +25,12 @@ use Tests\TestCase;
 /**
  * Publiczne artykuły (`/artykuly/<tytuł>`): artykuł zarejestrowany przez paczkę jest dostępny bez logowania
  * i ciasteczek, z podglądem linku, hashtagami i nawigacją (kategorie, archiwum); niezarejestrowany daje 404.
+ * RefreshDatabase: organizacja hero niesie domyślny motyw instalacji (Theme\ThemeDefaults, View\ColorThemePreference).
  */
 class ArticlePageTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();

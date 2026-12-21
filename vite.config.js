@@ -37,6 +37,7 @@ export default {
                 'resources/scss/polygon/theme.scss',
                 'resources/scss/polygon/wcag/theme.scss',
                 'resources/scss/polygon/wcag-contrast/theme.scss',
+                'resources/scss/polygon/monochrome/theme.scss',
                 'resources/js/documentation.js',
                 'resources/js/documentation-example.js',
                 'resources/js/sign-in.js',

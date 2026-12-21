@@ -13,14 +13,18 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Prelaunch;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Simplysmart\Polygon\Consent\ConsentCookie;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Enums\ColorTheme;
 use Simplysmart\Polygon\Enums\FontSize;
 use Simplysmart\Polygon\Http\Controllers\Prelaunch\SignUpForPrelaunchController;
 use Simplysmart\Polygon\Mail\PrelaunchSignUpMail;
+use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Support\PolygonConfig;
+use Simplysmart\Polygon\Theme\ThemeDefaults;
 use Simplysmart\Polygon\View\ColorThemePreference;
 use Simplysmart\Polygon\View\FontSizePreference;
 use Tests\TestCase;
@@ -28,10 +32,13 @@ use Tests\TestCase;
 /**
  * Publiczna strona startowa Polygon (`polygon.home`, `public.php`): dostępna bez logowania, z paskiem zgody na cookies
  * i linkami do polityk (`polygon.privacy`, `polygon.cookies`), oraz jej formularz zapisu (`polygon.prelaunch.sign-up`) —
- * walidacja i powiadomienie skrzynki wsparcia (Mail\PrelaunchSignUpMail).
+ * walidacja i powiadomienie skrzynki wsparcia (Mail\PrelaunchSignUpMail). RefreshDatabase: organizacja hero niesie
+ * domyślny motyw instalacji (Theme\ThemeDefaults).
  */
 class PrelaunchPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -77,20 +84,36 @@ class PrelaunchPageTest extends TestCase
 
     /**
      * Tryb z ciasteczka zaznacza swoją opcję: auto / jasny / ciemny w przełączniku (kontrast „standardowy”), tryby WCAG
-     * w oknie „Dostępność” (przełącznik bez zaznaczenia).
+     * w oknie „Dostępność” (przełącznik bez zaznaczenia), palety motywu w oknie „Dostępność” (też kontrast
+     * „standardowy”, bo paleta nie jest jedną z opcji kontrastu).
      */
     #[DataProvider('colorThemes')]
     public function test_the_page_renders_in_the_theme_from_the_cookie_and_offers_every_theme(ColorTheme $theme): void
     {
         $response = $this->withUnencryptedCookie(ColorThemePreference::COOKIE, $theme->value)->get(route('polygon.home'));
         $isWcag = in_array($theme, [ColorTheme::Wcag, ColorTheme::WcagContrast], true);
+        $group = $isWcag ? 'pg-contrast' : ($theme->isPalette() ? 'pg-palette' : 'pg-theme');
 
         $response->assertSee('data-theme="' . $theme->value . '"', false);
-        $response->assertSee('name="' . ($isWcag ? 'pg-contrast' : 'pg-theme') . '" value="' . $theme->value . '" checked', false);
+        $response->assertSee('name="' . $group . '" value="' . $theme->value . '" checked', false);
 
         if (! $isWcag) {
             $response->assertSee('name="pg-contrast" value="standard" checked', false);
         }
+    }
+
+    public function test_the_palette_group_hides_when_the_install_default_turns_off_the_switcher(): void
+    {
+        $this->seed(HeroOrganizationSeeder::class);
+        Organization::query()->findOrFail(Organization::HERO_ID)->putDefaultSettings([
+            ThemeDefaults::SETTING => [ThemeDefaults::DEFAULT => ColorTheme::Monochrome->value, ThemeDefaults::SHOW_SWITCHER => false],
+        ]);
+
+        $response = $this->get(route('polygon.home'));
+
+        $response->assertOk()->assertDontSee('name="pg-palette"', false);
+        $response->assertSee('name="pg-contrast"', false);
+        $response->assertSee('data-theme="monochrome"', false);
     }
 
     /**

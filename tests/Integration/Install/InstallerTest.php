@@ -28,6 +28,7 @@ use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Organizations\DefaultOrganization;
 use Simplysmart\Polygon\Permissions\BaseRole;
 use Simplysmart\Polygon\Permissions\OrganizationRoles;
+use Simplysmart\Polygon\Theme\ThemeDefaults;
 use Simplysmart\Polygon\Zones\PolygonPermission;
 use Simplysmart\Polygon\Zones\PolygonZone;
 use Tests\TestCase;
@@ -40,7 +41,8 @@ use Tests\TestCase;
  * ponowna instalacja nic nie dubluje. Organizacje z sekcji `organizations` (klucz, drzewo, typ jednostki, dane firmy)
  * powstają tylko brakujące, a konta z `organizations` zostają ich członkami (personelem) z rolami w każdej organizacji:
  * `roles` konta w każdej jego organizacji (bez organizacji i dla hero — globalnie) oraz role z mapy
- * `organizations: {klucz: [role]}` tylko w danej organizacji.
+ * `organizations: {klucz: [role]}` tylko w danej organizacji. Sekcja `theme` (domyślny motyw instalacji i widoczność
+ * przełącznika palety) zapisuje się na organizacji hero (Theme\ThemeDefaults); kilka plików — wygrywa ostatni.
  */
 class InstallerTest extends TestCase
 {
@@ -269,6 +271,59 @@ class InstallerTest extends TestCase
         $this->command('polygon:install')->expectsOutputToContain('the hero organization does not exist')->assertFailed();
 
         $this->assertSame(0, Organization::query()->count());
+    }
+
+    public function test_theme_section_is_saved_on_the_hero_organization(): void
+    {
+        $this->seed(OrganizationsSeeder::class);
+        config(['polygon.install.files' => [$this->installFile(['theme' => ['default' => 'monochrome', 'show_switcher' => false]])]]);
+
+        $this->command('polygon:install')->expectsOutput('Motyw domyślny: monochrome (przełącznik palety ukryty).')->assertSuccessful();
+
+        $hero = Organization::query()->findOrFail(Organization::HERO_ID);
+        $this->assertSame(['default' => 'monochrome', 'show_switcher' => false], $hero->defaultSetting(ThemeDefaults::SETTING));
+    }
+
+    public function test_theme_show_switcher_defaults_to_true(): void
+    {
+        $this->seed(OrganizationsSeeder::class);
+        config(['polygon.install.files' => [$this->installFile(['theme' => ['default' => 'wcag']])]]);
+
+        $this->command('polygon:install')->assertSuccessful();
+
+        $this->assertSame(['default' => 'wcag', 'show_switcher' => true], Organization::query()->findOrFail(Organization::HERO_ID)->defaultSetting(ThemeDefaults::SETTING));
+    }
+
+    public function test_theme_requires_the_hero_organization(): void
+    {
+        config(['polygon.install.files' => [$this->installFile(['theme' => ['default' => 'monochrome']])]]);
+
+        $this->command('polygon:install')->expectsOutputToContain('the hero organization does not exist')->assertFailed();
+    }
+
+    public function test_the_last_file_with_a_theme_section_wins(): void
+    {
+        $this->seed(OrganizationsSeeder::class);
+        config(['polygon.install.files' => [
+            $this->installFile(['theme' => ['default' => 'wcag']]),
+            $this->installFile(['theme' => ['default' => 'monochrome', 'show_switcher' => false]]),
+        ]]);
+
+        $this->command('polygon:install')->assertSuccessful();
+
+        $this->assertSame(['default' => 'monochrome', 'show_switcher' => false], Organization::query()->findOrFail(Organization::HERO_ID)->defaultSetting(ThemeDefaults::SETTING));
+    }
+
+    public function test_invalid_theme_sections_write_nothing(): void
+    {
+        $this->seed(OrganizationsSeeder::class);
+
+        foreach ([['default' => 'neon'], ['show_switcher' => true], ['default' => 'monochrome', 'show_switcher' => 'yes'], ['default' => 'monochrome', 'unknown' => true]] as $theme) {
+            config(['polygon.install.files' => [$this->installFile(['theme' => $theme])]]);
+
+            $this->command('polygon:install')->assertFailed();
+            $this->assertNull(Organization::query()->findOrFail(Organization::HERO_ID)->defaultSetting(ThemeDefaults::SETTING));
+        }
     }
 
     public function test_invalid_organizations_write_nothing(): void

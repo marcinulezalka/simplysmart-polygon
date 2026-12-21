@@ -14,8 +14,8 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Install;
 
 /**
- * Jeden plik instalacji po walidacji: katalog ról dla każdej strefy (sekcja `roles`), konfiguracje stref (`zones`)
- * i organizacje (`organizations`).
+ * Jeden plik instalacji po walidacji: katalog ról dla każdej strefy (sekcja `roles`), konfiguracje stref (`zones`),
+ * organizacje (`organizations`) i domyślny motyw instalacji (`theme`).
  */
 final readonly class InstallFile
 {
@@ -28,5 +28,6 @@ final readonly class InstallFile
         public array $catalog,
         public array $zones,
         public array $organizations = [],
+        public ?InstallTheme $theme = null,
     ) {}
 }
