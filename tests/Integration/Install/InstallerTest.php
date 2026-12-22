@@ -52,6 +52,7 @@ class InstallerTest extends TestCase
 
     public function test_package_file_creates_roles_and_the_support_account_with_a_seed_id(): void
     {
+        $this->seed(OrganizationsSeeder::class);
         $this->command('polygon:install')->expectsOutput('Konto założone: ' . self::SUPPORT . ' (PIN przy pierwszym logowaniu).')->assertSuccessful();
 
         $support = PolygonAccount::query()->sole();
@@ -66,6 +67,7 @@ class InstallerTest extends TestCase
 
     public function test_running_again_changes_nothing(): void
     {
+        $this->seed(OrganizationsSeeder::class);
         $this->command('polygon:install')->assertSuccessful();
         $counts = $this->counts();
 
@@ -76,6 +78,7 @@ class InstallerTest extends TestCase
 
     public function test_project_file_adds_its_roles_and_accounts(): void
     {
+        $this->seed(OrganizationsSeeder::class);
         $file = $this->installFile(['zones' => ['polygon' => [
             'permissions' => ['reports.view'],
             'roles' => ['analyst' => ['permissions' => ['reports.view']], 'lead' => ['inherits' => ['analyst'], 'permissions' => []]],
@@ -141,6 +144,7 @@ class InstallerTest extends TestCase
 
     public function test_catalog_roles_reach_every_zone_and_the_zone_sets_their_permissions(): void
     {
+        $this->seed(OrganizationsSeeder::class);
         $file = $this->installFile([
             'roles' => ['nurse' => ['permissions' => []], 'auditor' => ['permissions' => '*']],
             'zones' => ['polygon' => ['permissions' => ['reports.view'], 'roles' => ['nurse' => ['permissions' => ['reports.view']]]]],
@@ -156,6 +160,7 @@ class InstallerTest extends TestCase
 
     public function test_later_file_replaces_a_role(): void
     {
+        $this->seed(OrganizationsSeeder::class);
         config(['polygon.install.files' => [$this->installFile(['zones' => ['polygon' => ['roles' => ['owner' => ['permissions' => []]]]]])]]);
         $this->command('polygon:install')->assertSuccessful();
 

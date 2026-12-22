@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Carbon\CarbonImmutable;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Enums\EventChannel;
 use Simplysmart\Polygon\EventLog\EventLog;
 use Simplysmart\Polygon\Install\Installer;
@@ -33,6 +34,7 @@ class PanelAuditTest extends ZoneTestCase
         parent::setUp();
 
         config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl']]);
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
     }
 

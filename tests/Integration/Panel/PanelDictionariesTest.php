@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Illuminate\Support\Facades\Http;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Database\Seeders\MeasureUnitsSeeder;
 use Simplysmart\Polygon\Enums\ExchangeRateSource;
 use Simplysmart\Polygon\Install\Installer;
@@ -44,6 +45,7 @@ class PanelDictionariesTest extends ZoneTestCase
 
         Http::preventStrayRequests();
         config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl']]);
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
         $this->poland = (new Country())->forceFill(['name' => 'Polska', 'alpha_code_2' => 'PL', 'flag_icon' => 'pl', 'is_active' => true, 'is_default' => true]);
         $this->poland->save();

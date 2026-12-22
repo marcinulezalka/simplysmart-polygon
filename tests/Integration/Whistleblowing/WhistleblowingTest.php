@@ -17,6 +17,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Simplysmart\Polygon\Database\History;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Enums\WhistleblowingCategory;
 use Simplysmart\Polygon\Enums\WhistleblowingStatus;
 use Simplysmart\Polygon\Models\Organization;
@@ -45,6 +46,7 @@ class WhistleblowingTest extends ZonePackageTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seed(HeroOrganizationSeeder::class);
         $this->command('polygon:install')->assertSuccessful();
         $this->company = $this->organization('Firma Testowa');
     }

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Simplysmart\Polygon\Contracts\DictionaryUpdater;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\DictionaryUpdates\DictionaryUpdateRequests;
 use Simplysmart\Polygon\DictionaryUpdates\DictionaryUpdaters;
 use Simplysmart\Polygon\DictionaryUpdates\RunDictionaryUpdate;
@@ -43,6 +44,7 @@ class PanelSettingsTest extends ZoneTestCase
         parent::setUp();
 
         config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl']]);
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
     }
 

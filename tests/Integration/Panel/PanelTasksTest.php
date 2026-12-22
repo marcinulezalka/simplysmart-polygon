@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Enums\TaskKind;
 use Simplysmart\Polygon\Enums\TaskStatus;
 use Simplysmart\Polygon\Install\Installer;
@@ -35,6 +36,7 @@ class PanelTasksTest extends ZoneTestCase
         parent::setUp();
 
         config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl']]);
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
     }
 

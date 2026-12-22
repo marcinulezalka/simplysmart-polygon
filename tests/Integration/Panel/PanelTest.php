@@ -15,6 +15,7 @@ namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Illuminate\Routing\Router;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\PolygonAccount;
 use Simplysmart\Polygon\Tests\Integration\Zones\ZoneTestCase;
@@ -34,6 +35,7 @@ class PanelTest extends ZoneTestCase
     {
         parent::setUp();
 
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
         $router = $this->app->make(Router::class);
         $router->get('polygon/zones', static fn(): string => 'zones')->middleware(ZonePermission::middleware(PolygonPermission::ZonesView))->name('polygon.zones.index');

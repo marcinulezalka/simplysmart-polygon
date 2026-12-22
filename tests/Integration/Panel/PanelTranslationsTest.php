@@ -15,6 +15,7 @@ namespace Simplysmart\Polygon\Tests\Integration\Panel;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\Dictionaries\Language;
 use Simplysmart\Polygon\Models\PolygonAccount;
@@ -43,6 +44,7 @@ class PanelTranslationsTest extends ZoneTestCase
         $this->app->useLangPath($this->root . '/lang');
         $this->app->forgetInstance('translation.loader');
         $this->app->forgetInstance('translator');
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
 
         foreach (['pl' => 'polski', 'en' => 'angielski', 'de' => 'niemiecki'] as $code => $name) {

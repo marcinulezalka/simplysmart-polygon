@@ -17,6 +17,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Simplysmart\Polygon\Contracts\InterfaceLocales;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\ZoneAccount;
 use Simplysmart\Polygon\Profile\AccountAvatar;
@@ -43,6 +44,7 @@ class PanelProfileTest extends ZoneTestCase
         config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl', 'en'], PolygonConfig::ENCRYPTED_DISK => 'avatars']);
         Storage::fake('avatars');
         $this->app->make(InterfaceLocales::class)->forget();
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
     }
 

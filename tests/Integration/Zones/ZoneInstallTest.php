@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Simplysmart\Polygon\Tests\Integration\Zones;
 
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Models\Permissions\Role;
 use Simplysmart\Polygon\Permissions\BaseRole;
 
@@ -24,6 +25,7 @@ class ZoneInstallTest extends ZoneTestCase
 {
     public function test_every_zone_with_accounts_gets_the_role_catalog_in_its_guard(): void
     {
+        $this->seed(HeroOrganizationSeeder::class);
         $this->command('polygon:install')->assertSuccessful();
 
         foreach (['alpha', 'beta', 'polygon'] as $guard) {

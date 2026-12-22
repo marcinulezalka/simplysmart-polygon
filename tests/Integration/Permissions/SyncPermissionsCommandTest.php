@@ -15,6 +15,7 @@ namespace Simplysmart\Polygon\Tests\Integration\Permissions;
 
 use Illuminate\Support\Facades\Artisan;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\Permissions\Permission;
 use Simplysmart\Polygon\Models\Permissions\Role;
@@ -31,6 +32,7 @@ class SyncPermissionsCommandTest extends ZoneTestCase
     {
         parent::setUp();
 
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
     }
 

@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncRunner;
 use Simplysmart\Polygon\DictionarySync\RunDictionarySync;
 use Simplysmart\Polygon\DictionaryUpdates\DictionaryUpdateRequests;
@@ -200,6 +201,7 @@ class IcdTest extends ZoneTestCase
 
     public function test_the_panel_tab_lists_searches_imports_and_synchronises_with_permissions(): void
     {
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
         $this->fakeResource('fhir-first.json');
         $this->app->make(DictionarySyncRunner::class)->runNow(IcdUpdater::KEY, DictionarySyncTrigger::Schedule);
@@ -235,6 +237,7 @@ class IcdTest extends ZoneTestCase
 
     public function test_checking_the_api_connection_requires_permission_and_reports_the_result(): void
     {
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
         $route = route('polygon.dictionaries.icd');
         $check = route('polygon.dictionaries.icd.check-connection');
@@ -254,6 +257,7 @@ class IcdTest extends ZoneTestCase
     public function test_import_reads_the_rsk3_export_zipped_or_as_plain_xml_with_range_codes_and_parents(): void
     {
         Storage::fake('local');
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
         $route = route('polygon.dictionaries.icd');
         $this->signedIn($this->support(), 'polygon');
@@ -286,6 +290,7 @@ class IcdTest extends ZoneTestCase
     public function test_import_rejects_a_zip_without_an_xml_file(): void
     {
         Storage::fake('local');
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
         $route = route('polygon.dictionaries.icd');
         $this->signedIn($this->support(), 'polygon');

@@ -16,6 +16,7 @@ namespace Simplysmart\Polygon\Tests\Integration\Panel;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Simplysmart\Polygon\Consent\ConsentCookie;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Enums\ConsentDecision;
 use Simplysmart\Polygon\Install\Installer;
 use Simplysmart\Polygon\Models\CookieConsent;
@@ -36,6 +37,7 @@ class PanelConsentsTest extends ZoneTestCase
         parent::setUp();
 
         config(['app.locale' => 'pl', 'polygon.locale.enabled' => ['pl']]);
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
     }
 

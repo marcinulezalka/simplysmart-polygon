@@ -16,6 +16,7 @@ namespace Simplysmart\Polygon\Tests\Support;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\Mail\LoginCodeMail;
 use Simplysmart\Polygon\Models\Organization;
 use Simplysmart\Polygon\Models\ZoneAccount;
@@ -116,6 +117,7 @@ abstract class ZonePackageTestCase extends TestCase
      */
     protected function signInFresh(string $email = self::FRESH_EMAIL, string $name = self::FRESH_NAME): ZoneAccount
     {
+        $this->seed(HeroOrganizationSeeder::class);
         $this->command('polygon:install')->assertSuccessful();
         $account = $this->zoneAccount($email, $name);
         $this->signInAs($account);

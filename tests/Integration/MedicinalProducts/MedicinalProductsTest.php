@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Simplysmart\Polygon\Contracts\ZoneRegistry;
 use Simplysmart\Polygon\Database\ColumnNames;
+use Simplysmart\Polygon\Database\Seeders\HeroOrganizationSeeder;
 use Simplysmart\Polygon\DictionarySync\DictionarySyncRunner;
 use Simplysmart\Polygon\DictionarySync\RunDictionarySync;
 use Simplysmart\Polygon\DictionaryUpdates\DictionaryUpdateRequests;
@@ -147,6 +148,7 @@ class MedicinalProductsTest extends ZoneTestCase
 
     public function test_the_panel_tab_lists_searches_and_synchronises_with_permissions(): void
     {
+        $this->seed(HeroOrganizationSeeder::class);
         $this->app->make(Installer::class)->install();
         $this->fakeReport('rpl-first.xml');
         $this->app->make(DictionarySyncRunner::class)->runNow(MedicinalProductsUpdater::KEY, DictionarySyncTrigger::Schedule);

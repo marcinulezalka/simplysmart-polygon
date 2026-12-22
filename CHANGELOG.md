@@ -421,6 +421,16 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   i `entryName()` — martwe po publicznym dostępie do dokumentacji (wejście bez hasha sesji nie jest już potrzebne,
   bo trasa `show` sama nigdy nie ma hasha).
 
+### Fixed
+
+- Testy integracyjne (19 plików w `tests/Integration/{Panel,Icd,MedicinalProducts,Zones,Whistleblowing,
+  Install,Permissions}` oraz `Tests\Support\ZonePackageTestCase::signInFresh()`, dziedziczona przez testy paczek
+  strefy) nie zakładały organizacji hero przed `polygon:install` — niewidoczne w pojedynczej paczce, ale
+  `Install\ThemeInstaller` zaczyna jej wymagać, gdy którykolwiek scalony plik instalacji niesie sekcję `"theme"`
+  (tylko `simplo`), czyli dopiero w projekcie z kilkoma paczkami stref naraz. Każde takie wywołanie poprzedzone
+  teraz `$this->seed(HeroOrganizationSeeder::class)` (albo `OrganizationsSeeder::class`, zgodnie z konwencją
+  pliku), poza dwoma testami celowo sprawdzającymi brak hero org.
+
 ## [0.15.0] - 2026-11-29
 
 ### Changed
