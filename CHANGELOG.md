@@ -421,7 +421,7 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
   i `entryName()` — martwe po publicznym dostępie do dokumentacji (wejście bez hasha sesji nie jest już potrzebne,
   bo trasa `show` sama nigdy nie ma hasha).
 
-## [1.0.0] - 2026-11-29
+## [0.15.0] - 2026-11-29
 
 ### Changed
 
